@@ -165,7 +165,7 @@ pub fn headers(h: &[u8]) -> Result<(usize, u16)> {
     }
     let count = u16::from_le_bytes(window(h, 56, 2)?.try_into().map_err(|_| Error::Invalid)?);
     let offset = usize::try_from(u64at(h, 32)?).map_err(|_| Error::Range)?;
-    if count > 128 || offset > 1048576 {
+    if count > 32 || count == 0 || offset & 7 != 0 || offset > 1048576 {
         return Err(Error::Capacity);
     }
     Ok((offset, count))

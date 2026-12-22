@@ -2,6 +2,7 @@
 use super::*;
 use core::ffi::CStr;
 use engine::elf::{self, Image, Phdr, Segment};
+use engine::got::*;
 
 #[repr(C)]
 struct Link {
@@ -28,7 +29,7 @@ unsafe fn visit(base: usize, headers: &[Phdr], symbol: &[u8]) -> Option<usize> {
     let mut segments = [Segment {
         address: 0,
         bytes: &[],
-    }; 32];
+    }; PHDR_LIMIT];
     let mut count = 0;
     let mut dynamic = &[][..];
     for p in headers {
@@ -65,12 +66,14 @@ pub unsafe fn find(module: *const c_char, symbol: *const c_char, out: *mut Slot)
         return -16;
     }
     let mut link = _r_debug.map;
-    for _ in 0..1024 {
+    for _ in 0..WALK_LIMIT {
         let Some(image) = link.as_ref() else { break };
-        if image.base != 0 && CStr::from_ptr(image.name).to_bytes() == module {
-            let h = from_raw_parts(image.base as *const u8, 64);
+        if !image.name.is_null()
+            && module_matches(image.base, CStr::from_ptr(image.name).to_bytes(), module)
+        {
+            let h = from_raw_parts(image.base as *const u8, HEADER_SIZE);
             if let Ok((offset, count)) = elf::headers(h) {
-                let Some(at) = image.base.checked_add(offset) else {
+                let Some(at) = header_address(image.base, offset, count) else {
                     return -34;
                 };
                 let headers = from_raw_parts(at as *const Phdr, count as usize);
