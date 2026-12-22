@@ -13,13 +13,13 @@ The fuzz driver is compiled directly with rustc, so it needs its own format chec
 
 | Tracked production files | Physical lines | SLOC |
 | --- | ---: | ---: |
-| Safe core (`core/src/*.rs`) | 2,393 | 2,120 |
-| ABI Rust (`ffi/rust/src/*.rs`) | 981 | 878 |
-| Assembly and macros (`ffi/rust/src/*.S`, `ffi/rust/src/dispatch.h`) | 453 | 432 |
+| Safe core (`core/src/*.rs`) | 2,538 | 2,246 |
+| ABI Rust (`ffi/rust/src/*.rs`) | 989 | 885 |
+| Assembly and macros (`ffi/rust/src/*.S`, `ffi/rust/src/dispatch.h`) | 450 | 429 |
 | Build script (`ffi/rust/build.rs`) | 37 | 36 |
-| Public header (`include/inline_hook.h`) | 65 | 29 |
-| Total | 3,929 | 3,495 |
-| Safe core share | 60.91% | 60.66% |
+| Public header (`include/inline_hook.h`) | 66 | 29 |
+| Total | 4,080 | 3,625 |
+| Safe core share | 62.21% | 61.96% |
 
 The unverified FFI budget is **1,350 SLOC**, including assembly, macros
 and the build script. The safe core must contribute at least 60% of all
@@ -27,7 +27,7 @@ production SLOC, including the public header in the denominator. The total
 production ceiling is **4,000 SLOC**. CI also reports physical lines. At cc7fc50 the same
 files accounted for 1,349 FFI SLOC and 54.04% safe core. The share measures
 source location. The theorem audit separately checks direct references to
-all 128 extracted functions. The strength and hypotheses of each theorem vary.
+all 140 extracted functions. The strength and hypotheses of each theorem vary.
 Physical lines include blank lines and comments. SLOC excludes blank and
 comment-only lines (`//` and `/* ... */`). A line with code and a comment counts
 once. Braces, attributes, preprocessor directives, assembler directives and

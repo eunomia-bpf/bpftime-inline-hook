@@ -763,3 +763,20 @@ theorem straight_steps (src : Slice U8) (pc dst : U64) (b e : x86.Block)
     rw [eq,same,source_ip] at h
     rw [← same,← eq] at h
     exact h
+
+open CoreModels Aeneas
+open Aeneas.Std hiding namespace core alloc
+open RustM
+
+-- Atomic publication replaces exactly the first instruction. Every subsequent
+-- instruction boundary is outside the replaced byte interval.
+theorem live_instruction_nonoverlap (input pad : Slice U8) (pc skip n : Usize)
+    (empty : pad.length = 0) (plan : patch.minimum input pad pc skip true = ok (.Ok n)) :
+    ∃ i, x86.decode input = ok (.Ok i) ∧ i.len = n ∧ 5 ≤ n.val ∧ n.val ≤ 8 ∧
+      (pc &&& 7#usize).val + n.val ≤ 8 ∧
+      ∀ next : Nat, next = 0 ∨ i.len.val ≤ next → next < n.val → next = 0 := by
+  obtain ⟨lo,hi,fit,i,decoded,size⟩ := x86_live _ _ _ _ _ empty plan
+  refine ⟨i,decoded,size,lo,hi,fit,?_⟩
+  intro next boundary inside
+  rw [size] at boundary
+  omega
