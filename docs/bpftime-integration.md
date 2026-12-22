@@ -160,7 +160,7 @@ The backend has no PID cache or shared-memory owner to reset. It makes no
 PID query on a hit. Keep the host descriptor table stable during cold
 operations. A procfs open that obtains a descriptor below three closes it
 immediately and fails with `-9`. Never allocate, perform stdio, throw, longjmp,
-or change threads/stacks from a callback. Initial-exec TLS uses 592 bytes
+or change threads/stacks from a callback. For x86-64 `IH_LIVE`, aligned 5–8 byte single-instruction windows commit with one hardware-atomic qword store and carry no quiescence obligation. On Linux, shorter or unaligned prologues fall back to signal-masked single-threaded patching (`Threads: 1`) under the explicit caller obligation that no foreign `CLONE_VM` task executes in the address space during publication and no already-suspended signal or userspace fiber context holds a saved PC inside the patch window. Initial-exec TLS uses 592 bytes
 per thread on both architectures. Late `dlopen` succeeds with glibc's
 default surplus after a 1,000-byte initial-exec TLS fixture loads in the
 integration tests. Other libraries can exhaust the remaining space.

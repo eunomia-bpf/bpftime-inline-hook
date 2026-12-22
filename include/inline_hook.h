@@ -17,7 +17,11 @@ typedef struct ih_options {
 } ih_options;
 /* Initial patch: caller guarantees no execution of the entire target page(s).
  * Cold control-plane operations must be serialized.
- * IH_LIVE accepts atomic windows, or on Linux x86 a single thread with signals masked.
+ * IH_LIVE accepts aligned 5-8B single-instruction atomic windows unconditionally,
+ * or on Linux x86 falls back to signal-masked single-threaded patching when
+ * Threads==1 under the caller obligation that no foreign CLONE_VM task executes
+ * in the address space and no suspended signal/fiber context resumes inside
+ * the patch window.
  * IH_LIVE keeps the target executable during a temporary RX -> RWX -> RX
  * transition; generated trampolines remain W^X. Permission denial fails closed. */
 #define IH_QUIESCENT UINT64_C(1)

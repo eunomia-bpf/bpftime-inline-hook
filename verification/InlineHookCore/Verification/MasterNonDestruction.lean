@@ -102,18 +102,24 @@ theorem window_bound {h : Hook} (build : Built h) : h.window.len ≤ 32 := by
   | arm _ _ _ _ _ _ emit _ len => rw [len,(arm_backup _ _ _ _ _ _ _ emit).1]; decide
   | slot _ _ len => rw [len]; decide
 
--- Quiescent live publication excludes both concurrent threads and signal reentry.
-def LiveSafe (h : Hook) :=
+-- Linux non-atomic single-threaded live publication combines runtime checks
+-- (Threads == 1 and all maskable signals blocked) with explicit caller
+-- obligations excluding foreign CLONE_VM executors and already-suspended
+-- signal/fiber continuations inside the patch window.
+def LiveSafe (sys : SystemAssumptions) (h : Hook) :=
   h.arm = false → h.got = 0#usize → h.plan.live = true → h.quiescentLive = true →
-    h.singleThread = true ∧ h.signalsMasked = true
+    h.singleThread = true ∧ h.signalsMasked = true ∧
+    sys.noForeignExecutor h ∧ sys.noSuspendedPatchPC h
 
-theorem live_safe {h : Hook} (build : Built h) : LiveSafe h := by
+theorem live_safe {sys : SystemAssumptions} {h : Hook} (build : Built h)
+    (quietCaller : h.quiescentLive = true → sys.noForeignExecutor h ∧ sys.noSuspendedPatchPC h) :
+    LiveSafe sys h := by
   intro intel text live quiet
   cases build with
   | intel input pad body out p arch got emit atPC len checked padding =>
     have accepted := (live_quiescence _ _ _).mp (checked quiet)
     simp [live] at accepted
-    exact accepted
+    exact ⟨accepted.1, accepted.2, quietCaller quiet⟩
   | arm _ _ _ _ arch _ _ _ _ => simp_all
   | slot nonzero _ _ => exact False.elim (nonzero text)
 
@@ -200,7 +206,7 @@ def Installed (sys : SystemAssumptions) (s u : World) (h : Hook) (cb : Nat) (res
   (∀ (k : Usize) e, k.val < 1024 → Array.index_usize s.reg.slots k = ok e →
     registry.conflicts e h.target h.got = ok false) ∧
   (∃ i : Usize, u.reg.slots.val = s.reg.slots.val.set i.val ⟨h.ptr,h.target,h.got,h.id⟩) ∧
-  current u.log .site = h.ptr.val ∧ current u.log .metadata = h.target.val ∧ LiveSafe h ∧ AtomicSafe h
+  current u.log .site = h.ptr.val ∧ current u.log .metadata = h.target.val ∧ LiveSafe sys h ∧ AtomicSafe h
 
 def SavedLink (pc : Usize) (q : Saved pc) :=
   q.n.val < 22 ∧ q.d.val = q.n.val + 1 ∧
@@ -308,11 +314,11 @@ theorem safe_step {sys xs s a u} (run : Trace sys xs s) (op : Step sys s a u) :
   have visible := switch_visibility (Trace.next run op)
   have cache := (trace_to_graph (Trace.next run op)).2.2.2.2.2
   cases op with
-  | attach h cb restored r free ptr plan build check slot reserve backup =>
+  | attach h cb restored r free ptr plan build check quietCaller slot reserve backup =>
     obtain ⟨idx,id,unique⟩ := plan_sound _ _ _ _ _ slot
     obtain ⟨site,metadata,_⟩ := next.2.1 h rfl
     refine ⟨footprint _ _ _,backup,window_bound build,plan_allowed _ _ _ _ _ plan,?_,
-      shadow_gate check,permissions _ _,?_,?_,idx,id,unique,reserve_update _ _ _ _ _ _ reserve,site,metadata,live_safe build,atomic_safe build⟩
+      shadow_gate check,permissions _ _,?_,?_,idx,id,unique,reserve_update _ _ _ _ _ _ reserve,site,metadata,live_safe build quietCaller,atomic_safe build⟩
     · cases restored <;> simp [lifecycle.published]
     · apply maintenance cache _ _ _ _ _
         (s.log ++ [⟨0,.write,.metadata,h.target.val⟩,⟨0,.stlr,.leave,cb⟩,⟨0,.stlr,.active,0⟩])

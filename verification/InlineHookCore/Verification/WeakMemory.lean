@@ -507,6 +507,12 @@ structure SystemAssumptions where
   abi : ∀ t cb m, permitted t cb → callback t cb m = m
   quiet : Nat → Prop
   outsideCount : Nat → Nat
+  -- Caller obligations for Linux non-atomic single-threaded live publication:
+  -- no foreign task (e.g. CLONE_VM without CLONE_THREAD) executes in the
+  -- address space during publication, and no already-suspended signal or
+  -- userspace fiber/coroutine context holds a saved PC inside the patch window.
+  noForeignExecutor : Hook → Prop
+  noSuspendedPatchPC : Hook → Prop
   caller : ∀ id, quiet id → outsideCount id = 0
 
 def Allowed (sys : SystemAssumptions) (h : Hook) (cb : Nat) :=
@@ -578,6 +584,7 @@ inductive Step (sys : SystemAssumptions) (s : World) : Action → World → Prop
       (free : s.live = none) (ptr : h.ptr ≠ 0#usize)
       (plan : lifecycle.plan h.target h.flags (decide (h.got ≠ 0#usize)) h.arm = ok (.Ok h.plan))
       (build : Built h) (check : Allowed sys h cb)
+      (quietCaller : h.quiescentLive = true → sys.noForeignExecutor h ∧ sys.noSuspendedPatchPC h)
       (slot : s.reg.plan h.target h.got = ok (.Ok (h.idx,h.id)))
       (reserve : s.reg.reserve h.ptr h.target h.got = ok (.Ok h.id,r))
       (backup : Isa.read s.mem h.window.start h.window.len = h.window.saved) :

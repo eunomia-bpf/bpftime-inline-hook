@@ -664,8 +664,9 @@ Both shared objects export exactly the eight functions in
 and the platform loader, initial-exec TLS without `__tls_get_addr`, and
 GLIBC versions 2.2.5 or 2.14 on x86-64 and 2.17 on AArch64. TLS contains
 a guard and depth at offsets 0 and 8. A common 592-byte layout on both
-architectures places 23 return PCs at 16, byte indices at 200, the save
-guard at 223, predecessor registers at 224 and saved SPs at 408.
+architectures places 22 return PCs at 16, `u16` site indices at 192, the save
+guard at 236, predecessor registers at 240 (`+224` from the return base) and
+saved SPs at 416, supporting up to 1,024 retained sites.
 Rust checks these layout relationships at compile time.
 CI caps ELF `PT_TLS.p_memsz` and Mach-O `__thread_bss` at 600 bytes.
 With `GLIBC_TUNABLES` unset, the late-load test loads a separate DSO
@@ -683,7 +684,7 @@ A pending return carries a TLS pointer in R15 or X28. By default the installed
 PC is four bytes inside its stub. The ELF CIE marks a signal frame so that
 phase two can distinguish the synthetic frame from the caller at the
 same CFA. The initial CFA is SP+0. DWARF expressions load the call-site
-PC at carrier+0 and the previous carrier at +208. The saved PC is one
+PC at carrier+0 and the previous carrier at +224. The saved PC is one
 byte before the return address, selecting the protected call range.
 Normal returns add the byte back. On Linux x86-64, libunwind.so.8
 requires ordinary CFI because it resumes a signal frame as a kernel
@@ -711,7 +712,14 @@ disjoint from host allocator state and errno. Linux procfs reads use
 O_CLOEXEC and a temporary 1 MiB mapping for maps. Kernel behavior, loader
 pointer validity and system-library internals remain trusted.
 Quiescent text writes and fresh code use RW then RX. Live installation
-explicitly requires transient RWX. A failed restore after publication
+explicitly requires transient RWX. On x86-64, aligned 5–8 byte single-instruction
+windows publish via one hardware-atomic qword store (`AtomicSafe`, zero caller
+quiescence obligation); the Linux non-atomic fallback for multi-instruction or
+unaligned prologues additionally requires runtime `Threads: 1` with maskable
+signals blocked **plus** the explicit `SystemAssumptions` caller obligations
+(`noForeignExecutor` and `noSuspendedPatchPC`) excluding foreign `CLONE_VM`
+executors and already-suspended signal or fiber continuations inside the patch
+window (`LiveSafe`). A failed restore after publication
 retains a disabled handle. Restoration of an already exchanged RELRO
 slot can be retried. Darwin first requests ordinary permissions, then
 tries VM_PROT_COPY for a denied write and checks the resulting mapping.
