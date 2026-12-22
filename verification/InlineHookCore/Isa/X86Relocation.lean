@@ -768,15 +768,19 @@ open CoreModels Aeneas
 open Aeneas.Std hiding namespace core alloc
 open RustM
 
--- Atomic publication replaces exactly the first instruction. Every subsequent
--- instruction boundary is outside the replaced byte interval.
-theorem live_instruction_nonoverlap (input pad : Slice U8) (pc skip n : Usize)
-    (empty : pad.length = 0) (plan : patch.minimum input pad pc skip true = ok (.Ok n)) :
-    ∃ i, x86.decode input = ok (.Ok i) ∧ i.len = n ∧ 5 ≤ n.val ∧ n.val ≤ 8 ∧
-      (pc &&& 7#usize).val + n.val ≤ 8 ∧
-      ∀ next : Nat, next = 0 ∨ i.len.val ≤ next → next < n.val → next = 0 := by
-  obtain ⟨lo,hi,fit,i,decoded,size⟩ := x86_live _ _ _ _ _ empty plan
-  refine ⟨i,decoded,size,lo,hi,fit,?_⟩
+-- The actual emitted live patch covers one instruction, so no later
+-- instruction boundary can lie inside its modified byte interval.
+theorem live_instruction_nonoverlap (src pad body out : Slice U8) (target base : Usize)
+    (p : patch.Patch) (empty : pad.length = 0)
+    (plan : patch.intel src pad target true base body = ok (.Ok p,out)) :
+    ∃ skip input i, patch.landing src = ok (.Ok skip) ∧
+      window src skip 28#usize = ok (.Ok input) ∧ x86.decode input = ok (.Ok i) ∧
+      p.len = i.len ∧ 5 ≤ p.len.val ∧ p.len.val ≤ 8 ∧
+      (p.at &&& 7#usize).val + p.len.val ≤ 8 ∧
+      ∀ next : Nat, next = 0 ∨ i.len.val ≤ next → next < p.len.val → next = 0 := by
+  obtain ⟨skip,input,i,landing,bytes,decoded,_,size,lo,hi,fit⟩ :=
+    (intel_summary _ _ _ _ _ _ _ _ plan).2 rfl empty
+  refine ⟨skip,input,i,landing,bytes,decoded,size,lo,hi,fit,?_⟩
   intro next boundary inside
-  rw [size] at boundary
+  rw [size] at inside
   omega

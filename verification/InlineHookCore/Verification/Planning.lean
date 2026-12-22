@@ -1010,3 +1010,67 @@ theorem qword_restoration (p : patch.Patch) (orig out : U64)
     have result := mask_qword_result orig out payload (p.at &&& 7#usize) p.len h
     exact ⟨saved,contents,payload,hpayload,h,result.2.2.2.2⟩
 end AtomicQword
+
+namespace AtomicQword
+open inline_hook_core CoreModels Aeneas
+open Aeneas.Std hiding namespace core alloc
+open RustM
+
+theorem from_le_byte (saved : Array U8 8#usize) (j : Nat) (hj : j < 8) :
+    (Aeneas.Std.core.num.U64.from_le_bytes saved).bv.extractLsb' (8*j) 8 =
+      (saved.val[j]'(by have := saved.property; scalar_tac)).bv := by
+  ext i hi
+  simp only [BitVec.getElem_extractLsb',Aeneas.Std.core.num.U64.from_le_bytes]
+  rw [BitVec.getLsbD_eq_getElem]
+  swap
+  · omega
+  change (@BitVec.cast (8*(saved.val.map U8.bv).length) 64 (by simp)
+    (BitVec.fromLEBytes (saved.val.map U8.bv)))[8*j+i]'(by omega) = _
+  simp only [BitVec.getElem_cast,BitVec.fromLEBytes_getElem,List.getElem_map]
+  simp only [show (8*j+i)/8 = j by omega,show (8*j+i)%8 = i by omega]
+  simp only [Byte.testBit,BitVec.getElem_eq_testBit_toNat]
+end AtomicQword
+
+namespace AtomicQword
+open inline_hook_core CoreModels Aeneas
+open Aeneas.Std hiding namespace core alloc
+open RustM
+set_option maxHeartbeats 4000000
+
+theorem merged_inside_byte (orig jump : BitVec 64) (shift len j : Nat)
+    (length : len ≤ 8) (bound : j < 8) (inside : shift ≤ j ∧ j < shift+len) :
+    (merge orig jump shift len).extractLsb' (8*j) 8 = jump.extractLsb' (8*(j-shift)) 8 := by
+  ext i hi
+  simp only [BitVec.getElem_extractLsb']
+  have position : 8*j+i-8*shift = 8*(j-shift)+i := by omega
+  calc
+    (merge orig jump shift len).getLsbD (8*j+i) =
+        (merge orig jump shift len)[8*j+i]'(by omega) := BitVec.getLsbD_eq_getElem (by omega)
+    _ = jump[8*j+i-8*shift]'(by omega) :=
+      replaced orig jump shift len (8*j+i) length (by omega) (by omega)
+    _ = jump.getLsbD (8*j+i-8*shift) := (BitVec.getLsbD_eq_getElem (by omega)).symm
+    _ = jump.getLsbD (8*(j-shift)+i) := congrArg jump.getLsbD position
+
+theorem restore_outside_byte (p : patch.Patch) (orig out : U64)
+    (h : patch.qword p orig true = ok (.Ok out)) (j : Nat) (bound : j < 8)
+    (outside : j < (p.at &&& 7#usize).val ∨ (p.at &&& 7#usize).val+p.len.val ≤ j) :
+    out.bv.extractLsb' (8*j) 8 = orig.bv.extractLsb' (8*j) 8 := by
+  obtain ⟨saved,_,payload,_,hm,eq⟩ := qword_restoration p orig out h
+  have result := mask_qword_result orig out payload (p.at &&& 7#usize) p.len hm
+  rw [eq]
+  exact untouched_byte _ _ _ _ _ result.2.2.1 bound outside
+
+theorem restore_inside_byte (p : patch.Patch) (orig out : U64)
+    (h : patch.qword p orig true = ok (.Ok out)) (j : Nat) (bound : j < 8)
+    (inside : (p.at &&& 7#usize).val ≤ j ∧ j < (p.at &&& 7#usize).val+p.len.val) :
+    out.bv.extractLsb' (8*j) 8 =
+      (p.saved.val[j-(p.at &&& 7#usize).val]'(by have := p.saved.property; scalar_tac)).bv := by
+  obtain ⟨saved,source,payload,hpayload,hm,eq⟩ := qword_restoration p orig out h
+  have result := mask_qword_result orig out payload (p.at &&& 7#usize) p.len hm
+  have index : j-(p.at &&& 7#usize).val < 8 := by omega
+  rw [eq,merged_inside_byte _ _ _ _ _ result.2.2.1 bound inside]
+  have encoded : payload = Aeneas.Std.core.num.U64.from_le_bytes saved := by
+    simpa [core.num.U64.from_le_bytes,rust_primitives.arithmetic.from_le_bytes_u64] using hpayload.symm
+  rw [encoded,from_le_byte saved _ index]
+  simp only [source,List.getElem_take]
+end AtomicQword
