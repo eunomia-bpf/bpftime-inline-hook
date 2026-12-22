@@ -34,14 +34,16 @@ extern "C" PROBE_ATTR int unwind_target(int n) {
     if (n > 0) {
         return unwind_target(n - 1) + 1;
     }
+    /* Keep the entire target page exclusive to unwind_target across static archive links. */
+    if (n == 0x7fffffff) {
+#ifdef __arm64__
+        __asm__ volatile(".rept 4096\n\tnop\n\t.endr");
+#else
+        __asm__ volatile(".rept 4096\n\tnop\n\t.endr");
+#endif
+    }
     return 7;
 }
-
-/* Pad __TEXT,__ihunwind past the 16 KiB page boundary so static archives never share a page. */
-__asm__(".section __TEXT,__ihunwind,regular,pure_instructions\n"
-        ".space 16384\n"
-        ".p2align 14\n"
-        ".text\n");
 
 static void on_enter(ih_context *, void *) { ++entries; }
 static void on_leave(ih_context *, void *) { ++leaves; }
