@@ -37,6 +37,12 @@ extern "C" PROBE_ATTR int unwind_target(int n) {
     return 7;
 }
 
+/* Pad __TEXT,__ihunwind past the 16 KiB page boundary so static archives never share a page. */
+__asm__(".section __TEXT,__ihunwind,regular,pure_instructions\n"
+        ".space 16384\n"
+        ".p2align 14\n"
+        ".text\n");
+
 static void on_enter(ih_context *, void *) { ++entries; }
 static void on_leave(ih_context *, void *) { ++leaves; }
 
