@@ -15,9 +15,9 @@ struct Scope {
 
 /* Isolate the target on its own executable page so static links never share a page. */
 #ifdef __arm64__
-#define PROBE_ATTR __attribute__((noinline, aligned(16384), section("__TEXT,__ihunwind")))
+#define PROBE_ATTR __attribute__((noinline, aligned(16384), section("__TEXT,__ihunwind,regular,pure_instructions")))
 #else
-#define PROBE_ATTR __attribute__((noinline, aligned(4096), section("__TEXT,__ihunwind")))
+#define PROBE_ATTR __attribute__((noinline, aligned(4096), section("__TEXT,__ihunwind,regular,pure_instructions")))
 #endif
 
 extern "C" PROBE_ATTR int unwind_target(int n) {
