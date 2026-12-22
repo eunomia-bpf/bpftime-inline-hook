@@ -39,13 +39,16 @@ structure Graph (E : Type) where
 variable (g : Graph E)
 def load (x : E) := g.kind x = .read ∨ g.kind x = .ldar ∨ g.kind x = .rmw
 def store (x : E) := g.kind x = .write ∨ g.kind x = .stlr ∨ g.kind x = .rmw
-def sw (x y : E) := g.kind x = .stlr ∧ g.rf x y ∧ g.kind y = .ldar
+-- Every RMW in the log releases, including the final active decrement.
+-- Only explicit acquire loads are needed as synchronization sinks.
+def Releases (k : Kind) := k = .stlr ∨ k = .rmw
+def sw (x y : E) := Releases (g.kind x) ∧ g.rf x y ∧ g.kind y = .ldar
 def hb := Plus fun x y => g.po x y ∨ sw g x y
 def fr (x y : E) := ∃ w, g.rf w x ∧ g.co w y
 def eco := Plus fun x y => g.rf x y ∨ g.co x y ∨ fr g x y
 def external (r : Rel E) (x y : E) := r x y ∧ g.thread x ≠ g.thread y
 def barrier (x y : E) := g.po x y ∧
-  (g.kind x = .ldar ∨ g.kind y = .stlr ∨ ∃ b, g.po x b ∧ g.kind b = .dmbIsh ∧ g.po b y)
+  (g.kind x = .ldar ∨ Releases (g.kind y) ∨ ∃ b, g.po x b ∧ g.kind b = .dmbIsh ∧ g.po b y)
 def ob := Plus fun x y => barrier g x y ∨ external g g.rf x y ∨
   external g g.co x y ∨ external g (fr g) x y
 
@@ -98,7 +101,7 @@ theorem arm_publication (ok : ArmOrder g) {init pub acq r : E}
 
 -- Instantiated for enabled (publish, disable, enable) and leave (including null).
 theorem switch_value (ok : RC11 g) (r : E) (acq : g.kind r = .ldar)
-    (writers : ∀ w, store g w → g.loc w = g.loc r → g.kind w = .stlr) :
+    (writers : ∀ w, store g w → g.loc w = g.loc r → Releases (g.kind w)) :
     ∃ w, sw g w r ∧ g.input r = g.val w ∧ (∀ v, g.rf v r → v = w) ∧
       ∀ v, hb g v r → ¬g.co w v := by
   obtain ⟨w,h⟩ := ok.reads (.inr (.inl acq))
@@ -743,20 +746,20 @@ theorem return_sites_pinned {sys xs s} (run : Trace sys xs s) : Pinned s := by
   | next _ st ih => exact step_pinned ih st
 
 
-def SwitchCell (c : Cell) := c = .site ∨ c = .enabled ∨ c = .leave
+def SwitchCell (c : Cell) := c = .site ∨ c = .enabled ∨ c = .leave ∨ c = .active
 
-def Released (l : Log) := ∀ e ∈ l, SwitchCell e.loc → Writes e.kind → e.kind = .stlr
+def Released (l : Log) := ∀ e ∈ l, SwitchCell e.loc → Writes e.kind → Releases e.kind
 
 theorem released_append (a b : Log) : Released (a++b) ↔ Released a ∧ Released b := by
   unfold Released
   simp only [List.forall_mem_append]
 
 theorem released_cons (e : Event) (l : Log) :
-    Released (e::l) ↔ (SwitchCell e.loc → Writes e.kind → e.kind = .stlr) ∧ Released l := by
+    Released (e::l) ↔ (SwitchCell e.loc → Writes e.kind → Releases e.kind) ∧ Released l := by
   simp [Released]
 
 theorem released_flush (t k a b p) : Released (flush t k a b p) := by
-  cases p <;> simp [flush,Released,Writes]
+  cases p <;> simp [flush,Released,Writes,Releases]
   rintro e (⟨_,_,rfl⟩|rfl|⟨_,_,rfl⟩|rfl|rfl) <;> simp
 
 set_option maxHeartbeats 1500000 in
@@ -769,16 +772,16 @@ theorem released_trace {sys xs s} (run : Trace sys xs s) : Released s.log := by
     | attach h | reclaim_quiescent h =>
       by_cases got : h.got = 0#usize <;>
         simp [World.emit,publish,change,got,released_append,released_cons,released_flush,
-          SwitchCell,Writes,ih,empty]
-    | _ => simp [World.emit,released_append,released_cons,SwitchCell,Writes,ih,empty]
+          SwitchCell,Writes,Releases,ih,empty]
+    | _ => simp [World.emit,released_append,released_cons,SwitchCell,Writes,Releases,ih,empty]
 
 theorem release_store {l : Log} (ok : Released l) (x : Node)
-    (wr : store (graph l) x) (swc : SwitchCell x.2) : (graph l).kind x = .stlr := by
+    (wr : store (graph l) x) (swc : SwitchCell x.2) : Releases ((graph l).kind x) := by
   rcases x with ⟨_|n,c⟩
-  · rfl
+  · exact .inl rfl
   change SwitchCell c at swc
   change Writes (event l (n+1,c)).kind at wr
-  change (event l (n+1,c)).kind = _
+  change Releases (event l (n+1,c)).kind
   cases e : l[n]? with
   | none => simp [event,e,Writes] at wr
   | some v =>

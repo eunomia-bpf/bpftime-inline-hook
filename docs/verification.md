@@ -104,7 +104,9 @@ timestamps. Coherence orders modifications of the same cell. Reads and
 synchronized fetches select the latest preceding write. The graph proof
 derives uniqueness, indivisibility, acyclic order and the RC11 and Arm
 constraints defined in this package. It also derives release sources for
-every acquire of the site, enabled flag and leave pointer. No graph laws
+every acquire load of the site, enabled flag, leave pointer and active
+count. A successful reclaim identifies the release that supplied zero,
+including a release decrement. No graph laws
 are fields of `SystemAssumptions`.
 
 This is a linearized operational semantics. Some multi-instruction paths

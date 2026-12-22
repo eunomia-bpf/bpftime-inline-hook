@@ -237,7 +237,8 @@ def SafeStep (sys : SystemAssumptions) (s u : World) : Action → Prop
       current u.log .active + 1 = current s.log .active
   | .finish => current u.log .active + 1 = current s.log .active
   | .reclaim h n =>
-      (graph u.log).input (s.log.length+2,.active) = 0 ∧ n.val = 0 ∧ s.pins = [] ∧ sys.outsideCount h.id.val = 0 ∧ u.live = none ∧
+      (∃ w, sw (graph u.log) w (s.log.length+2,.active) ∧ (graph u.log).val w = 0) ∧
+      n.val = 0 ∧ s.pins = [] ∧ sys.outsideCount h.id.val = 0 ∧ u.live = none ∧
       Exact s.mem u.mem h.window h.window.saved ∧ Permissions h true ∧
       (h.got = 0#usize → Maintenance u.log h .text h.window.start.toNat h.window.len h.window.saved.toNat)
   | .signal a b => Interleaving.protects a b ∧ u.pins = s.pins
@@ -255,6 +256,7 @@ theorem safe_step {sys xs s a u} (run : Trace sys xs s) (op : Step sys s a u) :
     SafeStep sys s u a := by
   have inv := return_sites_pinned run
   have next := step_pinned inv op
+  have visible := switch_visibility (Trace.next run op)
   have cache := (trace_to_graph (Trace.next run op)).2.2.2.2.2
   cases op with
   | attach h cb restored r free ptr plan build check slot reserve backup =>
@@ -319,7 +321,10 @@ theorem safe_step {sys xs s a u} (run : Trace sys xs s) (op : Step sys s a u) :
     have zero := Retention.reclaim_zero n check
     refine ⟨?_,zero,inv.drained count check,sys.caller _ quiet,rfl,
       footprint _ _ _,permissions _ _,?_⟩
-    · exact (sample s.log [⟨0,.ldar,.enabled,0⟩] (WeakMemory.change h true ++ [⟨0,.stlr,.enabled,3⟩])
+    · obtain ⟨w,sync,val,_⟩ := visible (s.log.length+2,.active) (.inr (.inr (.inr rfl)))
+        (by simp [graph,World.emit,event])
+      refine ⟨w,sync,val.symm.trans ?_⟩
+      exact (sample s.log [⟨0,.ldar,.enabled,0⟩] (WeakMemory.change h true ++ [⟨0,.stlr,.enabled,3⟩])
         ⟨0,.ldar,.active,0⟩).trans (count.symm.trans zero)
     · intro got
       apply maintenance cache _ _ _ _ _
