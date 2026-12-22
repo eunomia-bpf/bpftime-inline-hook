@@ -222,10 +222,10 @@ Linux CI runs C, C++, Rust, Go, Python, Node and OpenJDK across all three ABI mo
 | Safety Property | Verification / Enforcement | Scope & Boundary |
 | :--- | :--- | :--- |
 | **Instruction Decoding & Relocation** | Lean 4 proofs + `3,731,090` native ELF instructions matched vs `iced-x86` + `16,075` concrete ISA steps (`x86-64` & `AArch64`) + `6,400` upstream `x86lean`/`LNSym` branch vectors | Unsupported/unsafe forms (`FF /2`, `FF /3`, out-of-range branches) rejected fail-closed before patching |
-| **Dispatcher Machine Code** | `tests/check_asm_proof_sync.py` verifies `652` x86-64 bytes and `187` AArch64 words (14 + 10 ELF `.eh_frame` ranges), including return-stub CFI | Darwin Mach-O text and TLS checked on both platforms |
+| **Dispatcher Machine Code** | `tests/check_asm_proof_sync.py` verifies `652` x86-64 bytes and `187` AArch64 words (14 + 10 ELF `.eh_frame` ranges), including return-stub CFI | Darwin Mach-O text, `__eh_frame`, `__compact_unwind` & TLS + OS syscall boundaries checked on both ISAs; macOS C++/`longjmp` unwind & Linux syscall-boundary tests in CI |
 | **Memory & Rust UB Freedom** | `#![forbid(unsafe_code)]` core, Miri tests on core, `32,775` deterministic fuzz inputs, reproducible offline builds | Assembly/C ABI & OS syscalls sit outside Miri |
 | **Concurrency, Signals & Reclaim** | Lean 4 linearized trace, graph and pinning proofs + 16-thread `160,000`-cycle live CMODX & `fork`/signal stress tests | Caller must serialize cold ops and ensure quiescence before `ih_reclaim_quiescent` |
-| **Production Code Discipline** | Official default 100-col `rustfmt` (zero overrides/skips), `3,625` production SLOC (`61.96%` safe core), Clippy `-D warnings` | See [`docs/verification.md`](docs/verification.md) for the complete theorem list, assumptions, and open TCB work |
+| **Production Code Discipline** | Official default 100-col `rustfmt` (zero overrides/skips), `3,911` production SLOC (`59.42%` safe core, `#![deny(unsafe_op_in_unsafe_fn)]`, max FFI CC `16`), Clippy `-D warnings` | See [`docs/verification.md`](docs/verification.md) for the complete theorem list, assumptions, and open TCB work |
 
 ---
 

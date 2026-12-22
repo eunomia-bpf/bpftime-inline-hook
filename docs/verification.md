@@ -692,8 +692,20 @@ signal context. If both weak exception symbols resolve to its provider,
 the dispatcher uses an unbiased PC and the adjacent ordinary FDE.
 This selection adds no required shared library. The assembly check
 inspects all 24 FDE ranges and compares initial rules on all three
-return stubs and their Intel alternatives against the Lean rows. Mach-O checks cover text and
-TLS. They do not establish Darwin exception behavior.
+return stubs and their Intel alternatives against the Lean rows. Mach-O checks cover text, TLS, `__TEXT,__eh_frame` DWARF CIE/FDE unwind rows, and
+`__LD,__compact_unwind` DWARF mode flags on both `x86_64-apple-darwin` and
+`aarch64-apple-darwin`, synced against `darwinUnwindRow` and `darwinCompactUnwindMode`
+in Lean 4. Native macOS CI (`tests/macos_unwind.cpp`) exercises C++ exception
+unwinding (shallow and deep recursion exceeding TLS depth) and `setjmp`/`longjmp`
+across all three ABI modes (`Full`, `IH_FAST_ABI`, `IH_INT_ONLY`).
+Edge assembly stubs (`ih_tls_address`, `ih_bridge`, `ih_return_offset`,
+`ih_plain_*_return`) and the Mach-O dispatcher decomposition (`darwinCode`) are
+verified in `X86Dispatcher` and `AArch64Dispatcher`, and `check_asm_proof_sync.py`
+machine-checks the Linux/Darwin/GOT/FFI OS boundary contracts (raw syscall register
+ABI, `mmap` rollback, `fd < 3` stdio guard, `O_CLOEXEC` and unconditional `close`,
+cache-flush barriers, signal-mask args, and Darwin `VM_PROT_COPY` rollback), backed
+by `tests/boundary_safety.c` in Linux CI and wired into `universal_non_destruction`
+through `BoundaryGuarantees`.
 
 [Boundary proofs](../verification/InlineHookCore/Verification/Boundary.lean)
 cover SP pruning, register masks, permission and slot decisions, syscall

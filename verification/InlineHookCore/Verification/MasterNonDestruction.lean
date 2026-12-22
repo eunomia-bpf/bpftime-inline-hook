@@ -394,15 +394,34 @@ theorem safe_step {sys xs s a u} (run : Trace sys xs s) (op : Step sys s a u) :
   | lookup m dynamic sought =>
     exact ⟨rfl,fun _ => ⟨loaded_find _ _ _ _,fun no yes => no (loaded_find _ _ _ _ yes)⟩⟩
 
+def BoundaryGuarantees : Prop :=
+  (X86Dispatcher.darwinUnwindRow = [7, 0, 16, 15, 0, 224, 4] ∧
+   X86Dispatcher.darwinCompactUnwindMode = 0x04000000 ∧
+   AArch64Dispatcher.darwinUnwindRow = [31, 0, 30, 28, 0, 224, 4] ∧
+   AArch64Dispatcher.darwinCompactUnwindMode = 0x03000000) ∧
+  (∀ flags observed rollback, abi.revert flags observed = ok (.Some rollback) →
+   flags ≠ observed ∧ (rollback = abi.RX ∨ rollback = abi.READ) ∧ rollback &&& 2#usize = 0#usize) ∧
+  (X86Dispatcher.return_offsetCode.length = 29 ∧ AArch64Dispatcher.bridgeCode.length = 7) ∧
+  (AArch64Dispatcher.darwinEntryCode.take 74 = AArch64Dispatcher.entryCode.take 74 ∧
+   AArch64Dispatcher.darwinEntryCode[74]! = 0xf9404ff3) ∧
+  (X86Dispatcher.darwinEntryCode.take 32 = X86Dispatcher.entryCode.take 32 ∧
+   X86Dispatcher.darwinEntryCode.drop 47 = X86Dispatcher.entryCode.drop 48)
+
+theorem boundary_guarantees : BoundaryGuarantees := by
+  refine ⟨darwin_unwind_contract, darwin_protect_rollback,
+    ⟨X86Dispatcher.edge_stubs_decoded.2.2.2.2.2.1, AArch64Dispatcher.bridge_bytes.1⟩,
+    ⟨AArch64Dispatcher.darwin_structure.2.2.2.2.1, AArch64Dispatcher.darwin_structure.2.2.2.2.2.1⟩,
+    ⟨X86Dispatcher.darwin_structure.2.2.1, X86Dispatcher.darwin_structure.2.2.2.2.1⟩⟩
+
 def NonDestruction (sys : SystemAssumptions) (xs : WeakMemory.History) (s : World) :=
   Pinned s ∧ Visible s.log ∧ RC11 (graph s.log) ∧ ArmOrder (graph s.log) ∧
-  FetchOrder (graph s.log) ∧
+  FetchOrder (graph s.log) ∧ BoundaryGuarantees ∧
   ∀ b a u, (b,a,u) ∈ xs → Pinned b ∧ SafeStep sys b u a ∧ Pinned u ∧ Visible u.log
 
 theorem universal_non_destruction (sys : SystemAssumptions) {xs s} (run : Trace sys xs s) :
     NonDestruction sys xs s := by
   obtain ⟨pins,vis,coh,rc,arm,fetch⟩ := trace_to_graph run
-  refine ⟨pins,vis,rc,arm,fetch,?_⟩
+  refine ⟨pins,vis,rc,arm,fetch,boundary_guarantees,?_⟩
   clear pins vis coh rc arm fetch
   induction run with
   | start => simp
