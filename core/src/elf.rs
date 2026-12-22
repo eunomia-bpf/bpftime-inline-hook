@@ -214,3 +214,39 @@ fn table_size(size: usize) -> bool {
 fn pointer_kind(machine: u16, kind: u32) -> bool {
     matches!((machine, kind), (62, 6 | 7) | (183, 1025 | 1026))
 }
+
+/// ABI prefixes of the loader records. All addresses are inert until the
+/// loader adapter checks list stability and borrows a record.
+#[repr(C)]
+pub struct Link {
+    pub base: usize,
+    pub name: usize,
+    pub dynamic: usize,
+    pub next: usize,
+    pub prev: usize,
+}
+
+#[repr(C)]
+pub struct Debug {
+    pub version: i32,
+    pub map: usize,
+    pub breakpoint: usize,
+    pub state: i32,
+}
+
+pub const EMPTY_SEGMENT: Segment<'static> = Segment {
+    address: 0,
+    bytes: &[],
+};
+
+/// Require the entire pointer to belong to a readable load.
+pub fn loaded_slot(headers: &[Phdr], base: usize, slot: u64) -> Option<usize> {
+    let mut i = 0;
+    while i < headers.len() && i < crate::got::PHDR_LIMIT {
+        if headers[i].readable_slot(base, slot) {
+            return Some(slot as usize);
+        }
+        i += 1;
+    }
+    None
+}

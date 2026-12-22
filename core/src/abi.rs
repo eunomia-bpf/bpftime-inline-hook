@@ -172,7 +172,7 @@ pub fn cache_lines(ctr: usize) -> (usize, usize) {
 #[repr(C)]
 pub struct Transfer {
     pub dest: usize,
-    pub carrier: usize,
+    pub carrier: u64,
 }
 
 #[repr(C)]

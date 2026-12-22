@@ -76,16 +76,24 @@ pub struct Record {
 
 impl Frames {
     /// Signal-frame CFI describes an exact instruction PC. Record the byte
-    /// inside the call so the unwinder selects the caller's exception range.
+    /// inside the call. Ordinary CFI instead expects the unadjusted PC.
     #[inline(always)]
-    pub fn save(&mut self, index: usize, record: Record) -> bool {
+    pub fn save(
+        &mut self,
+        index: usize,
+        site: u8,
+        sp: usize,
+        pc: usize,
+        carrier: usize,
+        bias: usize,
+    ) -> bool {
         if index >= CAPACITY {
             return false;
         }
-        self.returns[index] = record.pc.wrapping_sub(1);
-        self.previous[index] = record.carrier;
-        self.indices[index] = record.site;
-        self.stack[index] = record.sp;
+        self.returns[index] = pc.wrapping_sub(bias);
+        self.previous[index] = carrier;
+        self.indices[index] = site;
+        self.stack[index] = sp;
         true
     }
 
@@ -109,10 +117,20 @@ impl Frames {
         };
         let record = Record {
             site: self.indices[i],
-            pc: self.returns[i].wrapping_add(1),
+            pc: self.returns[i],
             carrier: self.previous[i],
             sp: saved,
         };
         Some((record, resume))
+    }
+}
+
+/// Zero offset places the return on the boundary immediately after the
+/// ordinary FDE. Otherwise the signal FDE needs the exact call-site PC.
+pub fn bias(offset: usize) -> usize {
+    if offset == 0 {
+        0
+    } else {
+        1
     }
 }

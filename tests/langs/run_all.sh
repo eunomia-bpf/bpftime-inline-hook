@@ -18,6 +18,10 @@ cc -Iinclude -O2 "$src/c_edge.c" -rdynamic -ldl -pthread -o "$out/c"
 "$out/c" "$dir/libinline_hook.so"
 g++ -Iinclude -O2 "$src/cpp_unwind.cpp" "${link[@]}" -o "$out/cpp"
 "$out/cpp"
+# This implementation treats signal CFI as a real kernel signal context.
+g++ -Iinclude -O2 "$src/cpp_unwind.cpp" -Wl,--no-as-needed -l:libunwind.so.8 \
+    "${link[@]}" -o "$out/cpp-unwind"
+"$out/cpp-unwind"
 rustfmt --edition 2021 --check "$src/rust_unwind/main.rs"
 rustc --edition 2021 -C panic=unwind -O "$src/rust_unwind/main.rs" -L "$dir" \
     -l inline_hook -C link-arg=-Wl,-rpath,"$dir" -o "$out/rust"

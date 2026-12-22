@@ -13,13 +13,13 @@ The fuzz driver is compiled directly with rustc, so it needs its own format chec
 
 | Tracked production files | Physical lines | SLOC |
 | --- | ---: | ---: |
-| Safe core (`core/src/*.rs`) | 2,344 | 2,078 |
-| ABI Rust (`ffi/src/*.rs`) | 1,007 | 901 |
-| Assembly and macros (`ffi/src/*.S`, `ffi/src/dispatch.h`) | 424 | 408 |
+| Safe core (`core/src/*.rs`) | 2,398 | 2,122 |
+| ABI Rust (`ffi/src/*.rs`) | 979 | 877 |
+| Assembly and macros (`ffi/src/*.S`, `ffi/src/dispatch.h`) | 453 | 432 |
 | Build script (`ffi/build.rs`) | 37 | 36 |
 | Public header (`include/inline_hook.h`) | 65 | 29 |
-| Total | 3,877 | 3,452 |
-| Safe core share | 60.46% | 60.20% |
+| Total | 3,932 | 3,496 |
+| Safe core share | 60.99% | 60.70% |
 
 The unverified FFI budget is **1,345 SLOC**, including assembly, macros
 and the build script. The safe core must contribute at least 60% of all
@@ -27,7 +27,7 @@ production SLOC, including the public header in the denominator. Physical
 lines and total SLOC are reported without a ceiling. At cc7fc50 the same
 files accounted for 1,349 FFI SLOC and 54.04% safe core. The share measures
 source location. The theorem audit separately checks direct references to
-all 125 extracted functions. The strength and hypotheses of each theorem vary.
+all 127 extracted functions. The strength and hypotheses of each theorem vary.
 Physical lines include blank lines and comments. SLOC excludes blank and
 comment-only lines (`//` and `/* ... */`). A line with code and a comment counts
 once. Braces, attributes, preprocessor directives, assembler directives and
@@ -283,7 +283,7 @@ declaration whose transitive dependencies include axioms other than
 `propext`, `Classical.choice` and `Quot.sound`. The instruction interpreters
 use Std. The extraction retains its pinned translation libraries.
 
-The audit finds 125 of 125 functions in theorem statements and reaches all 125
+The audit finds 127 of 127 functions in theorem statements and reaches all 127
 through dependencies. It counts extracted functions after filtering generated trait,
 match and loop helpers. It counts names in theorem types separately from
 functions reached through the extracted definitions they reference. It
@@ -390,9 +390,9 @@ an arbitrary callback and arbitrary multi-instruction prologue.
 
 The synchronization test assembles the same source through Rust
 `global_asm!`, compares unresolved text byte for byte and checks RELA
-offsets, kinds, names and addends on ELF. Each architecture has ten
+offsets, kinds, names and addends on ELF. The ELF objects contain 14 Intel and ten Arm
 functions, including the bridge that passes the callee-saved carrier to fast
-dispatch. The ELF tables cover 608 Intel bytes and 186 Arm words. The
+dispatch. The ELF tables cover 649 Intel bytes and 186 Arm words. The
 Mach-O comparison covers 599 Intel bytes and 185 Arm words. It reads
 the text and thread-local storage sections directly on Linux and macOS. The kernel checks the
 decoded schedules, including both x86 save paths. The linker and its
@@ -630,15 +630,19 @@ Stable Rust 1.98.1 emits inline LSE instructions with `+lse`. The release
 check rejects `getauxval` and out-of-line atomic calls in the integer path.
 ## Unwinding and operating system contracts
 
-A pending return carries a TLS pointer in R15 or X28. The installed PC
-is four bytes inside its stub. The ELF CIE marks a signal frame so that
+A pending return carries a TLS pointer in R15 or X28. By default the installed
+PC is four bytes inside its stub. The ELF CIE marks a signal frame so that
 phase two can distinguish the synthetic frame from the caller at the
 same CFA. The initial CFA is SP+0. DWARF expressions load the call-site
 PC at carrier+0 and the previous carrier at +584. The saved PC is one
 byte before the return address, selecting the protected call range.
-Ordinary returns add the byte back. The assembly check inspects all ten
-FDE ranges on each architecture and checks these initial rules for all
-three return stubs against the Lean rows. Mach-O checks cover text and
+Normal returns add the byte back. On Linux x86-64, libunwind.so.8
+requires ordinary CFI because it resumes a signal frame as a kernel
+signal context. If both weak exception symbols resolve to its provider,
+the dispatcher uses an unbiased PC and the adjacent ordinary FDE.
+This selection adds no required shared library. The assembly check
+inspects all 24 FDE ranges and compares initial rules on all three
+return stubs and their Intel alternatives against the Lean rows. Mach-O checks cover text and
 TLS. They do not establish Darwin exception behavior.
 
 [Boundary proofs](../verification/InlineHookCore/Verification/Boundary.lean)

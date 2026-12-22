@@ -2034,6 +2034,67 @@ def elf.Phdr.readable_slot
       | core.option.Option.None => ok false
       | core.option.Option.Some «at» => got.contains «at» self.memsz slot
 
+/-- [inline_hook_core::elf::EMPTY_SEGMENT]
+    Source: 'core/src/elf.rs', lines 237:0-240:2
+    Visibility: public -/
+@[global_simps, irreducible]
+def elf.EMPTY_SEGMENT : RustM elf.Segment := do
+  let s ← core.array.Array.as_slice (Std.Array.empty Std.U8)
+  ok { address := 0#u64, bytes := s }
+
+/-- [inline_hook_core::got::PHDR_LIMIT]
+    Source: 'core/src/got.rs', lines 55:0-55:33
+    Visibility: public -/
+@[global_simps, irreducible] def got.PHDR_LIMIT : Std.Usize := 32#usize
+
+/-- [inline_hook_core::elf::loaded_slot]: loop body 0:
+    Source: 'core/src/elf.rs', lines 245:4-252:1
+    Visibility: public -/
+@[rust_loop_body]
+def elf.loaded_slot_loop.body
+  (headers : Slice elf.Phdr) (base : Std.Usize) (slot : Std.U64)
+  (i : Std.Usize) :
+  RustM (ControlFlow Std.Usize (core.option.Option Std.Usize))
+  := do
+  let i1 ← core.slice.Slice.len headers
+  if i < i1
+  then
+    if i < got.PHDR_LIMIT
+    then
+      let p ← Slice.index_usize headers i
+      let b ← elf.Phdr.readable_slot p base slot
+      if b
+      then
+        let i2 ← lift (UScalar.cast .Usize slot)
+        ok (done (core.option.Option.Some i2))
+      else let i2 ← i + 1#usize
+           ok (cont i2)
+    else ok (done core.option.Option.None)
+  else ok (done core.option.Option.None)
+
+/-- [inline_hook_core::elf::loaded_slot]: loop 0:
+    Source: 'core/src/elf.rs', lines 245:4-252:1
+    Visibility: public -/
+@[rust_loop]
+def elf.loaded_slot_loop
+  (headers : Slice elf.Phdr) (base : Std.Usize) (slot : Std.U64)
+  (i : Std.Usize) :
+  RustM (core.option.Option Std.Usize)
+  := do
+  loop
+    (fun i1 => elf.loaded_slot_loop.body headers base slot i1)
+    i
+
+/-- [inline_hook_core::elf::loaded_slot]:
+    Source: 'core/src/elf.rs', lines 243:0-252:1
+    Visibility: public -/
+@[reducible]
+def elf.loaded_slot
+  (headers : Slice elf.Phdr) (base : Std.Usize) (slot : Std.U64) :
+  RustM (core.option.Option Std.Usize)
+  := do
+  elf.loaded_slot_loop headers base slot 0#usize
+
 /-- [inline_hook_core::got::exchange]:
     Source: 'core/src/got.rs', lines 30:0-36:1
     Visibility: public -/
@@ -2049,11 +2110,6 @@ def got.exchange
     Source: 'core/src/got.rs', lines 54:0-54:35
     Visibility: public -/
 @[global_simps, irreducible] def got.WALK_LIMIT : Std.Usize := 1024#usize
-
-/-- [inline_hook_core::got::PHDR_LIMIT]
-    Source: 'core/src/got.rs', lines 55:0-55:33
-    Visibility: public -/
-@[global_simps, irreducible] def got.PHDR_LIMIT : Std.Usize := 32#usize
 
 /-- [inline_hook_core::got::HEADER_SIZE]
     Source: 'core/src/got.rs', lines 56:0-56:34
@@ -16314,26 +16370,26 @@ def return_stack.action
       else ok return_stack.Action.Keep
 
 /-- [inline_hook_core::return_stack::{inline_hook_core::return_stack::Frames}::save]:
-    Source: 'core/src/return_stack.rs', lines 81:4-90:5
+    Source: 'core/src/return_stack.rs', lines 81:4-98:5
     Visibility: public -/
 def return_stack.Frames.save
-  (self : return_stack.Frames) (index : Std.Usize)
-  (record : return_stack.Record) :
+  (self : return_stack.Frames) (index : Std.Usize) (site : Std.U8)
+  (sp : Std.Usize) (pc : Std.Usize) (carrier : Std.Usize) (bias : Std.Usize) :
   RustM (Bool × return_stack.Frames)
   := do
   if index >= return_stack.CAPACITY
   then ok (false, self)
   else
-    let i ← core.num.Usize.wrapping_sub record.pc 1#usize
+    let i ← core.num.Usize.wrapping_sub pc bias
     let a ← Array.update self.returns index i
-    let a1 ← Array.update self.previous index record.carrier
-    let a2 ← Array.update self.indices index record.site
-    let a3 ← Array.update self.stack index record.sp
+    let a1 ← Array.update self.previous index carrier
+    let a2 ← Array.update self.indices index site
+    let a3 ← Array.update self.stack index sp
     ok (true,
       { self with returns := a, indices := a2, previous := a1, stack := a3 })
 
 /-- [inline_hook_core::return_stack::{inline_hook_core::return_stack::Frames}::top]:
-    Source: 'core/src/return_stack.rs', lines 93:4-117:5
+    Source: 'core/src/return_stack.rs', lines 101:4-125:5
     Visibility: public -/
 def return_stack.Frames.top
   (self : return_stack.Frames) (depth : Std.Usize) (sp : Std.Usize)
@@ -16354,17 +16410,23 @@ def return_stack.Frames.top
       | return_stack.Action.Prune =>
         let i1 ← Array.index_usize self.indices i
         let i2 ← Array.index_usize self.returns i
-        let i3 ← core.num.Usize.wrapping_add i2 1#usize
-        let i4 ← Array.index_usize self.previous i
+        let i3 ← Array.index_usize self.previous i
         ok (core.option.Option.Some
-          ({ site := i1, sp := saved, pc := i3, carrier := i4 }, false))
+          ({ site := i1, sp := saved, pc := i2, carrier := i3 }, false))
       | return_stack.Action.Return =>
         let i1 ← Array.index_usize self.indices i
         let i2 ← Array.index_usize self.returns i
-        let i3 ← core.num.Usize.wrapping_add i2 1#usize
-        let i4 ← Array.index_usize self.previous i
+        let i3 ← Array.index_usize self.previous i
         ok (core.option.Option.Some
-          ({ site := i1, sp := saved, pc := i3, carrier := i4 }, true))
+          ({ site := i1, sp := saved, pc := i2, carrier := i3 }, true))
+
+/-- [inline_hook_core::return_stack::bias]:
+    Source: 'core/src/return_stack.rs', lines 130:0-136:1
+    Visibility: public -/
+def return_stack.bias (offset : Std.Usize) : RustM Std.Usize := do
+  if offset = 0#usize
+  then ok 0#usize
+  else ok 1#usize
 
 /-- [inline_hook_core::x86::{impl core::clone::Clone for inline_hook_core::x86::Relative}::clone]:
     Source: 'core/src/x86.rs', lines 13:9-13:14

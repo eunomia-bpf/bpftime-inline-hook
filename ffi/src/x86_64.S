@@ -18,6 +18,18 @@ func ih_tls_address
   .cfi_escape 0x10,16,2,0x7f,0
   .cfi_escape 0x10,15,3,0x7f,0xc8,0x04
 .endm
+
+// PC at the next symbol selects this ordinary FDE via PC-1. No extra
+// instructions execute on the signal-frame path.
+.macro prefix name
+#ifndef __APPLE__
+  func ih_plain_\name
+  caller
+  endbr64
+  .cfi_endproc
+#endif
+.endm
+prefix return
 func ih_return
   .cfi_signal_frame
   caller
@@ -199,8 +211,10 @@ func \name
   .cfi_endproc
 .endm
 fast ih_fast_entry,0,128
+prefix fast_return
 fast ih_fast_return,1,32
 fast ih_int_entry,0,0
+prefix int_return
 fast ih_int_return,1,0
 func ih_bridge
   sub rsp,8
@@ -213,5 +227,20 @@ func ih_bridge
   ret
   .cfi_endproc
 #ifndef __APPLE__
+// libunwind.so.8 restores signal frames via a kernel signal context.
+// Compare actual providers. Both weak symbols may be absent.
+.weak _Unwind_RaiseException
+.weak __libunwind_Unwind_RaiseException
+func ih_return_offset
+  mov eax,4
+  mov rdx,[rip+__libunwind_Unwind_RaiseException@GOTPCREL]
+  test rdx,rdx
+  jz 8f
+  cmp rdx,[rip+_Unwind_RaiseException@GOTPCREL]
+  jne 8f
+  xor eax,eax
+8:
+  ret
+  .cfi_endproc
 .section .note.GNU-stack,"",@progbits
 #endif

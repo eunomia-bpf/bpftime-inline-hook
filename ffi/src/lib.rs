@@ -22,7 +22,7 @@ use engine::{
     patch, registry, return_stack,
 };
 use inline_hook_core as engine;
-use return_stack::{Frames, Record};
+use return_stack::Frames;
 
 // Keep validation ahead of publication and preserve the original errno.
 macro_rules! ensure {
@@ -91,6 +91,8 @@ pub struct Site {
     original: usize,
     got_slot: usize,
     relro: bool,
+    stub: usize,
+    bias: usize,
     pac: bool,
     plan: lifecycle::Plan,
     entry: Option<Callback>,
@@ -125,6 +127,8 @@ struct Tls {
 
 #[link(name = "c")]
 unsafe extern "C" {
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    fn ih_return_offset() -> usize;
     fn ih_tls_address() -> Pointer;
     fn ih_entry();
     fn ih_return();
@@ -309,6 +313,16 @@ unsafe fn prepare(
     #[cfg(target_arch = "x86_64")]
     initialize_vectors();
     check_leave(o.leave)?;
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    let offset = ih_return_offset();
+    #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
+    let offset = abi::RETURN_PC;
+    let stub = abi::select(
+        plan.mode,
+        ih_return as *const () as usize,
+        ih_fast_return as *const () as usize,
+        ih_int_return as *const () as usize,
+    ) + offset;
     let relro = got_slot != 0 && pointer_perms(got_slot)?;
     let page = page_size()?;
     let (candidates, count) = os::candidates(plan.start, plan.window, page)?;
@@ -335,6 +349,8 @@ unsafe fn prepare(
         user: o.user,
         pac: false,
         relro,
+        stub,
+        bias: return_stack::bias(offset),
         plan,
         got_slot,
     });
@@ -416,6 +432,7 @@ unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut [u64; 16]) -> usize {
     let (dest, value) = dispatch(site, c, sp as *mut usize, &mut (*r)[abi::X86_CARRIER]);
     if let Some(v) = value {
         (*r)[abi::X86_RESULT] = v;
+        return ih_override as *const () as usize;
     }
     dest
 }
@@ -456,7 +473,7 @@ unsafe extern "C" fn ih_dispatch_fast(site: *mut Site, r: *mut usize, mut saved:
     }
     Transfer {
         dest,
-        carrier: saved as usize,
+        carrier: saved,
     }
 }
 
@@ -470,24 +487,17 @@ unsafe fn dispatch(
     let tls = &*ih_tls_address().cast::<Tls>();
     // Publish the guard before inspecting or reserving a TLS frame. An
     // interrupt must never inspect a partially initialized reservation.
-    let guard = tls.guard.swap(1, Relaxed);
+    struct Reset<'a>(&'a AtomicUsize);
+    impl Drop for Reset<'_> {
+        fn drop(&mut self) {
+            self.0.store(0, Release);
+        }
+    }
+    let guard = tls.guard.swap(1, Acquire);
+    let _reset = (guard == 0).then_some(&tls.guard).map(Reset);
     if !site.is_null() && !return_stack::enter((*site).enabled.load(Acquire), guard) {
-        tls.guard.store(guard, Relaxed);
         return ((*site).original, None);
     }
-    let result = dispatch_guarded(site, c, ret, carrier, tls);
-    tls.guard.store(guard, Relaxed);
-    result
-}
-
-#[inline(always)]
-unsafe fn dispatch_guarded(
-    site: *mut Site,
-    c: &mut Context,
-    ret: *mut usize,
-    carrier: &mut u64,
-    tls: &Tls,
-) -> (usize, Option<u64>) {
     let frames = &mut *tls.frames.get();
     let entry_sp = c.sp as usize;
     let base = frames.returns.as_ptr() as usize;
@@ -506,10 +516,11 @@ unsafe fn dispatch_guarded(
             let leave = core::mem::transmute::<*mut (), Option<Callback>>(s.leave.load(Acquire));
             invoke(s, leave, c);
         }
+        let destination = f.pc.wrapping_add(s.bias);
         return_stack::release(&tls.depth);
         s.active.fetch_sub(1, Release);
         if resume {
-            return (f.pc, None);
+            return (destination, None);
         }
         depth -= 1;
     }
@@ -520,7 +531,7 @@ unsafe fn dispatch_guarded(
     invoke(s, s.replace, c);
     if c.overridden != 0 {
         s.active.fetch_sub(1, Release);
-        return (ih_override as *const () as usize, Some(c.override_value));
+        return (0, Some(c.override_value));
     }
     if !s.leave.load(Acquire).is_null() {
         if let Some(d) = engine::return_stack::reserve(&tls.depth) {
@@ -532,23 +543,10 @@ unsafe fn dispatch_guarded(
             };
             #[cfg(target_arch = "x86_64")]
             let caller = *ret;
-            frames.save(
-                d,
-                Record {
-                    site: s.index,
-                    pc: caller,
-                    sp: entry_sp,
-                    carrier: *carrier as usize,
-                },
-            );
+            frames.save(d, s.index, entry_sp, caller, *carrier as usize, s.bias);
             *carrier = (base + d * 8) as u64;
             #[allow(unused_mut)]
-            let mut stub = abi::select(
-                s.plan.mode,
-                ih_return as *const () as usize,
-                ih_fast_return as *const () as usize,
-                ih_int_return as *const () as usize,
-            ) + abi::RETURN_PC;
+            let mut stub = s.stub;
             #[cfg(target_arch = "aarch64")]
             if s.pac {
                 stub = sign(stub, entry_sp);
@@ -573,11 +571,8 @@ unsafe fn patch(_: &Site, p: &patch::Patch) {
 }
 
 #[cfg(target_arch = "aarch64")]
-use abi::Registers;
-
-#[cfg(target_arch = "aarch64")]
 #[cfg_attr(target_os = "linux", no_mangle)]
-unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut Registers) -> usize {
+unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut abi::Registers) -> usize {
     let sp = r as usize + abi::FRAME_ARM;
     let regs = &mut *r;
     let mut storage = MaybeUninit::uninit();
@@ -606,6 +601,7 @@ unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut Registers) -> usize {
         if (*site).pac {
             regs.x[30] = authenticate(regs.x[30] as usize, sp) as u64;
         }
+        return ih_override as *const () as usize;
     }
     if site.is_null() {
         regs.x[30] = dest as u64;

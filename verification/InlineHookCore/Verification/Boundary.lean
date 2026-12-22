@@ -30,8 +30,8 @@ theorem no_reentry (state guard : Usize) :
   simp [return_stack.enter]
   split <;> simp_all
 
-theorem save_bounds (f g : return_stack.Frames) (i : Usize) (r : return_stack.Record)
-    (h : f.save i r = ok (true,g)) : i.val < 64 ∧ g.saving = f.saving := by
+theorem save_bounds (f g : return_stack.Frames) (i : Usize) (site : U8) (sp pc carrier bias : Usize)
+    (h : f.save i site sp pc carrier bias = ok (true,g)) : i.val < 64 ∧ g.saving = f.saving := by
   unfold return_stack.Frames.save at h
   split at h
   · simp at h
@@ -303,5 +303,32 @@ theorem prune_prefix (now : Usize) (dead live : List Usize)
   | cons x xs ih =>
     exact .pop (strict_prune x now false (below x (by simp))).2
       (ih (fun a ha => below a (List.mem_cons_of_mem _ ha)))
+
+end inline_hook_core
+
+namespace inline_hook_core
+open CoreModels Aeneas
+open Aeneas.Std hiding namespace core alloc
+open RustM
+
+theorem cfi_bias (offset : Usize) (pc : BitVec 64) :
+    return_stack.bias offset = ok (if offset = 0#usize then 0#usize else 1#usize) ∧
+    X86Dispatcher.ordinaryRow = [7,0,16,15,0,584,0] ∧
+    pc - (if offset = 0#usize then 0 else 1) + (if offset = 0#usize then 0 else 1) = pc := by
+  unfold return_stack.bias
+  split_ifs <;> simp [X86Dispatcher.ordinaryRow]
+
+theorem loader_stop (hs : Slice elf.Phdr) (base i : Usize) (slot : U64)
+    (limit : 32 ≤ i.val) :
+    elf.loaded_slot_loop.body hs base slot i = ok (.done .None) := by
+  simp [elf.loaded_slot_loop.body,core.slice.Slice.len,rust_primitives.slice.slice_length,got.PHDR_LIMIT,Nat.not_lt.mpr limit]
+
+theorem loader_first (hs : Slice elf.Phdr) (base : Usize) (slot : U64) (p : elf.Phdr)
+    (nonempty : 0 < hs.val.length) (first : Slice.index_usize hs 0#usize = ok p)
+    (readable : p.readable_slot base slot = ok true) :
+    elf.loaded_slot hs base slot = ok (.Some (UScalar.cast .Usize slot)) := by
+  unfold elf.loaded_slot elf.loaded_slot_loop loop
+  simp [elf.loaded_slot_loop.body,core.slice.Slice.len,rust_primitives.slice.slice_length,
+    nonempty,got.PHDR_LIMIT,first,readable,lift]
 
 end inline_hook_core

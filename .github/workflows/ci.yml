@@ -14,7 +14,7 @@ jobs:
       - run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt
       - run: |
           sudo apt-get update
-          sudo apt-get install -y g++ golang-go openjdk-21-jdk-headless nodejs libnode-dev python3
+          sudo apt-get install -y g++ libunwind8 golang-go openjdk-21-jdk-headless nodejs libnode-dev python3
       - run: ./tests/langs/run_all.sh
 
   miri:

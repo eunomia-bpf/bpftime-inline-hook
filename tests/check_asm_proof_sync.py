@@ -111,6 +111,12 @@ assert f"def tlsLayout : Nat × Nat × Nat := ({tls}, 8, {refs})" in proof.read_
 functions = sorted((int(off, 16), name) for off, name in re.findall(
     r"^\s*\d+:\s+(\w+)\s+\d+\s+FUNC\s+\w+\s+\w+\s+\d+\s+(\S+)", symbols, re.M))
 
+if not arm:
+    for suffix in ("return", "fast_return", "int_return"):
+        names.insert(names.index(suffix), "plain_" + suffix)
+    names.append("return_offset")
+    for symbol in ("_Unwind_RaiseException", "__libunwind_Unwind_RaiseException"):
+        assert re.search(rf"WEAK\s+DEFAULT\s+UND {symbol}$", symbols, re.M)
 if [name for _, name in functions] != ["ih_" + n for n in names] or functions[0][0]:
     sys.exit(f"unaccounted assembly function: {functions}")
 addresses = [offset for offset, _ in functions] + [len(code)]
@@ -132,13 +138,15 @@ required = ([
     (728, "R_AARCH64_CALL26", "ih_dispatch_fast + 0"),
 ] if arm else [
     (12, "R_X86_64_GOTTPOFF", "ih_tls - 4"),
-    (36, "R_X86_64_PLT32", "ih_entry - 4"),
-    (97, "R_X86_64_GOTTPOFF", "ih_tls - 4"),
-    (159, "R_X86_64_PC32", "IH_XSAVE_MASK - 4"),
-    (188, "R_X86_64_PLT32", "ih_dispatch - 4"),
-    (198, "R_X86_64_PC32", "IH_XSAVE_MASK - 4"),
-    *((n, "R_X86_64_PLT32", "ih_bridge - 4") for n in (366, 474, 528, 575)),
-    (596, "R_X86_64_PLT32", "ih_dispatch_fast - 4"),
+    (40, "R_X86_64_PLT32", "ih_entry - 4"),
+    (101, "R_X86_64_GOTTPOFF", "ih_tls - 4"),
+    (163, "R_X86_64_PC32", "IH_XSAVE_MASK - 4"),
+    (192, "R_X86_64_PLT32", "ih_dispatch - 4"),
+    (202, "R_X86_64_PC32", "IH_XSAVE_MASK - 4"),
+    *((n, "R_X86_64_PLT32", "ih_bridge - 4") for n in (370, 482, 536, 587)),
+    (608, "R_X86_64_PLT32", "ih_dispatch_fast - 4"),
+    (628, "R_X86_64_GOTPCREL", "__libunwind_Unwind_RaiseException - 4"),
+    (640, "R_X86_64_GOTPCREL", "_Unwind_RaiseException - 4"),
 ])
 if fixups != required:
     sys.exit(f"unexpected symbolic references: {fixups}")
@@ -171,12 +179,19 @@ for name, start, end in zip(names, addresses, addresses[1:]):
     limit, ref, block = frames[start]
     assert limit == end
     if name.endswith("return"):
-        assert "S" in cies[ref] and limit > start + 4
+        ordinary = name.startswith("plain_")
+        assert ("S" in cies[ref]) != ordinary
+        if ordinary:
+            assert limit == start + 4 == addresses[names.index(name[6:])]
+            assert "def ordinaryRow : List Nat := [7, 0, 16, 15, 0, 584, 0]" in proof.read_text()
+        else:
+            assert limit > start + 4
         row = block.split("DW_CFA_advance_loc")[0]
         assert re.search(rf"DW_CFA_def_cfa: r{sp} .*ofs 0\b", row), row
         for reg, disp in [(ra, 0), (carrier, 584)]:
             assert re.search(rf"DW_CFA_expression: r{reg} .*DW_OP_breg{carrier} .*: {disp}\)", row), row
-        assert int(re.search(r"DW_CFA_advance_loc: (\d+)", block)[1]) > 4
+        advance = re.search(r"DW_CFA_advance_loc: (\d+)", block)
+        assert (not advance) if ordinary else (advance and int(advance[1]) > 4)
     else:
         assert "S" not in cies[ref]
 print(arch, len(frames), "ELF FDEs,", len(code), "text bytes,", tls, "TLS bytes checked")

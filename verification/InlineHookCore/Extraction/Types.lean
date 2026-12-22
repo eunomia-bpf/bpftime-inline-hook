@@ -64,7 +64,7 @@ structure abi.Context where
     Visibility: public -/
 structure abi.Transfer where
   dest : Std.Usize
-  carrier : Std.Usize
+  carrier : Std.U64
 
 /-- [inline_hook_core::abi::Registers]
     Source: 'core/src/abi.rs', lines 179:0-182:1
@@ -134,6 +134,25 @@ structure elf.Phdr where
   filesz : Std.U64
   memsz : Std.U64
   align : Std.U64
+
+/-- [inline_hook_core::elf::Link]
+    Source: 'core/src/elf.rs', lines 221:0-227:1
+    Visibility: public -/
+structure elf.Link where
+  base : Std.Usize
+  «name» : Std.Usize
+  dynamic : Std.Usize
+  next : Std.Usize
+  prev : Std.Usize
+
+/-- [inline_hook_core::elf::Debug]
+    Source: 'core/src/elf.rs', lines 230:0-235:1
+    Visibility: public -/
+structure elf.Debug where
+  version : Std.I32
+  map : Std.Usize
+  breakpoint : Std.Usize
+  state : Std.I32
 
 /-- [inline_hook_core::got::SlotAction]
     Source: 'core/src/got.rs', lines 78:0-82:1
