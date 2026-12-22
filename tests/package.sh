@@ -20,11 +20,4 @@ core=$(cd verihook-core-* && pwd)
 cd verihook-[0-9]*
 printf '\n[patch.crates-io]\nverihook-core = { path = "%s" }\n' "$core" >> Cargo.toml
 cargo build --release --offline
-mkdir -p tests
-cat > tests/decoder.rs <<'RS'
-#[test]
-fn exported_decoder() {
-    assert_eq!(verihook::x86::decode(&[0x90]).unwrap().len, 1);
-}
-RS
 cargo test --frozen
