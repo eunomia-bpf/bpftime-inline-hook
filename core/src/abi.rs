@@ -293,3 +293,48 @@ pub const fn sigprocmask(arm: bool) -> usize {
         INTEL_SIGPROCMASK
     }
 }
+
+/// A nonempty, page-rounded OS request. Only the constructor can mint one.
+/// The adapter supplies the actual page size and half-open critical text range.
+pub struct VerifiedProtect {
+    addr: usize,
+    size: usize,
+    flags: usize,
+}
+
+impl VerifiedProtect {
+    pub fn new(
+        at: usize,
+        len: usize,
+        flags: usize,
+        lo: usize,
+        hi: usize,
+        page: usize,
+    ) -> Option<Self> {
+        let Ok((addr, size)) = crate::layout::pages(at, len, page) else {
+            return None;
+        };
+        if lo >= hi || !matches!(flags, READ | RW | RX | RWX) {
+            return None;
+        }
+        if flags & 4 == 0 && addr < hi && lo < addr + size {
+            return None;
+        }
+        Some(Self { addr, size, flags })
+    }
+
+    pub const fn addr(&self) -> usize {
+        self.addr
+    }
+    pub const fn size(&self) -> usize {
+        self.size
+    }
+    pub const fn flags(&self) -> usize {
+        self.flags
+    }
+}
+
+/// Preflight a non-executable transition before reading or decoding target text.
+pub fn page_disjoint(at: usize, len: usize, lo: usize, hi: usize, page: usize) -> bool {
+    VerifiedProtect::new(at, len, RW, lo, hi, page).is_some()
+}

@@ -82,6 +82,19 @@ inductive abi.Read where
 | Done : Std.Usize → abi.Read
 | Failed : Std.I32 → abi.Read
 
+/-- [inline_hook_core::abi::VerifiedProtect]
+    Source: 'core/src/abi.rs', lines 299:0-303:1
+    Visibility: public -/
+structure abi.VerifiedProtect where
+  addr : Std.Usize
+  size : Std.Usize
+  flags : Std.Usize
+
+/-- [inline_hook_core::layout::pages::{closure}]
+    Source: 'core/src/layout.rs', lines 27:18-27:41 -/
+@[reducible]
+def layout.pages.closure := Std.Usize
+
 /-- [inline_hook_core::elf::Segment]
     Source: 'core/src/elf.rs', lines 5:0-8:1
     Visibility: public -/
@@ -188,11 +201,6 @@ structure x86.Instruction where
     Source: 'core/src/hotpatch.rs', lines 7:30-7:58 -/
 @[reducible]
 def hotpatch.validate.closure := Unit
-
-/-- [inline_hook_core::layout::pages::{closure}]
-    Source: 'core/src/layout.rs', lines 27:18-27:41 -/
-@[reducible]
-def layout.pages.closure := Std.Usize
 
 /-- [inline_hook_core::lifecycle::State]
     Source: 'core/src/lifecycle.rs', lines 6:0-11:1

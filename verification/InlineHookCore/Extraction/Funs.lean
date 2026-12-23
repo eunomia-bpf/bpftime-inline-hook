@@ -1019,6 +1019,139 @@ def abi.sigprocmask (arm : Bool) : RustM Std.Usize := do
   then ok abi.ARM_SIGPROCMASK
   else ok abi.INTEL_SIGPROCMASK
 
+/-- [inline_hook_core::layout::valid_page]:
+    Source: 'core/src/layout.rs', lines 75:0-77:1
+    Visibility: public -/
+def layout.valid_page (page : Std.Usize) : RustM Bool := do
+  if page >= 4096#usize
+  then let i ← page - 1#usize
+       let i1 ← lift (page &&& i)
+       ok (i1 = 0#usize)
+  else ok false
+
+/-- [inline_hook_core::layout::pages::{impl core::ops::function::FnOnce<(usize,), core::option::Option<usize>> for inline_hook_core::layout::pages::{closure}<'_0>}::call_once]:
+    Source: 'core/src/layout.rs', lines 27:18-27:41 -/
+def
+  layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once
+  (c : layout.pages.closure) (tupled_args : Std.Usize) :
+  RustM (core.option.Option Std.Usize)
+  := do
+  core.num.Usize.checked_add tupled_args c
+
+/-- Trait implementation: [inline_hook_core::layout::pages::{impl core::ops::function::FnOnce<(usize,), core::option::Option<usize>> for inline_hook_core::layout::pages::{closure}<'_0>}]
+    Source: 'core/src/layout.rs', lines 27:18-27:41 -/
+@[reducible]
+def layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize :
+  core.ops.function.FnOnce layout.pages.closure Std.Usize (core.option.Option
+  Std.Usize) := {
+  call_once :=
+    layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once
+}
+
+/-- [inline_hook_core::layout::pages]:
+    Source: 'core/src/layout.rs', lines 19:0-31:1
+    Visibility: public -/
+def layout.pages
+  («at» : Std.Usize) (len : Std.Usize) (page : Std.Usize) :
+  RustM (core.result.Result (Std.Usize × Std.Usize) Error)
+  := do
+  let b ← layout.valid_page page
+  if b
+  then
+    if len = 0#usize
+    then ok (core.result.Result.Err Error.Invalid)
+    else
+      let mask ← page - 1#usize
+      let i ← lift (~~~ mask)
+      let start ← lift («at» &&& i)
+      let o ← core.num.Usize.checked_add «at» len
+      let o1 ←
+        core.option.Option.and_then
+          layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize
+          o mask
+      let r ← core.option.Option.ok_or o1 Error.Range
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i1 ← lift (~~~ mask)
+        let «end» ← lift (val &&& i1)
+        let i2 ← «end» - start
+        ok (core.result.Result.Ok (start, i2))
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (Std.Usize × Std.Usize) (core.convert.From.Blanket Error) residual
+  else ok (core.result.Result.Err Error.Invalid)
+
+/-- [inline_hook_core::abi::{inline_hook_core::abi::VerifiedProtect}::new]:
+    Source: 'core/src/abi.rs', lines 306:4-324:5
+    Visibility: public -/
+def abi.VerifiedProtect.new
+  («at» : Std.Usize) (len : Std.Usize) (flags : Std.Usize) (lo : Std.Usize)
+  (hi : Std.Usize) (page : Std.Usize) :
+  RustM (core.option.Option abi.VerifiedProtect)
+  := do
+  let r ← layout.pages «at» len page
+  match r with
+  | core.result.Result.Ok p =>
+    let (addr, size) := p
+    if lo >= hi
+    then ok core.option.Option.None
+    else
+      let b ←
+        match flags.val with
+        | 1 => ok true
+        | 3 => ok true
+        | 5 => ok true
+        | 7 => ok true
+        | _ => ok false
+      if b
+      then
+        let i ← lift (flags &&& 4#usize)
+        if i = 0#usize
+        then
+          if addr < hi
+          then
+            let i1 ← addr + size
+            if lo < i1
+            then ok core.option.Option.None
+            else ok (core.option.Option.Some { addr, size, flags })
+          else ok (core.option.Option.Some { addr, size, flags })
+        else ok (core.option.Option.Some { addr, size, flags })
+      else ok core.option.Option.None
+  | core.result.Result.Err _ => ok core.option.Option.None
+
+/-- [inline_hook_core::abi::{inline_hook_core::abi::VerifiedProtect}::addr]:
+    Source: 'core/src/abi.rs', lines 326:4-328:5
+    Visibility: public -/
+def abi.VerifiedProtect.impl.addr
+  (self : abi.VerifiedProtect) : RustM Std.Usize := do
+  ok self.addr
+
+/-- [inline_hook_core::abi::{inline_hook_core::abi::VerifiedProtect}::size]:
+    Source: 'core/src/abi.rs', lines 329:4-331:5
+    Visibility: public -/
+def abi.VerifiedProtect.impl.size
+  (self : abi.VerifiedProtect) : RustM Std.Usize := do
+  ok self.size
+
+/-- [inline_hook_core::abi::{inline_hook_core::abi::VerifiedProtect}::flags]:
+    Source: 'core/src/abi.rs', lines 332:4-334:5
+    Visibility: public -/
+def abi.VerifiedProtect.impl.flags
+  (self : abi.VerifiedProtect) : RustM Std.Usize := do
+  ok self.flags
+
+/-- [inline_hook_core::abi::page_disjoint]:
+    Source: 'core/src/abi.rs', lines 338:0-340:1
+    Visibility: public -/
+def abi.page_disjoint
+  («at» : Std.Usize) (len : Std.Usize) (lo : Std.Usize) (hi : Std.Usize)
+  (page : Std.Usize) :
+  RustM Bool
+  := do
+  let o ← abi.VerifiedProtect.new «at» len abi.RW lo hi page
+  core.option.Option.is_some o
+
 /-- [inline_hook_core::elf::{impl core::clone::Clone for inline_hook_core::elf::Segment<'a>}::clone]:
     Source: 'core/src/elf.rs', lines 4:9-4:14
     Visibility: public -/
@@ -9734,69 +9867,6 @@ def layout.slot
       if index = 0#usize
       then ok (core.result.Result.Ok (0#usize, 128#usize))
       else ok (core.result.Result.Ok (128#usize, 512#usize))
-
-/-- [inline_hook_core::layout::valid_page]:
-    Source: 'core/src/layout.rs', lines 75:0-77:1
-    Visibility: public -/
-def layout.valid_page (page : Std.Usize) : RustM Bool := do
-  if page >= 4096#usize
-  then let i ← page - 1#usize
-       let i1 ← lift (page &&& i)
-       ok (i1 = 0#usize)
-  else ok false
-
-/-- [inline_hook_core::layout::pages::{impl core::ops::function::FnOnce<(usize,), core::option::Option<usize>> for inline_hook_core::layout::pages::{closure}<'_0>}::call_once]:
-    Source: 'core/src/layout.rs', lines 27:18-27:41 -/
-def
-  layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once
-  (c : layout.pages.closure) (tupled_args : Std.Usize) :
-  RustM (core.option.Option Std.Usize)
-  := do
-  core.num.Usize.checked_add tupled_args c
-
-/-- Trait implementation: [inline_hook_core::layout::pages::{impl core::ops::function::FnOnce<(usize,), core::option::Option<usize>> for inline_hook_core::layout::pages::{closure}<'_0>}]
-    Source: 'core/src/layout.rs', lines 27:18-27:41 -/
-@[reducible]
-def layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize :
-  core.ops.function.FnOnce layout.pages.closure Std.Usize (core.option.Option
-  Std.Usize) := {
-  call_once :=
-    layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once
-}
-
-/-- [inline_hook_core::layout::pages]:
-    Source: 'core/src/layout.rs', lines 19:0-31:1
-    Visibility: public -/
-def layout.pages
-  («at» : Std.Usize) (len : Std.Usize) (page : Std.Usize) :
-  RustM (core.result.Result (Std.Usize × Std.Usize) Error)
-  := do
-  let b ← layout.valid_page page
-  if b
-  then
-    if len = 0#usize
-    then ok (core.result.Result.Err Error.Invalid)
-    else
-      let mask ← page - 1#usize
-      let i ← lift (~~~ mask)
-      let start ← lift («at» &&& i)
-      let o ← core.num.Usize.checked_add «at» len
-      let o1 ←
-        core.option.Option.and_then
-          layout.pages.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize
-          o mask
-      let r ← core.option.Option.ok_or o1 Error.Range
-      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-      match cf with
-      | core.ops.control_flow.ControlFlow.Continue val =>
-        let i1 ← lift (~~~ mask)
-        let «end» ← lift (val &&& i1)
-        let i2 ← «end» - start
-        ok (core.result.Result.Ok (start, i2))
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-          (Std.Usize × Std.Usize) (core.convert.From.Blanket Error) residual
-  else ok (core.result.Result.Err Error.Invalid)
 
 /-- [inline_hook_core::layout::reachable]:
     Source: 'core/src/layout.rs', lines 34:0-41:1
