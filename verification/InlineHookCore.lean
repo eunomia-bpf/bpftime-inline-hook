@@ -58,6 +58,12 @@ run_cmd do
       ``X86Dispatcher.frame_round_trip,``AArch64Dispatcher.frame_round_trip,
       ``X86Dispatcher.edge_stubs_decoded,``X86Dispatcher.darwin_structure,
       ``AArch64Dispatcher.bridge_bytes,``AArch64Dispatcher.darwin_structure,
+      ``Installation.window_safe,``inline_hook_core.OS.page_disjoint,
+      ``inline_hook_core.OS.verified_protect,``inline_hook_core.OS.protect_live,
+      ``inline_hook_core.OS.boundary_trace,``inline_hook_core.OS.step_live,
+      ``inline_hook_core.OS.resource_abi,``inline_hook_core.OS.exchange_disjoint,
+      ``inline_hook_core.signal_contract,``inline_hook_core.linux_fd_hygiene,
+      ``inline_hook_core.OS.relro_restored,``inline_hook_core.OS.read_safe,
       ``inline_hook_core.darwin_unwind_contract,``inline_hook_core.darwin_protect_rollback] do
     unless seen.contains n do throwError "Missing trace proof dependency {n}"
 
