@@ -49,6 +49,7 @@ static void on_enter(ih_context *, void *) { ++entries; }
 static void on_leave(ih_context *, void *) { ++leaves; }
 
 int main() {
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
     for (unsigned mode : {0u, static_cast<unsigned>(IH_FAST_ABI), static_cast<unsigned>(IH_INT_ONLY)}) {
         for (bool pending : {false, true}) {
             ih_options opts{on_enter, pending ? on_leave : nullptr, nullptr, nullptr,
