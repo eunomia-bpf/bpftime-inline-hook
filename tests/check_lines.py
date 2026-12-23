@@ -80,11 +80,11 @@ sloc = core_sloc + abi_sloc
 print(f"{lines:8} {sloc:5}  Total")
 print(f"{core_lines:8} {core_sloc:5}  Safe core "
       f"({core_lines / lines:.2%} physical, {core_sloc / sloc:.2%} SLOC)")
-print(f"{ffi_lines:8} {ffi_sloc:5}  FFI adapter and verified dispatcher assembly")
+print(f"{ffi_lines:8} {ffi_sloc:5}  Unverified FFI (including assembly and build script)")
 audit_unsafe_and_complexity()
 if sloc > 4000:
     raise SystemExit("Production exceeds 4,000 SLOC")
-if ffi_sloc > 2200:
-    raise SystemExit("FFI adapter exceeds 2,200 SLOC")
-if 100 * core_sloc < 55 * sloc:
-    raise SystemExit("Safe core is below 55% of production SLOC")
+if ffi_sloc > 1600:
+    raise SystemExit("Unverified FFI exceeds 1,600 SLOC")
+if 100 * core_sloc < 59 * sloc:
+    raise SystemExit("Safe core is below 59% of production SLOC")
