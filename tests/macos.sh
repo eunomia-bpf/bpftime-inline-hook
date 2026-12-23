@@ -24,9 +24,5 @@ for ext in dylib a; do
     echo "Testing $arch $ext (C++ exception unwind + longjmp across return probes)"
     clang++ -arch "$arch" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude tests/macos_unwind.cpp \
         "$lib.$ext" -Wl,-rpath,"$PWD/$dir" -Wl,-sectalign,__TEXT,__ihunwind,0x4000 -o "$dir/macos_unwind"
-    if ! "$dir/macos_unwind"; then
-        otool -l "$dir/macos_unwind" | grep -A 8 -E "sectname (__text|__ihunwind|__unwind_info|__eh_frame)" || true
-        lldb -b -o run -o bt -o "register read pc lr sp x28 x29" "$dir/macos_unwind" || true
-        exit 1
-    fi
+    "$dir/macos_unwind"
 done

@@ -34,15 +34,13 @@ extern "C" PROBE_ATTR int unwind_target(int n) {
     if (n > 0) {
         return unwind_target(n - 1) + 1;
     }
-    /* Keep the entire target page exclusive to unwind_target across static archive links. */
-    if (n == 0x7fffffff) {
-#ifdef __arm64__
-        __asm__ volatile(".rept 4096\n\tnop\n\t.endr");
-#else
-        __asm__ volatile(".rept 4096\n\tnop\n\t.endr");
-#endif
-    }
     return 7;
+}
+
+/* Keep the entire target page exclusive to unwind_target across static archive links. */
+static __attribute__((used, noinline, section("__TEXT,__ihunwind,regular,pure_instructions")))
+void unwind_target_page_pad(void) {
+    __asm__ volatile(".rept 4096\n\tnop\n\t.endr");
 }
 
 static void on_enter(ih_context *, void *) { ++entries; }
@@ -50,6 +48,13 @@ static void on_leave(ih_context *, void *) { ++leaves; }
 
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
+    {
+        /* Hooking code on verihook's own page must fail cleanly without dropping X on stubs. */
+        ih_options self_opts{on_enter, nullptr, nullptr, nullptr, IH_QUIESCENT};
+        ih_site *self_site = nullptr;
+        assert(ih_attach(reinterpret_cast<void *>(ih_attach), &self_opts, &self_site) < 0);
+        assert(self_site == nullptr);
+    }
     for (unsigned mode : {0u, static_cast<unsigned>(IH_FAST_ABI), static_cast<unsigned>(IH_INT_ONLY)}) {
         for (bool pending : {false, true}) {
             ih_options opts{on_enter, pending ? on_leave : nullptr, nullptr, nullptr,

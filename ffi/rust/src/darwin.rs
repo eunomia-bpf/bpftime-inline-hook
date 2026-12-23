@@ -108,7 +108,22 @@ pub unsafe fn candidates(pc: usize, len: usize, page: usize) -> Result<([usize; 
     Ok((out, count))
 }
 
+fn self_page_conflict(addr: usize, size: usize) -> bool {
+    let end = addr.saturating_add(size);
+    let pcs = [
+        protect as *const () as usize,
+        mach_vm_protect as *const () as usize,
+        mach_vm_region_recurse as *const () as usize,
+        sys_icache_invalidate as *const () as usize,
+        super::ih_attach as *const () as usize,
+    ];
+    pcs.iter().any(|&pc| pc >= addr && pc < end)
+}
+
 pub unsafe fn protect(addr: usize, size: usize, flags: usize) -> i32 {
+    if (flags & (abi::RX & !abi::READ)) == 0 && self_page_conflict(addr, size) {
+        return abi::EACCES;
+    }
     let apply =
         |mask: usize| unsafe { mach_vm_protect(mach_task_self_, addr, size, 0, mask as i32) };
     let copy_fallback = abi::mach_protection(flags, true);
