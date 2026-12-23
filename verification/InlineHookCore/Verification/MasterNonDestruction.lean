@@ -1,3 +1,4 @@
+import InlineHookCore.Verification.Probes
 import InlineHookCore.Verification.Boundary
 import InlineHookCore.Verification.WeakMemory
 import InlineHookCore.Verification.Registry
@@ -436,8 +437,14 @@ def BoundaryGuarantees : Prop :=
   (X86Dispatcher.stack_enterCode.length = 17 ∧ AArch64Dispatcher.stack_enterCode.length = 11) ∧
   (∀ s : Usize, abi.is_return s = ok true ↔ s.val ≤ 1) ∧
   (∀ arm entry vec, abi.fast_sp_offset arm entry vec true = ok (if arm then 80#usize else 24#usize)) ∧
+  (∀ flags m, thunk.mode flags = ok (.Ok m) →
+    flags ≤ 63#u64 ∧ m = flags &&& 24#u64 ∧ m ≠ 24#u64) ∧
   (∀ pc flags got arm p, lifecycle.plan pc flags got arm = ok (.Ok p) →
     p.stack_frame = (flags &&& lifecycle.IH_STACK_FRAME != 0#u64)) ∧
+  (∀ (p : Isa.Addr) (intOnly : Bool),
+    (p - 16) + 16 = p ∧
+    (p - 16) + 16 - 32 - 768 + 800 = p ∧
+    (p - 16) + 16 - (if intOnly then 80 else 144) + (if intOnly then 80 else 144) = p) ∧
   (∀ sp tls_owns, return_stack.owns_frame true true sp sp tls_owns = ok true) ∧
   (∀ (f g : return_stack.Frames) i d site sp pc carrier bias,
     return_stack.reserve_step i = ok (.Some d) →
@@ -455,7 +462,9 @@ theorem boundary_guarantees : BoundaryGuarantees := by
      AArch64Dispatcher.stack_frame_stubs_decoded.2.2.2.2.1⟩,
     fun s => (stack_return_sentinels s).2.2.2.2.1,
     fun arm entry vec => (fast_sp_offset_spec arm entry vec).1,
+    fun flags m h => mode_valid flags m h,
     fun pc flags got arm p h => plan_stack_frame pc flags got arm p h,
+    fun p intOnly => AArch64Dispatcher.stack_return_modifier p intOnly,
     fun sp tls_owns => (Retention.owns_frame_spec sp sp tls_owns).2.2.1,
     fun f g i d site sp pc carrier bias push save =>
       (Retention.peek_top_saved f g i d site sp pc carrier bias false push save).2.1⟩

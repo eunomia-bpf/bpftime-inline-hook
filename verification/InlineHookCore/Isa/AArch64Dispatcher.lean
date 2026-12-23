@@ -312,6 +312,17 @@ theorem tls_result (s : State) (page offset : Addr) :
     r.x 0 = s.tpidr_el0 + read s.mem (page + offset) 8 ∧ r.pc = s.x 30 ∧ r.sp = s.sp :=
   ⟨rfl,rfl,rfl⟩
 
+-- With IH_STACK_FRAME, ih_stack_enter / ih_stack_fast_enter lower SP by 16 bytes
+-- before entering the target, so runtime PAC signing in ffi/rust/src/lib.rs
+-- (`sign(stub, sp - 16)` gated on `s.pac` / `HWCAP_PACA`) matches the target's
+-- `autiasp` modifier and `ih_stack_*_return` restores SP to `p`.
+theorem stack_return_modifier (p : Addr) (intOnly : Bool) :
+    (p - 16) + 16 = p ∧
+    (p - 16) + 16 - 32 - 768 + 800 = p ∧
+    (p - 16) + 16 - (if intOnly then 80 else 144) + (if intOnly then 80 else 144) = p := by
+  cases intOnly <;> simp only [BitVec.sub_eq_add_neg, BitVec.add_assoc, ↓reduceIte, Bool.false_eq_true] <;>
+    exact ⟨BitVec.add_zero p, BitVec.add_zero p, BitVec.add_zero p⟩
+
 -- The same reconstructed SP is the PAC modifier for the saved caller LR.
 theorem return_modifier (p : Addr) (intOnly : Bool) :
     p - 32 - 768 + 800 = p ∧
