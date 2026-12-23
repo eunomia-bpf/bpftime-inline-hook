@@ -4,6 +4,7 @@ extern "C" {
 #include <cassert>
 #include <csetjmp>
 #include <cstdio>
+#include <cstring>
 #include <initializer_list>
 
 static int destroyed, entries, leaves;
@@ -14,12 +15,7 @@ struct Scope {
 };
 
 /* Isolate the target on its own executable page so static links never share a page. */
-#ifdef __arm64__
 #define PROBE_ATTR __attribute__((noinline, aligned(16384), section("__TEXT,__ihunwind,regular,pure_instructions")))
-#else
-#define PROBE_ATTR __attribute__((noinline, aligned(4096), section("__TEXT,__ihunwind,regular,pure_instructions")))
-#endif
-
 extern "C" PROBE_ATTR int unwind_target(int n) {
     Scope guard;
     if (n == -999) {
@@ -40,7 +36,7 @@ extern "C" PROBE_ATTR int unwind_target(int n) {
 /* Keep the entire target page exclusive to unwind_target across static archive links. */
 static __attribute__((used, noinline, section("__TEXT,__ihunwind,regular,pure_instructions")))
 void unwind_target_page_pad(void) {
-    __asm__ volatile(".rept 4096\n\tnop\n\t.endr");
+    __asm__ volatile(".space 16384");
 }
 
 static void on_enter(ih_context *, void *) { ++entries; }
@@ -48,11 +44,15 @@ static void on_leave(ih_context *, void *) { ++leaves; }
 
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
-    {
+    for (auto pc : {reinterpret_cast<void *>(ih_attach),
+                    reinterpret_cast<void *>(ih_reclaim_quiescent)}) {
+        unsigned char saved[16];
+        std::memcpy(saved, pc, sizeof saved);
         /* Hooking code on verihook's own page must fail cleanly without dropping X on stubs. */
         ih_options self_opts{on_enter, nullptr, nullptr, nullptr, IH_QUIESCENT};
-        ih_site *self_site = nullptr;
-        assert(ih_attach(reinterpret_cast<void *>(ih_attach), &self_opts, &self_site) < 0);
+        ih_site *self_site = reinterpret_cast<ih_site *>(1);
+        assert(ih_attach(pc, &self_opts, &self_site) == -13);
+        assert(!std::memcmp(saved, pc, sizeof saved));
         assert(self_site == nullptr);
     }
     for (unsigned mode : {0u, static_cast<unsigned>(IH_FAST_ABI), static_cast<unsigned>(IH_INT_ONLY)}) {

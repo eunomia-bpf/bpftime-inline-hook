@@ -8,56 +8,64 @@ use crate::engine::{abi, maps};
 use core::{arch::asm, ffi::CStr};
 
 const NR: [usize; 6] = if ARM { abi::ARM_NR } else { abi::INTEL_NR };
-const SIGPROCMASK: usize = abi::sigprocmask(ARM);
-
-/// Issue a raw Linux syscall with 6 register arguments, never touching `errno`.
-pub unsafe fn syscall(nr: usize, args: [usize; 6]) -> isize {
-    let ret: isize;
-    // SAFETY: Caller supplies a valid Linux syscall number and argument registers.
+type Args = [usize; 6];
+enum Call {
+    Map(Args),
+    Unmap(Args),
+    Protect(abi::VerifiedProtect),
+    Open(Args),
+    Read(Args),
+    Close(usize),
+    Mask(Args),
     #[cfg(target_arch = "x86_64")]
+    Shadow(usize),
+}
+
+// No caller supplies a raw syscall number. Only Protect carries permissions.
+#[inline(always)]
+unsafe fn syscall(call: Call) -> isize {
+    let (nr, args) = match call {
+        Call::Map(a) => (NR[abi::SYS_MMAP], a),
+        Call::Unmap(a) => (NR[abi::SYS_MUNMAP], a),
+        Call::Protect(p) => (
+            NR[abi::SYS_MPROTECT],
+            [p.addr(), p.size(), p.flags(), 0, 0, 0],
+        ),
+        Call::Open(a) => (NR[abi::SYS_OPENAT], a),
+        Call::Read(a) => (NR[abi::SYS_READ], a),
+        Call::Close(fd) => (NR[abi::SYS_CLOSE], [fd, 0, 0, 0, 0, 0]),
+        Call::Mask(a) => (abi::sigprocmask(ARM), a),
+        #[cfg(target_arch = "x86_64")]
+        Call::Shadow(ptr) => (abi::ARCH_PRCTL, [abi::SHSTK_STATUS, ptr, 0, 0, 0, 0]),
+    };
+    let ret: isize;
     unsafe {
-        asm!(
-            "syscall",
-            inlateout("rax") nr => ret,
-            in("rdi") args[0],
-            in("rsi") args[1],
-            in("rdx") args[2],
-            in("r10") args[3],
-            in("r8") args[4],
-            in("r9") args[5],
-            lateout("rcx") _,
-            lateout("r11") _,
-            options(nostack)
-        );
-    }
-    // SAFETY: Caller supplies a valid Linux syscall number and argument registers.
-    #[cfg(target_arch = "aarch64")]
-    unsafe {
-        asm!(
-            "svc 0",
-            in("x8") nr,
-            inlateout("x0") args[0] => ret,
-            in("x1") args[1],
-            in("x2") args[2],
-            in("x3") args[3],
-            in("x4") args[4],
-            in("x5") args[5],
-            options(nostack)
-        );
+        #[cfg(target_arch = "x86_64")]
+        asm!("syscall", inlateout("rax") nr => ret,
+             in("rdi") args[0], in("rsi") args[1], in("rdx") args[2],
+             in("r10") args[3], in("r8") args[4], in("r9") args[5],
+             lateout("rcx") _, lateout("r11") _, options(nostack));
+        #[cfg(target_arch = "aarch64")]
+        asm!("svc 0", in("x8") nr, inlateout("x0") args[0] => ret,
+             in("x1") args[1], in("x2") args[2], in("x3") args[3],
+             in("x4") args[4], in("x5") args[5], options(nostack));
     }
     ret
+}
+
+#[cfg(target_arch = "x86_64")]
+pub fn check_leave() -> Result<()> {
+    let mut status = 0usize;
+    let rc = unsafe { syscall(Call::Shadow(&raw mut status as usize)) };
+    abi::check_leave(rc, status)
 }
 
 /// Allocate a private anonymous RW mapping; roll back immediately if the kernel
 /// ignores `MAP_FIXED_NOREPLACE` and returns an unexpected address.
 pub unsafe fn map(hint: usize, size: usize, fixed: bool) -> Result<usize> {
     let flags = abi::map_flags(fixed);
-    let ret = unsafe {
-        syscall(
-            NR[abi::SYS_MMAP],
-            [hint, size, abi::RW, flags, usize::MAX, 0],
-        )
-    };
+    let args = [hint, size, abi::RW, flags, usize::MAX, 0];
+    let ret = unsafe { syscall(Call::Map(args)) };
     ensure!(ret >= 0, ret as i32);
     // Older kernels may ignore MAP_FIXED_NOREPLACE and honor only the hint.
     if !abi::accepted_address(ret as usize, hint, fixed) {
@@ -71,64 +79,59 @@ pub unsafe fn map(hint: usize, size: usize, fixed: bool) -> Result<usize> {
 
 pub unsafe fn unmap(addr: usize, size: usize) {
     unsafe {
-        syscall(NR[abi::SYS_MUNMAP], [addr, size, 0, 0, 0, 0]);
+        syscall(Call::Unmap([addr, size, 0, 0, 0, 0]));
     }
 }
 
-pub unsafe fn protect(addr: usize, size: usize, flags: usize) -> i32 {
-    unsafe { syscall(NR[abi::SYS_MPROTECT], [addr, size, flags, 0, 0, 0]) as i32 }
+pub struct Vm;
+pub fn vm() -> Result<Vm> {
+    Ok(Vm)
+}
+
+impl Vm {
+    #[inline(always)]
+    pub unsafe fn protect(&self, p: abi::VerifiedProtect) -> i32 {
+        unsafe { syscall(Call::Protect(p)) as i32 }
+    }
 }
 
 /// Read a `/proc/self/*` pseudo-file with `O_CLOEXEC`, refusing stdio descriptors
 /// (`fd < 3`) and closing the descriptor unconditionally on every exit path.
 unsafe fn read_proc(path: &CStr, buf: *mut u8, len: usize, read_all: bool) -> Result<usize> {
     let name = path.as_ptr() as usize;
-    let fd = unsafe { syscall(NR[abi::SYS_OPENAT], abi::open_args(name)) };
+    let fd = unsafe { syscall(Call::Open(abi::open_args(name))) };
     ensure!(fd >= 0, fd as i32);
-    if fd < abi::STDIO_FD_END {
-        unsafe {
-            syscall(NR[abi::SYS_CLOSE], [fd as usize, 0, 0, 0, 0, 0]);
-        }
-        return Err(abi::EBADF);
-    }
-    let fd = fd as usize;
-    let mut offset = 0;
-    let result = loop {
-        let count = unsafe {
-            syscall(
-                NR[abi::SYS_READ],
-                [fd, buf.add(offset) as usize, len - offset, 0, 0, 0],
-            )
-        };
-        match abi::read_step(offset, len, count, read_all) {
-            abi::Read::Done(end) => break Ok(end),
-            abi::Read::Failed(err) => break Err(err),
-            abi::Read::More => offset += count as usize,
-        }
+    let result = if fd < abi::STDIO_FD_END {
+        Err(abi::EBADF)
+    } else {
+        unsafe { read_fd(fd as usize, buf, len, read_all) }
     };
     unsafe {
-        syscall(NR[abi::SYS_CLOSE], [fd, 0, 0, 0, 0, 0]);
+        syscall(Call::Close(fd as usize));
     }
     result
+}
+
+unsafe fn read_fd(fd: usize, buf: *mut u8, len: usize, read_all: bool) -> Result<usize> {
+    let mut offset = 0;
+    loop {
+        let addr = unsafe { buf.add(offset) } as usize;
+        let count = unsafe { syscall(Call::Read([fd, addr, len - offset, 0, 0, 0])) };
+        match abi::read_step(offset, len, count, read_all) {
+            abi::Read::Done(end) => return Ok(end),
+            abi::Read::Failed(err) => return Err(err),
+            abi::Read::More => offset += count as usize,
+        }
+    }
 }
 
 /// Read `/proc/self/maps` into a transient anonymous mapping (zero host heap use).
 unsafe fn with_maps<T>(parse: impl FnOnce(&[u8]) -> Result<T>) -> Result<T> {
     const MAPS_BUF_BYTES: usize = 1024 * 1024;
     let buf_addr = unsafe { map(0, MAPS_BUF_BYTES, false)? };
-    let result = unsafe {
-        read_proc(
-            c"/proc/self/maps",
-            buf_addr as *mut u8,
-            MAPS_BUF_BYTES,
-            true,
-        )
-    }
-    .and_then(|bytes_read| {
-        // SAFETY: `buf_addr` holds an anonymous RW mapping of `MAPS_BUF_BYTES` and `bytes_read <= MAPS_BUF_BYTES`.
-        let slice = unsafe { core::slice::from_raw_parts(buf_addr as *const u8, bytes_read) };
-        parse(slice)
-    });
+    let buf = buf_addr as *mut u8;
+    let result = unsafe { read_proc(c"/proc/self/maps", buf, MAPS_BUF_BYTES, true) }
+        .and_then(|n| parse(unsafe { core::slice::from_raw_parts(buf, n) }));
     unsafe {
         unmap(buf_addr, MAPS_BUF_BYTES);
     }
@@ -151,71 +154,42 @@ pub unsafe fn candidates(target: usize, len: usize, page: usize) -> Result<([usi
     }
 }
 
-/// Serialize instruction fetch after modifying executable text on x86-64.
-#[cfg(target_arch = "x86_64")]
-pub unsafe fn flush(_start: usize, _end: usize) {
-    // Serialize the writer. Other CPUs still need a synchronized restart.
-    unsafe {
-        asm!(
-            "mfence",
-            "mov rsi, rbx",
-            "cpuid",
-            "mov rbx, rsi",
-            inout("eax") 0 => _,
-            out("ecx") _,
-            out("edx") _,
-            out("rsi") _,
-            options(nostack)
-        );
+impl Vm {
+    #[cfg(target_arch = "x86_64")]
+    #[inline(always)]
+    pub unsafe fn flush(&self, _start: usize, _end: usize) {
+        // Serialize the writer. Other CPUs still need a synchronized restart.
+        unsafe {
+            asm!("mfence", "mov rsi, rbx", "cpuid", "mov rbx, rsi",
+                 inout("eax") 0 => _, out("ecx") _, out("edx") _, out("rsi") _, options(nostack));
+        }
     }
-}
 
-/// Clean data cache to Point of Unification and invalidate instruction cache
-/// across the inner-shareable domain on AArch64 (`dc cvau -> dsb ish -> ic ivau -> dsb ish -> isb`).
-#[cfg(target_arch = "aarch64")]
-#[inline(always)]
-pub unsafe fn flush(start: usize, end: usize) {
-    let ctr: usize;
-    unsafe {
-        asm!("mrs {}, ctr_el0", out(reg) ctr, options(nostack));
-    }
-    let (dline, iline) = abi::cache_lines(ctr);
-    for addr in (start & !(dline - 1)..end).step_by(dline) {
+    #[cfg(target_arch = "aarch64")]
+    #[inline(always)]
+    pub unsafe fn flush(&self, start: usize, end: usize) {
+        let ctr: usize;
         unsafe {
-            asm!("dc cvau, {}", in(reg) addr, options(nostack));
+            asm!("mrs {}, ctr_el0", out(reg) ctr, options(nostack));
+            let (data, inst) = abi::cache_lines(ctr);
+            for addr in (start & !(data - 1)..end).step_by(data) {
+                asm!("dc cvau, {}", in(reg) addr, options(nostack));
+            }
+            asm!("dsb ish", options(nostack));
+            for addr in (start & !(inst - 1)..end).step_by(inst) {
+                asm!("ic ivau, {}", in(reg) addr, options(nostack));
+            }
+            asm!("dsb ish", "isb", options(nostack));
         }
-    }
-    unsafe {
-        asm!("dsb ish", options(nostack));
-    }
-    for addr in (start & !(iline - 1)..end).step_by(iline) {
-        unsafe {
-            asm!("ic ivau, {}", in(reg) addr, options(nostack));
-        }
-    }
-    unsafe {
-        asm!("dsb ish", "isb", options(nostack));
     }
 }
 
 unsafe fn aux_value(key: usize) -> Result<usize> {
-    const AUXV_WORDS: usize = 128;
-    const AUXV_BYTES: usize = AUXV_WORDS * core::mem::size_of::<usize>();
-    let mut data = [0usize; AUXV_WORDS];
-    let bytes_read = unsafe {
-        read_proc(
-            c"/proc/self/auxv",
-            data.as_mut_ptr().cast(),
-            AUXV_BYTES,
-            false,
-        )?
-    };
-    layout::aux(
-        data.get(..bytes_read / core::mem::size_of::<usize>())
-            .ok_or(abi::ENOSPC)?,
-        key,
-    )
-    .map_err(errno)
+    let mut data = [0usize; 128];
+    let bytes = core::mem::size_of_val(&data);
+    let n = unsafe { read_proc(c"/proc/self/auxv", data.as_mut_ptr().cast(), bytes, false)? };
+    let words = data.get(..n / size_of::<usize>()).ok_or(abi::ENOSPC)?;
+    layout::aux(words, key).map_err(errno)
 }
 
 pub unsafe fn page_size() -> Result<usize> {
@@ -236,12 +210,12 @@ pub unsafe fn single_threaded() -> bool {
 pub unsafe fn mask_signals(old_mask: &mut u64) -> Result<()> {
     let all = &abi::ALL_SIGNALS as *const u64 as usize;
     let args = abi::signal_args(abi::SIG_BLOCK, all, old_mask as *mut u64 as usize);
-    super::checked(unsafe { syscall(SIGPROCMASK, args) } as i32)
+    super::checked(unsafe { syscall(Call::Mask(args)) } as i32)
 }
 
 pub unsafe fn restore_signals(old_mask: u64) {
     let args = abi::signal_args(abi::SIG_SETMASK, &old_mask as *const u64 as usize, 0);
     unsafe {
-        syscall(SIGPROCMASK, args);
+        syscall(Call::Mask(args));
     }
 }

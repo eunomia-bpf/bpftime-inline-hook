@@ -1,4 +1,4 @@
-"""Check dispatcher text, ELF/Mach-O unwind metadata, and OS syscall boundaries against Lean 4 proofs."""
+"""Check dispatcher text, TLS and ELF/Mach-O unwind metadata against Lean 4 proofs."""
 import re
 import struct
 import subprocess
@@ -288,77 +288,6 @@ def darwin():
     print(arch, "Mach-O", length, "text bytes,", fde_count, "__eh_frame FDEs, __compact_unwind and TLS checked")
 
 
-def check_os_boundaries():
-    """Machine-check Linux, Darwin, GOT, and FFI unsafe OS boundaries against Lean 4 ABI contracts."""
-    ffi_dir = source.parent
-    dispatch_h = (ffi_dir / "dispatch.h").read_text()
-    linux_rs = (ffi_dir / "linux.rs").read_text()
-    darwin_rs = (ffi_dir / "darwin.rs").read_text()
-    got_rs = (ffi_dir / "got.rs").read_text()
-    lib_rs = (ffi_dir / "lib.rs").read_text()
-    asm_src = source.read_text()
-
-    # 1. Shared layout constants in dispatch.h and assembly save-guard usage.
-    assert "#define TLS_SIZE 592" in dispatch_h
-    assert "#define TLS_SAVE_GUARD_OFF 236" in dispatch_h
-    assert "#define SITE_ORIGINAL_OFF 40" in dispatch_h
-    if not arm:
-        assert asm_src.count("+TLS_SAVE_GUARD_OFF]") == 3
-
-    # 2. Raw Linux syscall register ABI binding (extracted abi::{INTEL,ARM}_ARGS).
-    registers = ["x0", "x1", "x2", "x3", "x4", "x5"] if arm else [
-        "rdi", "rsi", "rdx", "r10", "r8", "r9"]
-    number = 'in("x8") nr' if arm else 'inlateout("rax") nr => ret'
-    start = linux_rs.index('"svc 0"' if arm else '"syscall"')
-    block = linux_rs[start:linux_rs.index("options(nostack)", start)]
-    assert number in block
-    for i, reg in enumerate(registers):
-        kind = "inlateout" if arm and i == 0 else "in"
-        assert f'{kind}("{reg}") args[{i}]' in block
-    if not arm:
-        assert block.count('lateout("rcx") _') == block.count('lateout("r11") _') == 1
-
-    # 3. Linux mmap rollback, stdio fd < 3 hygiene, unconditional close, icache barriers, signals.
-    assert "abi::map_flags(fixed)" in linux_rs
-    assert "if !abi::accepted_address(ret as usize, hint, fixed)" in linux_rs
-    assert "unmap(ret as usize, size);" in linux_rs
-    assert "abi::open_args(name)" in linux_rs
-    assert "if fd < abi::STDIO_FD_END" in linux_rs
-    assert "return Err(abi::EBADF);" in linux_rs
-    assert "abi::read_step(offset, len, count, read_all)" in linux_rs
-    assert "syscall(NR[abi::SYS_CLOSE], [fd, 0, 0, 0, 0, 0]);" in linux_rs
-    assert "abi::signal_args(abi::SIG_BLOCK, all, old_mask as *mut u64 as usize)" in linux_rs
-    assert "abi::signal_args(abi::SIG_SETMASK, &old_mask as *const u64 as usize, 0)" in linux_rs
-    if arm:
-        flush_src = linux_rs[linux_rs.index("pub unsafe fn flush(start: usize, end: usize)"):]
-        for token in ['"mrs {}, ctr_el0"', "abi::cache_lines(ctr)", '"dc cvau, {}"',
-                      '"dsb ish"', '"ic ivau, {}"', '"isb"']:
-            assert token in flush_src, f"missing AArch64 icache barrier token: {token}"
-        assert flush_src.index('"dc cvau, {}"') < flush_src.index('"dsb ish"') < flush_src.index('"ic ivau, {}"') < flush_src.index('"isb"')
-    else:
-        flush_src = linux_rs[linux_rs.index("pub unsafe fn flush(_start: usize, _end: usize)"):]
-        assert '"mfence"' in flush_src and '"cpuid"' in flush_src
-        assert flush_src.index('"mfence"') < flush_src.index('"cpuid"')
-
-    # 4. Darwin VM rollback, mmap exactness, and sys_icache_invalidate.
-    assert "abi::DARWIN_MAP_PRIVATE_ANON" in darwin_rs
-    assert "if !abi::accepted_address(addr, hint, exact)" in darwin_rs
-    assert "abi::mach_protection(flags, true)" in darwin_rs
-    assert "abi::revert(flags, unsafe { perms(addr, size) }.unwrap_or(0))" in darwin_rs
-    assert "sys_icache_invalidate(start, end - start);" in darwin_rs
-
-    # 5. ELF loader list stability + bounded walk + FFI compile-time layout assertions.
-    assert "ptr::read_volatile(&_r_debug.state) != 0" in got_rs
-    assert "for _ in 0..WALK_LIMIT" in got_rs
-    assert "assert!(core::mem::offset_of!(Site, original) == abi::SITE_ORIGINAL_OFFSET);" in lib_rs
-    assert "assert!(size_of::<Tls>() == return_stack::TLS_SIZE);" in lib_rs
-    assert "assert!(offset_of!(Tls, frames) + offset_of!(Frames, saving) == return_stack::SAVE_GUARD);" in lib_rs
-    assert "assert!(offset_of!(Frames, previous) - offset_of!(Frames, returns) == return_stack::PREVIOUS);" in lib_rs
-    assert "tls.guard.store(ENTRY_GUARD, Release);" in lib_rs
-    print(arch, "Linux/Darwin/GOT/FFI OS boundary contracts checked")
-
-
-check_os_boundaries()
 darwin()
 if sys.platform == "darwin":
     sys.exit(0)

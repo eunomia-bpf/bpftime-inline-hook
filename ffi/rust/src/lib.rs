@@ -32,6 +32,13 @@ macro_rules! dispatcher {
     };
 }
 
+// Only for ABI-compatible code pointers with the indicated signature.
+macro_rules! function_ptr {
+    ($p:expr, $ty:ty) => {
+        core::mem::transmute::<*mut (), $ty>($p)
+    };
+}
+
 #[cfg(target_os = "linux")]
 mod got;
 
@@ -164,6 +171,7 @@ unsafe fn find(handle: Handle) -> Result<&'static Site> {
 }
 
 #[no_mangle]
+#[cfg_attr(target_os = "linux", link_section = "vh_patch")]
 pub unsafe extern "C" fn ih_attach(target: Pointer, opts: *const Options, out: *mut Handle) -> i32 {
     unsafe { attach(target as usize, 0, opts, out) }.unwrap_or_else(|e| e)
 }
@@ -243,17 +251,87 @@ unsafe fn with_signal_guard<T>(masked: bool, body: impl FnOnce() -> Result<T>) -
     result
 }
 
-/// Write replacement machine code into a writable target window using the
-/// strongest hardware-atomic store permitted by the architecture and patch shape.
-unsafe fn write_text_window(
-    p: &patch::Patch,
+// Linker boundaries include function tails and padding. Rounding the target
+// outwards makes overlap equivalent to rounding the execution range as well.
+#[cfg(target_os = "linux")]
+global_asm!(
+    ".hidden __start_vh_patch, __stop_vh_patch",
+    ".pushsection vh_patch,\"ax\"",
+    ".balign {page}", ".popsection",
+    page = const if ARM { 65536 } else { 4096 },
+);
+unsafe extern "C" {
+    #[cfg_attr(target_os = "linux", link_name = "__start_vh_patch")]
+    #[cfg_attr(target_os = "macos", link_name = "\x01section$start$__TEXT$__text")]
+    static EXEC_LO: u8;
+    #[cfg_attr(target_os = "linux", link_name = "__stop_vh_patch")]
+    #[cfg_attr(target_os = "macos", link_name = "\x01section$end$__TEXT$__text")]
+    static EXEC_HI: u8;
+}
+
+fn protection(at: usize, len: usize, flags: usize, page: usize) -> Result<abi::VerifiedProtect> {
+    let (lo, hi) = (&raw const EXEC_LO as usize, &raw const EXEC_HI as usize);
+    abi::VerifiedProtect::new(at, len, flags, lo, hi, page).ok_or(abi::EACCES)
+}
+
+fn preflight(at: usize, len: usize, page: usize) -> Result<()> {
+    let (lo, hi) = (&raw const EXEC_LO as usize, &raw const EXEC_HI as usize);
+    ensure!(abi::page_disjoint(at, len, lo, hi, page), abi::EACCES);
+    Ok(())
+}
+
+// Err means no code was changed. Ok retains the result of restoring RX.
+#[inline(always)]
+unsafe fn change(s: &Site, restore: bool) -> Result<i32> {
+    let Some(p) = &s.patch else {
+        let (from, to) = engine::got::exchange(s.target, s.code, restore);
+        return unsafe { replace(s.got_slot, from, to, s.relro, restore) };
+    };
+    unsafe { patch_text(s, p, restore) }
+}
+
+unsafe fn patch_text(s: &Site, p: &patch::Patch, restore: bool) -> Result<i32> {
+    preflight(p.at, p.len, s.page)?;
+    let hot = !restore && s.plan.hotpatch;
+    let n = if hot { 5 } else { p.len };
+    let buf = patch::replacement(p, restore, ARM);
+    let bytes = buf.get(..n).ok_or(abi::EINVAL)?;
+    let atomic = !ARM && p.len <= 8 && (p.at & 7) + p.len <= 8 && !hot;
+    let word = if atomic {
+        // SAFETY: Target text page is readable and `p.at & !7` is 8-byte aligned.
+        let current = unsafe { (*((p.at & !7) as *const AtomicU64)).load(SeqCst) };
+        Some(patch::qword(p, current, restore).map_err(errno)?)
+    } else {
+        None
+    };
+    let masked = !ARM && !restore && s.plan.quiescent_live;
+    unsafe {
+        with_signal_guard(masked, || {
+            let quiet =
+                !masked || lifecycle::live_quiescent(s.plan.live, os::single_threaded(), true);
+            ensure!(quiet, abi::EOPNOTSUPP);
+            commit_text(s, p, bytes, word, restore)
+        })
+    }
+}
+
+// Prepare both requests and all dynamic symbols before removing execute.
+// Keep the entire writable interval inside the linker-bounded text section.
+#[inline(never)]
+#[cfg_attr(target_os = "linux", link_section = "vh_patch")]
+unsafe fn commit_text(
     s: &Site,
+    p: &patch::Patch,
     bytes: &[u8],
-    word: u64,
-    atomic: bool,
+    word: Option<u64>,
     restore: bool,
-) {
-    if atomic {
+) -> Result<i32> {
+    let vm = os::vm()?;
+    let plan = |flags| protection(p.at, p.len, flags, s.page);
+    let write = plan(abi::text_write(s.plan.live, restore))?;
+    let rx = plan(abi::RX)?;
+    checked(unsafe { vm.protect(write) })?;
+    if let Some(word) = word {
         let at = (p.at & !7) as *const AtomicU64;
         // SAFETY: `p.at..p.at+p.len` lies inside an aligned 8-byte writable text qword.
         unsafe { (*at).store(word, SeqCst) };
@@ -271,60 +349,23 @@ unsafe fn write_text_window(
             unsafe { (*(s.target as *const AtomicU16)).store(engine::hotpatch::JUMP, SeqCst) };
         }
     }
-}
-
-// Err means no code was changed. Ok retains the result of restoring RX.
-#[inline(always)]
-unsafe fn change(s: &Site, restore: bool) -> Result<i32> {
-    let Some(p) = &s.patch else {
-        let (from, to) = engine::got::exchange(s.target, s.code, restore);
-        return unsafe { replace(s.got_slot, from, to, s.relro, restore) };
-    };
-    let (start, len) = layout::pages(p.at, p.len, s.page).map_err(errno)?;
-    let n = if !restore && s.plan.hotpatch {
-        5
-    } else {
-        p.len
-    };
-    let buf = patch::replacement(p, restore, ARM);
-    let bytes = buf.get(..n).ok_or(abi::EINVAL)?;
-    let atomic = !ARM && p.len <= 8 && (p.at & 7) + p.len <= 8 && (!s.plan.hotpatch || restore);
-    let word = if atomic {
-        // SAFETY: Target text page is readable and `p.at & !7` is 8-byte aligned.
-        let current = unsafe { (*((p.at & !7) as *const AtomicU64)).load(SeqCst) };
-        patch::qword(p, current, restore).map_err(errno)?
-    } else {
-        0
-    };
-    let masked = !ARM && !restore && s.plan.quiescent_live;
     unsafe {
-        with_signal_guard(masked, || {
-            let quiet =
-                !masked || lifecycle::live_quiescent(s.plan.live, os::single_threaded(), true);
-            ensure!(quiet, abi::EOPNOTSUPP);
-            checked(os::protect(
-                start,
-                len,
-                abi::text_write(s.plan.live, restore),
-            ))?;
-            write_text_window(p, s, bytes, word, atomic, restore);
-            os::flush(p.at, p.at + p.len);
-            Ok(os::protect(start, len, abi::RX))
-        })
+        vm.flush(p.at, p.at + p.len);
+        Ok(vm.protect(rx))
     }
 }
 
 #[no_mangle]
+#[cfg_attr(target_os = "linux", link_section = "vh_patch")]
 pub unsafe extern "C" fn ih_reclaim_quiescent(handle: Handle) -> i32 {
     unsafe { toggle(handle, None) }.unwrap_or_else(|e| e)
 }
 
 unsafe fn release(s: *mut Site) {
     // SAFETY: `s` was allocated by `alloc_site_pages` and is no longer referenced.
-    let (code, page) = unsafe { ((*s).code, (*s).page) };
     unsafe {
-        os::unmap(code, page);
-        os::unmap(s as usize, page);
+        os::unmap((*s).code, (*s).page);
+        os::unmap(s as usize, (*s).page);
     }
 }
 
@@ -343,7 +384,7 @@ fn callback_ptr(cb: Option<Callback>) -> *mut () {
 fn load_callback(slot: &AtomicPtr<()>) -> Option<Callback> {
     let raw = slot.load(Acquire);
     // SAFETY: `slot` only ever stores null or a `Callback` function pointer from `callback_ptr`.
-    unsafe { core::mem::transmute::<*mut (), Option<Callback>>(raw) }
+    unsafe { function_ptr!(raw, Option<Callback>) }
 }
 
 /// Saved caller return PC of the current leave callback, or zero outside one.
@@ -414,10 +455,7 @@ pub unsafe extern "C" fn ih_set_leave(handle: Handle, leave: Option<Callback>) -
 unsafe fn check_leave(_leave: Option<Callback>) -> Result<()> {
     #[cfg(all(target_arch = "x86_64", target_os = "linux"))]
     if _leave.is_some() {
-        let mut status = 0usize;
-        let ptr = &raw mut status as usize;
-        let rc = unsafe { os::syscall(abi::ARCH_PRCTL, [abi::SHSTK_STATUS, ptr, 0, 0, 0, 0]) };
-        return abi::check_leave(rc, status);
+        return os::check_leave();
     }
     Ok(())
 }
@@ -463,6 +501,10 @@ unsafe fn prepare(target: usize, o: &Options, got_slot: usize, plan: Plan) -> Re
     let stub = dispatcher!(plan.mode, ih_return, ih_fast_return, ih_int_return) + offset;
     let relro = got_slot != 0 && unsafe { pointer_perms(got_slot)? };
     let page = unsafe { page_size()? };
+    if got_slot == 0 {
+        preflight(target, 1, page)?;
+    }
+    let vm = os::vm()?;
     let (code, s) = unsafe { alloc_site_pages(&plan, page)? };
     // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation.
     unsafe {
@@ -487,23 +529,25 @@ unsafe fn prepare(target: usize, o: &Options, got_slot: usize, plan: Plan) -> Re
             got_slot,
         });
     }
-    let mut result = unsafe { synthesize(&mut *s) };
+    unsafe { build_trampoline(&mut *s) }
+        .and_then(|_| checked(unsafe { vm.protect(protection(code, page, abi::RX, page)?) }))
+        .inspect_err(|_| unsafe { release(s) })?;
+    unsafe { vm.flush(code, code + page) };
+    Ok(s)
+}
+
+unsafe fn build_trampoline(s: &mut Site) -> Result<()> {
+    let result = unsafe { synthesize(s) };
     if !ARM
         && result == Err(abi::EOPNOTSUPP)
-        && plan.live
-        && !plan.hotpatch
+        && s.plan.live
+        && !s.plan.hotpatch
         && unsafe { os::single_threaded() }
     {
-        unsafe {
-            (*s).plan.quiescent_live = true;
-            result = synthesize(&mut *s);
-        }
+        s.plan.quiescent_live = true;
+        return unsafe { synthesize(s) };
     }
     result
-        .and_then(|_| checked(unsafe { os::protect(code, page, abi::RX) }))
-        .inspect_err(|_| unsafe { release(s) })?;
-    unsafe { os::flush(code, code + page) };
-    Ok(s)
 }
 
 #[cfg(target_arch = "aarch64")]
@@ -766,21 +810,17 @@ unsafe fn replace(at: usize, from: usize, to: usize, ro: bool, retry: bool) -> R
     // SAFETY: Caller validated `at` via `pointer_perms` as an aligned, mapped slot.
     let pointer = unsafe { &*(at as *const AtomicUsize) };
     let page = unsafe { page_size()? };
-    let (start, _) = layout::pages(at, 8, page).map_err(|_| abi::EINVAL)?;
-    let protect = |mask| {
-        if ro {
-            unsafe { os::protect(start, page, mask) }
-        } else {
-            0
-        }
-    };
+    let vm = os::vm()?;
+    let rw = protection(at, 8, abi::RW, page)?;
+    let read = protection(at, 8, abi::READ, page)?;
+    let protect = |plan| if ro { unsafe { vm.protect(plan) } } else { 0 };
     match slot_action(pointer.load(Acquire), from, to, retry) {
         SlotAction::Reject => Err(abi::EEXIST),
-        SlotAction::RestoreOnly => Ok(protect(abi::READ)),
+        SlotAction::RestoreOnly => Ok(protect(read)),
         SlotAction::Exchange => {
-            checked(protect(abi::RW))?;
+            checked(protect(rw))?;
             let written = pointer.compare_exchange(from, to, SeqCst, Acquire).is_ok();
-            exchange_result(written, protect(abi::READ))
+            exchange_result(written, protect(read))
         }
     }
 }

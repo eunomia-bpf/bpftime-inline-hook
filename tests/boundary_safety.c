@@ -61,7 +61,9 @@ int main(void) {
     memcpy(original, (const void *)boundary_target, sizeof original);
 
     const int fds_before = count_open_fds();
-    sigset_t mask_before, mask_after;
+    sigset_t original_mask, mask_before, mask_after, blocked;
+    assert(sigemptyset(&blocked) == 0 && sigaddset(&blocked, SIGUSR2) == 0);
+    assert(sigprocmask(SIG_BLOCK, &blocked, &original_mask) == 0);
     memset(&mask_before, 0, sizeof mask_before);
     memset(&mask_after, 0, sizeof mask_after);
     assert(sigprocmask(SIG_SETMASK, NULL, &mask_before) == 0);
@@ -94,6 +96,21 @@ int main(void) {
     errno = sentinel;
     assert(ih_got_find("", "__verihook_nonexistent_symbol__", &found) == -95 && found == NULL);
     assert(errno == sentinel);
+
+    /* Refusal must come from the page gate, even for an undecodable entry. */
+    uintptr_t page = (uintptr_t)sysconf(_SC_PAGESIZE);
+    uintptr_t neighbor = ((uintptr_t)ih_attach & ~(page - 1)) + page / 2;
+    void *critical[] = {(void *)ih_attach, (void *)ih_reclaim_quiescent, (void *)neighbor};
+    for (size_t i = 0; i < sizeof critical / sizeof *critical; ++i) {
+        unsigned char saved[16];
+        memcpy(saved, critical[i], sizeof saved);
+        ih_options self = {.entry = on_enter, .flags = IH_QUIESCENT};
+        site = (ih_site *)1;
+        errno = sentinel;
+        assert(ih_attach(critical[i], &self, &site) == -EACCES);
+        assert(!site && errno == sentinel);
+        assert(!memcmp(saved, critical[i], sizeof saved));
+    }
 
     /* 2. Full lifecycle across all 3 ABI modes preserves errno, fd count, and signal mask. */
     for (unsigned mode = 0; mode <= IH_INT_ONLY; mode += IH_FAST_ABI) {
@@ -173,6 +190,7 @@ int main(void) {
     assert(count_open_fds() == fds_before);
     assert(sigprocmask(SIG_SETMASK, NULL, &mask_after) == 0);
     assert(sigset_equal(&mask_before, &mask_after));
+    assert(sigprocmask(SIG_SETMASK, &original_mask, NULL) == 0);
     puts("OS syscall boundary safety (errno, zero fd leak, fd<3 guard, sigmask) passed");
     return 0;
 }
