@@ -116,64 +116,6 @@ impl Drop for StopOnDrop<'_> {
     }
 }
 
-fn diagnose_attach_failure(name: &str, addr: usize, rc: i32) {
-    let words = unsafe { (addr as *const [u32; 3]).read() };
-    eprintln!("attach failed: {name} @ {addr:#x} rc={rc} words={words:#x?}");
-    if let Ok(auxv) = std::fs::read("/proc/self/auxv") {
-        eprintln!("  auxv_len={}", auxv.len());
-        for pair in auxv.as_chunks::<16>().0 {
-            let k = usize::from_ne_bytes(pair[..8].try_into().unwrap());
-            let v = usize::from_ne_bytes(pair[8..].try_into().unwrap());
-            if matches!(k, 6 | 16 | 26) {
-                eprintln!("  auxv[{k}] = {v:#x}");
-            }
-        }
-    }
-    if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
-        for line in status.lines() {
-            if line.starts_with("Threads:")
-                || line.starts_with("SigBlk:")
-                || line.starts_with("SigIgn:")
-                || line.starts_with("SigCgt:")
-            {
-                eprintln!("  status: {line}");
-            }
-        }
-    }
-    if let Ok(maps) = std::fs::read_to_string("/proc/self/maps") {
-        for line in maps.lines() {
-            if let Some((a, b)) = line.split_once(' ').and_then(|(r, _)| r.split_once('-')) {
-                if let (Ok(lo), Ok(hi)) =
-                    (usize::from_str_radix(a, 16), usize::from_str_radix(b, 16))
-                {
-                    if lo <= addr && addr < hi {
-                        eprintln!("  maps: {line}");
-                    }
-                }
-            }
-        }
-    }
-    if let Ok(smaps) = std::fs::read_to_string("/proc/self/smaps") {
-        let mut hit = false;
-        for line in smaps.lines() {
-            if let Some((a, b)) = line.split_once(' ').and_then(|(r, _)| r.split_once('-')) {
-                if let (Ok(lo), Ok(hi)) =
-                    (usize::from_str_radix(a, 16), usize::from_str_radix(b, 16))
-                {
-                    hit = lo <= addr && addr < hi;
-                    if hit {
-                        eprintln!("  smaps_hdr: {line}");
-                    }
-                    continue;
-                }
-            }
-            if hit && line.starts_with("VmFlags:") {
-                eprintln!("  smaps_vmflags: {line}");
-            }
-        }
-    }
-}
-
 #[test]
 fn live_probes_under_load() {
     for (name, call) in [
@@ -212,10 +154,7 @@ fn live_probes_under_load() {
             let entries = ENTRIES.load(Relaxed);
             let leaves = LEAVES.load(Relaxed);
             let rc = unsafe { ih_attach(call as *mut c_void, &opts, &raw mut site) };
-            if rc != 0 {
-                diagnose_attach_failure(name, call as usize, rc);
-            }
-            assert_eq!(rc, 0, "ih_attach failed for {name}");
+            assert_eq!(rc, 0, "ih_attach({name}) failed");
             wait_until(|| ENTRIES.load(Relaxed) > entries && LEAVES.load(Relaxed) > leaves);
             unsafe {
                 let returns = CONTROL_RETURNS.load(Relaxed);

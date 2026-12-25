@@ -182,6 +182,34 @@ theorem parse_line_spec (b : Slice U8) (lo hi perms : Usize) :
   · rintro ⟨next, hr⟩
     simp [maps.parse_line, hr]
 
+theorem cover_spec (cov stop a z perms want r : Usize)
+    (h : maps.cover cov stop a z perms want = ok r) :
+    cov.val ≤ r.val ∧
+      (cov.val ≤ stop.val → r.val ≤ stop.val) ∧
+      (cov.val < r.val ↔ cov.val < stop.val ∧ perms = want ∧ a.val ≤ cov.val ∧ cov.val < z.val) ∧
+      (cov.val < r.val → r.val = Nat.min z.val stop.val) := by
+  unfold maps.cover at h
+  split at h
+  · split at h
+    · split at h
+      · split at h
+        · unfold layout.smaller at h
+          split at h <;> simp at h <;> subst h
+          · refine ⟨by scalar_tac, fun _ => by scalar_tac,
+              ⟨fun _ => ⟨by scalar_tac, ‹_›, by scalar_tac, by scalar_tac⟩, fun _ => by scalar_tac⟩,
+              fun _ => by simp only [Nat.min_def]; split <;> scalar_tac⟩
+          · refine ⟨by scalar_tac, fun _ => by scalar_tac,
+              ⟨fun _ => ⟨by scalar_tac, ‹_›, by scalar_tac, by scalar_tac⟩, fun _ => by scalar_tac⟩,
+              fun _ => by simp only [Nat.min_def]; split <;> scalar_tac⟩
+        · simp at h; subst h
+          exact ⟨le_refl _, id, ⟨by omega, fun ⟨_, _, _, hlt⟩ => by scalar_tac⟩, by omega⟩
+      · simp at h; subst h
+        exact ⟨le_refl _, id, ⟨by omega, fun ⟨_, _, hle, _⟩ => by scalar_tac⟩, by omega⟩
+    · simp at h; subst h
+      exact ⟨le_refl _, id, ⟨by omega, fun ⟨_, heq, _, _⟩ => absurd heq ‹_›⟩, by omega⟩
+  · simp at h; subst h
+    exact ⟨le_refl _, id, ⟨by omega, fun ⟨hlt, _, _, _⟩ => by scalar_tac⟩, by omega⟩
+
 theorem push_line_loop_spec (line line1 : Array U8 512#usize) (used used1 : Usize)
     (trunc trunc1 nl : Bool) (part : Slice U8) (i : Usize)
     (hused : used.val ≤ 512) (hi : i.val ≤ part.length)

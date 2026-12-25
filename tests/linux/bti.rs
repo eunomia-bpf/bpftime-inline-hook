@@ -97,3 +97,104 @@ fn retain_bti_on_attach_and_reclaim() {
         os::unmap(at, page);
     }
 }
+
+#[cfg(not(miri))]
+#[test]
+fn attach_across_cow_split_rx_vmas() {
+    extern crate std;
+    use crate::{abi, os, Options, IH_QUIESCENT};
+    use core::ptr;
+    use std::io::Write;
+    use std::os::fd::AsRawFd;
+
+    unsafe {
+        let page = os::page_size().unwrap();
+        let mut bytes = std::vec![0u8; page * 2];
+        // Place a valid function 8 bytes before the page boundary so its decode
+        // window (32B on x86_64, 12B on aarch64) straddles page 0 and page 1.
+        let off = page - 8;
+        #[cfg(target_arch = "x86_64")]
+        let code: &[u8] = &[
+            0x48, 0x8d, 0x47, 0x01, 0x90, 0x90, 0x90, 0x90, // lea rax, [rdi+1]; 4x nop
+            0xc3, // ret on page 1
+        ];
+        #[cfg(target_arch = "aarch64")]
+        let code: &[u8] = &[
+            0x00, 0x04, 0x00, 0x91, // add x0, x0, #1
+            0x1f, 0x20, 0x03, 0xd5, // nop
+            0xc0, 0x03, 0x5f, 0xd6, // ret on page 1
+        ];
+        bytes[off..off + code.len()].copy_from_slice(code);
+
+        let path = std::env::temp_dir().join(std::format!(
+            "verihook-cow-split-{}-{:?}.bin",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(true)
+            .read(true)
+            .write(true)
+            .open(&path)
+            .unwrap();
+        file.write_all(&bytes).unwrap();
+        file.sync_all().unwrap();
+        let _ = std::fs::remove_file(&path);
+
+        // MAP_PRIVATE file-backed RX mapping of 2 pages.
+        let base = os::sys(
+            os::Sys::Map,
+            [0, page * 2, abi::RX, 0x02, file.as_raw_fd() as usize, 0],
+        );
+        assert!(base >= 0, "file mmap failed: {base}");
+        let base = base as usize;
+
+        // Trigger a Linux COW split on page 0 via RWX + write + RX.
+        let rw0 = crate::protection(base, page, abi::RWX, page).unwrap();
+        let rx0 = crate::protection(base, page, abi::RX, page).unwrap();
+        let vm = os::Vm(false);
+        assert_eq!(vm.protect(rw0), 0);
+        *(base as *mut u8) = 0x00;
+        assert_eq!(vm.protect(rx0), 0);
+
+        // Confirm Linux split the mapping into two adjacent r-xp VMAs.
+        let mut vmas = 0usize;
+        os::each_line(c"/proc/self/maps", |line, _| {
+            if let Some((a, z, p)) = os::maps::parse_line(line) {
+                if a < base + page * 2 && z > base && p == abi::RX {
+                    vmas += 1;
+                }
+            }
+            Ok(false)
+        })
+        .unwrap();
+        assert_eq!(vmas, 2, "expected COW to split 2-page RX mapping");
+
+        let target = base + off;
+        let opts = Options {
+            entry: None,
+            leave: None,
+            replace: None,
+            user: ptr::null_mut(),
+            flags: IH_QUIESCENT,
+        };
+        let mut site = ptr::null_mut();
+        assert_eq!(crate::ih_attach(target as _, &opts, &mut site), 0);
+        let call: extern "C" fn(u64) -> u64 = core::mem::transmute(target);
+        assert_eq!(call(41), 42);
+        assert_eq!(crate::ih_detach(site), 0);
+        assert_eq!(crate::ih_reclaim_quiescent(site), 0);
+        assert_eq!(call(41), 42);
+
+        // Downgrading page 1 to RO must still fail closed with -EOPNOTSUPP.
+        let ro1 = crate::protection(base + page, page, abi::READ, page).unwrap();
+        assert_eq!(vm.protect(ro1), 0);
+        assert_eq!(
+            os::candidates(target, 32, page).unwrap_err(),
+            abi::EOPNOTSUPP
+        );
+
+        os::unmap(base, page * 2);
+    }
+}

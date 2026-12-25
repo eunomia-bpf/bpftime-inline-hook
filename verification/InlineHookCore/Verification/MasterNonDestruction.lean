@@ -468,7 +468,13 @@ def BoundaryGuarantees : Prop :=
     used1.val = Nat.min 512 (used.val + (part.length - if nl then 1 else 0)) ∧
       used1.val ≤ 512 ∧ used.val ≤ used1.val ∧ (trunc = true → trunc1 = true) ∧
       (used.val + (part.length - if nl then 1 else 0) > 512 → trunc1 = true) ∧
-      (nl = true ↔ ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8))
+      (nl = true ↔ ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8)) ∧
+  (∀ cov stop a z perms want r,
+    maps.cover cov stop a z perms want = ok r →
+    cov.val ≤ r.val ∧
+      (cov.val ≤ stop.val → r.val ≤ stop.val) ∧
+      (cov.val < r.val ↔ cov.val < stop.val ∧ perms = want ∧ a.val ≤ cov.val ∧ cov.val < z.val) ∧
+      (cov.val < r.val → r.val = Nat.min z.val stop.val))
 
 theorem boundary_guarantees : BoundaryGuarantees := by
   refine ⟨OS.resource_abi, @OS.exchange_disjoint, @OS.boundary_trace, @OS.verified_protect, @OS.relro_restored, @OS.read_safe,
@@ -488,7 +494,7 @@ theorem boundary_guarantees : BoundaryGuarantees := by
     fun f g i d site sp pc carrier bias push save =>
       (Retention.peek_top_saved f g i d site sp pc carrier bias false push save).2.1,
     parse_line_spec,
-    push_line_spec⟩
+    push_line_spec, cover_spec⟩
 
 def NonDestruction (sys : SystemAssumptions) (xs : WeakMemory.History) (s : World) :=
   Pinned s ∧ Visible s.log ∧ RC11 (graph s.log) ∧ ArmOrder (graph s.log) ∧

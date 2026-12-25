@@ -193,9 +193,10 @@ unsafe fn attach(target: usize, got: usize, opts: *const Options, out: *mut Hand
     let slots = unsafe { slots() };
     let (index, _) = slots.plan(target, got).map_err(errno)?;
     let site = unsafe { prepare(target, o, got, plan)? };
+    let drop = |_: &_| unsafe { release(site) };
     let id = slots
         .reserve(site as usize, target, got)
-        .inspect_err(|_| unsafe { release(site) })
+        .inspect_err(drop)
         .map_err(errno)?;
     // Serialized reserve repeats the same plan. A pending return pins this slot.
     // SAFETY: `site` is exclusively owned before publication; `index < registry::CAPACITY`.
@@ -337,9 +338,8 @@ unsafe fn commit_text(
     let rx = plan(abi::RX)?;
     checked(unsafe { vm.protect(write) })?;
     if let Some(word) = word {
-        let at = (p.at & !7) as *const AtomicU64;
         // SAFETY: `p.at..p.at+p.len` lies inside an aligned 8-byte writable text qword.
-        unsafe { (*at).store(word, SeqCst) };
+        unsafe { (*((p.at & !7) as *const AtomicU64)).store(word, SeqCst) };
     } else if ARM && !restore {
         // SAFETY: AArch64 instructions are 4-byte aligned and writable under `prot`.
         unsafe { (*(p.at as *const AtomicU32)).store(p.word, SeqCst) };
@@ -445,13 +445,12 @@ pub unsafe extern "C" fn ih_resolve_return_pc(pc: usize, min_sp: usize, c: *mut 
 
 #[no_mangle]
 pub unsafe extern "C" fn ih_set_leave(handle: Handle, leave: Option<Callback>) -> i32 {
-    unsafe { find(handle) }
-        .and_then(|s| {
-            unsafe { check_leave(leave)? };
-            s.leave.store(callback_ptr(leave), Release);
-            Ok(0)
-        })
-        .unwrap_or_else(|e| e)
+    let set = |s: &Site| {
+        unsafe { check_leave(leave)? };
+        s.leave.store(callback_ptr(leave), Release);
+        Ok(0)
+    };
+    unsafe { find(handle) }.and_then(set).unwrap_or_else(|e| e)
 }
 
 unsafe fn check_leave(_leave: Option<Callback>) -> Result<()> {
@@ -463,21 +462,16 @@ unsafe fn check_leave(_leave: Option<Callback>) -> Result<()> {
 }
 
 unsafe fn page_size() -> Result<usize> {
-    let page = unsafe { os::page_size()? };
-    layout::valid_page(page)
-        .then_some(page)
-        .ok_or(abi::EOPNOTSUPP)
+    let p = unsafe { os::page_size()? };
+    layout::valid_page(p).then_some(p).ok_or(abi::EOPNOTSUPP)
 }
 
 unsafe fn alloc_site_pages(plan: &Plan, page: usize) -> Result<(usize, *mut Site)> {
-    let (candidates, count) = unsafe { os::candidates(plan.start, plan.window, page)? };
-    let code = candidates
-        .into_iter()
-        .take(count)
-        .find_map(|a| unsafe { os::map(a, page, true) }.ok())
-        .ok_or(abi::ENOMEM)?;
-    let data =
-        unsafe { os::map(0, page, false) }.inspect_err(|_| unsafe { os::unmap(code, page) })?;
+    let (cand, n) = unsafe { os::candidates(plan.start, plan.window, page)? };
+    let ok = |a| unsafe { os::map(a, page, true) }.ok();
+    let code = cand.into_iter().take(n).find_map(ok).ok_or(abi::ENOMEM)?;
+    let drop = |_: &_| unsafe { os::unmap(code, page) };
+    let data = unsafe { os::map(0, page, false) }.inspect_err(drop)?;
     Ok((code, data as *mut Site))
 }
 
@@ -503,10 +497,8 @@ unsafe fn prepare(target: usize, o: &Options, got_slot: usize, plan: Plan) -> Re
         let off = unsafe { ih_return_offset() };
         #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
         let off = abi::RETURN_PC;
-        (
-            dispatcher!(mode, ih_return, ih_fast_return, ih_int_return) + off,
-            return_stack::bias(off),
-        )
+        let s = dispatcher!(mode, ih_return, ih_fast_return, ih_int_return);
+        (s + off, return_stack::bias(off))
     };
     let relro = got_slot != 0 && unsafe { pointer_perms(got_slot)? };
     let page = unsafe { page_size()? };
@@ -648,9 +640,10 @@ unsafe extern "C" fn ih_dispatch_fast(
 ) -> Transfer {
     let mut storage = MaybeUninit::uninit();
     let c = unsafe { context(&mut storage) };
-    let raw = s as usize;
-    let entry = !abi::is_return(raw);
-    let stack_ret = abi::is_stack_return(raw);
+    let (entry, stack_ret) = (
+        !abi::is_return(s as usize),
+        abi::is_stack_return(s as usize),
+    );
     let vector = ARM && entry && unsafe { (*s).plan.mode } == IH_FAST_ABI;
     let (n, index, _) = abi::fast_frame(ARM, entry, vector);
     let sp = r as usize + abi::fast_sp_offset(ARM, entry, vector, stack_ret);
@@ -658,14 +651,12 @@ unsafe extern "C" fn ih_dispatch_fast(
     for i in 0..n {
         unsafe { c.args.as_mut_ptr().add(i).write_volatile(*r.add(i)) };
     }
-    c.sp = sp as u64;
-    let (fp_reg, sp_reg) = abi::fast_gpr(ARM);
+    let ((fp_reg, sp_reg), result) = (abi::fast_gpr(ARM), unsafe { r.add(index) });
+    (c.sp, c.retval) = (sp as u64, unsafe { *result });
     unsafe {
         ptr::write_volatile(&mut c.gpr[fp_reg], fp);
         ptr::write_volatile(&mut c.gpr[sp_reg], sp as u64);
     }
-    let result = unsafe { r.add(index) };
-    c.retval = unsafe { *result };
     let mut sf = [0usize; 2];
     let dest = unsafe { route(s, c, ret, &mut v, &mut sf) }.unwrap_or_else(|| {
         unsafe { *result = c.override_value };
@@ -901,9 +892,9 @@ pub unsafe extern "C" fn ih_got_attach(slot: Slot, opts: *const Options, out: *m
 /// Replacement and original functions are owned by the embedding application.
 #[no_mangle]
 pub unsafe extern "C" fn ih_pointer_replace(slot: Slot, from: Pointer, to: Pointer) -> i32 {
-    let at = slot as usize;
-    unsafe { pointer_perms(at) }
-        .and_then(|ro| unsafe { replace(at, from as usize, to as usize, ro, false) })
+    let go = |ro| unsafe { replace(slot as usize, from as usize, to as usize, ro, false) };
+    unsafe { pointer_perms(slot as usize) }
+        .and_then(go)
         .unwrap_or_else(|e| e)
 }
 

@@ -10163,14 +10163,14 @@ def layout.search
   ok (i, i1)
 
 /-- [inline_hook_core::maps::distance]:
-    Source: 'src/engine/maps.rs', lines 91:0-97:1 -/
+    Source: 'src/engine/maps.rs', lines 100:0-106:1 -/
 def maps.distance (a : Std.Usize) (b : Std.Usize) : RustM Std.Usize := do
   if a >= b
   then a - b
   else b - a
 
 /-- [inline_hook_core::maps::rank]: loop body 0:
-    Source: 'src/engine/maps.rs', lines 74:4-79:5
+    Source: 'src/engine/maps.rs', lines 83:4-88:5
     Visibility: public -/
 @[rust_loop_body]
 def maps.rank_loop.body
@@ -10200,7 +10200,7 @@ def maps.rank_loop.body
   else ok (done (out, j))
 
 /-- [inline_hook_core::maps::rank]: loop 0:
-    Source: 'src/engine/maps.rs', lines 74:4-79:5
+    Source: 'src/engine/maps.rs', lines 83:4-88:5
     Visibility: public -/
 @[rust_loop]
 def maps.rank_loop
@@ -10213,7 +10213,7 @@ def maps.rank_loop
     (out, j)
 
 /-- [inline_hook_core::maps::rank]:
-    Source: 'src/engine/maps.rs', lines 72:0-85:1
+    Source: 'src/engine/maps.rs', lines 81:0-94:1
     Visibility: public -/
 def maps.rank
   (out : Array Std.Usize 64#usize) (n : Std.Usize) (pc : Std.Usize)
@@ -10872,7 +10872,7 @@ def maps.hex
   maps.hex_loop b i sep 0#usize i
 
 /-- [inline_hook_core::maps::permissions]:
-    Source: 'src/engine/maps.rs', lines 99:0-102:1 -/
+    Source: 'src/engine/maps.rs', lines 108:0-111:1 -/
 def maps.permissions
   (b : Slice Std.U8) (pos : Std.Usize) :
   RustM (core.option.Option Std.Usize)
@@ -10980,8 +10980,28 @@ def maps.parse_line
   let (o, _) ← maps.region b 0#usize
   ok o
 
+/-- [inline_hook_core::maps::cover]:
+    Source: 'src/engine/maps.rs', lines 42:0-48:1
+    Visibility: public -/
+def maps.cover
+  (cov : Std.Usize) («end» : Std.Usize) (a : Std.Usize) (z : Std.Usize)
+  (perms : Std.Usize) (want : Std.Usize) :
+  RustM Std.Usize
+  := do
+  if cov < «end»
+  then
+    if perms = want
+    then
+      if a <= cov
+      then if cov < z
+           then layout.smaller z «end»
+           else ok cov
+      else ok cov
+    else ok cov
+  else ok cov
+
 /-- [inline_hook_core::maps::push_line]: loop body 0:
-    Source: 'src/engine/maps.rs', lines 44:4-58:1
+    Source: 'src/engine/maps.rs', lines 53:4-67:1
     Visibility: public -/
 @[rust_loop_body]
 def maps.push_line_loop.body
@@ -11022,7 +11042,7 @@ def maps.push_line_loop.body
   else ok (done (false, line, used, trunc))
 
 /-- [inline_hook_core::maps::push_line]: loop 0:
-    Source: 'src/engine/maps.rs', lines 44:4-58:1
+    Source: 'src/engine/maps.rs', lines 53:4-67:1
     Visibility: public -/
 @[rust_loop]
 def maps.push_line_loop
@@ -11036,7 +11056,7 @@ def maps.push_line_loop
     (line, used, trunc, i)
 
 /-- [inline_hook_core::maps::push_line]:
-    Source: 'src/engine/maps.rs', lines 42:0-58:1
+    Source: 'src/engine/maps.rs', lines 51:0-67:1
     Visibility: public -/
 @[reducible]
 def maps.push_line
@@ -11047,7 +11067,7 @@ def maps.push_line
   maps.push_line_loop line used trunc part 0#usize
 
 /-- [inline_hook_core::maps::lookup]: loop body 0:
-    Source: 'src/engine/maps.rs', lines 63:4-69:1
+    Source: 'src/engine/maps.rs', lines 72:4-78:1
     Visibility: public -/
 @[rust_loop_body]
 def maps.lookup_loop.body
@@ -11068,7 +11088,7 @@ def maps.lookup_loop.body
     else ok (cont i1)
 
 /-- [inline_hook_core::maps::lookup]: loop 0:
-    Source: 'src/engine/maps.rs', lines 63:4-69:1
+    Source: 'src/engine/maps.rs', lines 72:4-78:1
     Visibility: public -/
 @[rust_loop]
 def maps.lookup_loop
@@ -11080,7 +11100,7 @@ def maps.lookup_loop
     i
 
 /-- [inline_hook_core::maps::lookup]:
-    Source: 'src/engine/maps.rs', lines 60:0-69:1
+    Source: 'src/engine/maps.rs', lines 69:0-78:1
     Visibility: public -/
 def maps.lookup
   (b : Slice Std.U8) (addr : Std.Usize) (len : Std.Usize) :
@@ -11115,7 +11135,7 @@ impl_def Error.Insts.CoreCmpPartialEqError : core.cmp.PartialEq Error Error
 }
 
 /-- [inline_hook_core::maps::threads_header]:
-    Source: 'src/engine/maps.rs', lines 104:0-106:1 -/
+    Source: 'src/engine/maps.rs', lines 113:0-115:1 -/
 def maps.threads_header
   (status : Slice Std.U8) (start : Std.Usize) : RustM Bool := do
   let r ← window status start 8#usize
@@ -11130,7 +11150,7 @@ def maps.threads_header
     Error.Insts.CoreCmpPartialEqError r (core.result.Result.Ok s)
 
 /-- [inline_hook_core::maps::line_end]:
-    Source: 'src/engine/maps.rs', lines 108:0-110:1 -/
+    Source: 'src/engine/maps.rs', lines 117:0-119:1 -/
 def maps.line_end
   (status : Slice Std.U8) («end» : Std.Usize) : RustM Bool := do
   let i ← core.slice.Slice.len status
@@ -11143,7 +11163,7 @@ def maps.line_end
     else ok false
 
 /-- [inline_hook_core::maps::threads_value]: loop body 0:
-    Source: 'src/engine/maps.rs', lines 117:4-119:5 -/
+    Source: 'src/engine/maps.rs', lines 126:4-128:5 -/
 @[rust_loop_body]
 def maps.threads_value_loop.body
   (status : Slice Std.U8) («end» : Std.Usize) (i : Std.Usize) :
@@ -11167,7 +11187,7 @@ def maps.threads_value_loop.body
   else ok (done i)
 
 /-- [inline_hook_core::maps::threads_value]: loop 0:
-    Source: 'src/engine/maps.rs', lines 117:4-119:5 -/
+    Source: 'src/engine/maps.rs', lines 126:4-128:5 -/
 @[rust_loop]
 def maps.threads_value_loop
   (status : Slice Std.U8) («end» : Std.Usize) (i : Std.Usize) :
@@ -11178,7 +11198,7 @@ def maps.threads_value_loop
     i
 
 /-- [inline_hook_core::maps::threads_value]:
-    Source: 'src/engine/maps.rs', lines 112:0-128:1 -/
+    Source: 'src/engine/maps.rs', lines 121:0-137:1 -/
 def maps.threads_value
   (status : Slice Std.U8) (start : Std.Usize) («end» : Std.Usize) :
   RustM Bool
@@ -11223,7 +11243,7 @@ def maps.threads_value
               else ok false
 
 /-- [inline_hook_core::maps::single_threaded]: loop body 0:
-    Source: 'src/engine/maps.rs', lines 133:4-149:1
+    Source: 'src/engine/maps.rs', lines 142:4-158:1
     Visibility: public -/
 @[rust_loop_body]
 def maps.single_threaded_loop.body
@@ -11272,7 +11292,7 @@ def maps.single_threaded_loop.body
   else ok (done false)
 
 /-- [inline_hook_core::maps::single_threaded]: loop 0:
-    Source: 'src/engine/maps.rs', lines 133:4-149:1
+    Source: 'src/engine/maps.rs', lines 142:4-158:1
     Visibility: public -/
 @[rust_loop]
 def maps.single_threaded_loop
@@ -11286,14 +11306,14 @@ def maps.single_threaded_loop
     (start, «end», found)
 
 /-- [inline_hook_core::maps::single_threaded]:
-    Source: 'src/engine/maps.rs', lines 131:0-149:1
+    Source: 'src/engine/maps.rs', lines 140:0-158:1
     Visibility: public -/
 @[reducible]
 def maps.single_threaded (status : Slice Std.U8) : RustM Bool := do
   maps.single_threaded_loop status 0#usize 0#usize false
 
 /-- [inline_hook_core::maps::bti_token]:
-    Source: 'src/engine/maps.rs', lines 152:0-154:1
+    Source: 'src/engine/maps.rs', lines 161:0-163:1
     Visibility: public -/
 def maps.bti_token (token : Slice Std.U8) : RustM Bool := do
   let i ← core.slice.Slice.len token
@@ -11307,7 +11327,7 @@ def maps.bti_token (token : Slice Std.U8) : RustM Bool := do
   else ok false
 
 /-- [inline_hook_core::maps::next_vma]:
-    Source: 'src/engine/maps.rs', lines 157:0-163:1
+    Source: 'src/engine/maps.rs', lines 166:0-172:1
     Visibility: public -/
 def maps.next_vma
   (pending : Bool) (hit : Bool) : RustM (core.result.Result Bool Std.I32) := do
@@ -11316,7 +11336,7 @@ def maps.next_vma
   else ok (core.result.Result.Ok hit)
 
 /-- [inline_hook_core::maps::unique_field]:
-    Source: 'src/engine/maps.rs', lines 166:0-171:1
+    Source: 'src/engine/maps.rs', lines 175:0-180:1
     Visibility: public -/
 def maps.unique_field
   (first : core.option.Option (Slice Std.U8)) (duplicate : Bool) :

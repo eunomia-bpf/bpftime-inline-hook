@@ -90,34 +90,34 @@ def «_1» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:472 verihook::alloc_site_pages (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:469 verihook::alloc_site_pages (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «alloc_site_pages» : Body := ⟨[
-  ⟨"verihook::os::candidates", [1, 31], "storage_live(_0); storage_live(_11); storage_live(_26); storage_live(_38); storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); _8 = copy (*plan).start; storage_live(_9); _9 = copy (*plan).window; storage_live(_10); _10 = copy page; _7 = candidates(move _8, move _9, move _10) -> bb1 (unwind: bb31);"⟩,
+  ⟨"verihook::os::candidates", [1, 31], "storage_live(_0); storage_live(_11); storage_live(_27); storage_live(_40); storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); _8 = copy (*plan).start; storage_live(_9); _9 = copy (*plan).window; storage_live(_10); _10 = copy page; _7 = candidates(move _8, move _9, move _10) -> bb1 (unwind: bb31);"⟩,
   ⟨"core::result::branch", [2, 31], "storage_dead(_10); storage_dead(_9); storage_dead(_8); _6 = impl_Try_for_Result::branch<([usize; 64usize], usize), i32>[{built_in impl Sized for ([usize; 64usize], usize)}, {built_in impl Sized for i32}](move _7) -> bb2 (unwind: bb31);"⟩,
   ⟨"Switch", [3, 27, 30], "storage_dead(_7); _11 = @discriminant(_6); switch move _11 -> 0isize: bb3, 1isize: bb27, otherwise: bb30;"⟩,
-  ⟨"core::array::iter::into_iter", [4, 31], "storage_live(val_14); val_14 = copy (_6 as variant ControlFlow::Continue)._0; _5 = copy val_14; storage_dead(val_14); storage_live(candidates); candidates = copy _5._0; storage_live(count); count = copy _5._1; storage_dead(_6); storage_dead(_5); storage_live(code); storage_live(_16); storage_live(_17); storage_live(_18); storage_live(_19); storage_live(_20); storage_live(_21); storage_live(_22); _22 = copy candidates; _21 = impl_IntoIterator_for_array::into_iter<usize, 64usize>[{built_in impl Sized for usize}](move _22) -> bb4 (unwind: bb31);"⟩,
-  ⟨"core::iter::traits::iterator::Iterator::take", [5, 25], "storage_dead(_22); storage_live(_23); _23 = copy count; _20 = core::iter::traits::iterator::Iterator::take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{impl Iterator for core::array::iter::IntoIter<T, N>[TraitClause0]}<usize, 64usize>[{built_in impl Sized for usize}], {built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}](move _21, move _23) -> bb5 (unwind: bb25);"⟩,
-  ⟨"core::iter::traits::iterator::Iterator::find_map", [6, 23], "_19 = &two-phase-mut _20; storage_dead(_23); storage_dead(_21); storage_live(_24); storage_live(_25); _25 = &page; _24 = verihook::alloc_site_pages::{closure} { _0: move _25 }; storage_dead(_25); _18 = core::iter::traits::iterator::Iterator::find_map<'80, Take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}], usize, verihook::alloc_site_pages::{closure}<'44, '45>>[impl_Iterator_for_Take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}, {impl Iterator for core::array::iter::IntoIter<T, N>[TraitClause0]}<usize, 64usize>[{built_in impl Sized for usize}]], {built_in impl Sized for usize}, {built_in impl Sized for verihook::alloc_site_pages::{closure}<'44, '45>}, {built_in impl Sized for Take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]}, {impl FnMut<(usize,)> for verihook::alloc_site_pages::{closure}<'_0, '_1>}<'44, '45>](move _19, move _24) -> bb6 (unwind: bb23);"⟩,
-  ⟨"core::option::ok_or", [7, 23], "storage_dead(_24); storage_dead(_19); _17 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _18, read ENOMEM) -> bb7 (unwind: bb23);"⟩,
-  ⟨"core::result::branch", [8, 23], "storage_dead(_18); _16 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _17) -> bb8 (unwind: bb23);"⟩,
-  ⟨"Switch", [9, 18, 22], "storage_dead(_17); _26 = @discriminant(_16); switch move _26 -> 0isize: bb9, 1isize: bb18, otherwise: bb22;"⟩,
-  ⟨"Drop", [10, 31], "storage_live(val_29); val_29 = copy (_16 as variant ControlFlow::Continue)._0; code = copy val_29; storage_dead(val_29); fake_read(code); conditional_drop[impl_Destruct_for_Take::drop_glue<'82, core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]] _20 -> bb10 (unwind: bb31);"⟩,
-  ⟨"verihook::os::map", [11, 31], "storage_dead(_20); storage_dead(_16); storage_live(data); storage_live(_31); storage_live(_32); storage_live(_33); storage_live(_34); _34 = copy page; _33 = verihook::os::map(const 0usize, move _34, const false) -> bb11 (unwind: bb31);"⟩,
-  ⟨"core::result::inspect_err", [12, 31], "storage_dead(_34); storage_live(_35); storage_live(_36); _36 = &code; storage_live(_37); _37 = &page; _35 = verihook::alloc_site_pages::{closure#1} { _0: move _36, _1: move _37 }; storage_dead(_37); storage_dead(_36); _32 = inspect_err<usize, i32, verihook::alloc_site_pages::{closure#1}<'126, '127, '128>>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::alloc_site_pages::{closure#1}<'126, '127, '128>}, for<'_0_1> {impl FnOnce<(&'_3 i32,)> for verihook::alloc_site_pages::{closure#1}<'_0, '_1, '_2>}<'126, '127, '128, '141>, {built_in impl Destruct for verihook::alloc_site_pages::{closure#1}<'126, '127, '128>}](move _33, move _35) -> bb12 (unwind: bb31);"⟩,
-  ⟨"core::result::branch", [13, 31], "storage_dead(_35); storage_dead(_33); _31 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _32) -> bb13 (unwind: bb31);"⟩,
-  ⟨"Switch", [14, 15, 17], "storage_dead(_32); _38 = @discriminant(_31); switch move _38 -> 0isize: bb14, 1isize: bb15, otherwise: bb17;"⟩,
-  ⟨"Goto", [29], "storage_live(val_41); val_41 = copy (_31 as variant ControlFlow::Continue)._0; data = copy val_41; storage_dead(val_41); fake_read(data); storage_dead(_31); storage_live(_42); storage_live(_43); _43 = copy code; storage_live(_44); storage_live(_45); _45 = copy data; _44 = cast_with_exposed<*mut Site>(move _45); storage_dead(_45); _42 = (move _43, move _44); storage_dead(_44); storage_dead(_43); _0 = core::result::Result::Ok { _0: move _42 }; storage_dead(_42); storage_dead(data); storage_dead(code); storage_dead(count); storage_dead(candidates); goto bb29;"⟩,
-  ⟨"core::result::from_residual", [16, 31], "storage_live(residual_39); residual_39 = copy (_31 as variant ControlFlow::Break)._0; storage_live(_40); _40 = copy residual_39; _0 = impl_FromResidual_Result_for_Result::from_residual<(usize, *mut Site), i32, i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _40) -> bb16 (unwind: bb31);"⟩,
-  ⟨"Goto", [21], "storage_dead(_40); storage_dead(residual_39); storage_dead(_31); storage_dead(data); goto bb21;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_31); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [19, 23], "storage_live(residual_27); residual_27 = copy (_16 as variant ControlFlow::Break)._0; storage_live(_28); _28 = copy residual_27; _0 = impl_FromResidual_Result_for_Result::from_residual<(usize, *mut Site), i32, i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _28) -> bb19 (unwind: bb23);"⟩,
-  ⟨"Drop", [20, 31], "storage_dead(_28); storage_dead(residual_27); conditional_drop[impl_Destruct_for_Take::drop_glue<'188, core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]] _20 -> bb20 (unwind: bb31);"⟩,
-  ⟨"Goto", [21], "storage_dead(_20); storage_dead(_16); goto bb21;"⟩,
-  ⟨"Goto", [29], "storage_dead(code); storage_dead(count); storage_dead(candidates); goto bb29;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_16); undefined_behavior;"⟩,
-  ⟨"Drop", [31, 24], "conditional_drop[impl_Destruct_for_Take::drop_glue<'81, core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]] _20 -> bb31 (unwind: bb24);"⟩,
+  ⟨"core::array::iter::into_iter", [4, 31], "storage_live(val_14); val_14 = copy (_6 as variant ControlFlow::Continue)._0; _5 = copy val_14; storage_dead(val_14); storage_live(cand); cand = copy _5._0; storage_live(n); n = copy _5._1; storage_dead(_6); storage_dead(_5); storage_live(ok); storage_live(_16); _16 = &page; ok = verihook::alloc_site_pages::{closure} { _0: move _16 }; storage_dead(_16); fake_read(ok); storage_live(code); storage_live(_18); storage_live(_19); storage_live(_20); storage_live(_21); storage_live(_22); storage_live(_23); storage_live(_24); _24 = copy cand; _23 = impl_IntoIterator_for_array::into_iter<usize, 64usize>[{built_in impl Sized for usize}](move _24) -> bb4 (unwind: bb31);"⟩,
+  ⟨"core::iter::traits::iterator::Iterator::take", [5, 25], "storage_dead(_24); storage_live(_25); _25 = copy n; _22 = core::iter::traits::iterator::Iterator::take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{impl Iterator for core::array::iter::IntoIter<T, N>[TraitClause0]}<usize, 64usize>[{built_in impl Sized for usize}], {built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}](move _23, move _25) -> bb5 (unwind: bb25);"⟩,
+  ⟨"core::iter::traits::iterator::Iterator::find_map", [6, 23], "_21 = &two-phase-mut _22; storage_dead(_25); storage_dead(_23); storage_live(_26); _26 = copy ok; _20 = core::iter::traits::iterator::Iterator::find_map<'113, Take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}], usize, verihook::alloc_site_pages::{closure}<'77, '78>>[impl_Iterator_for_Take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}, {impl Iterator for core::array::iter::IntoIter<T, N>[TraitClause0]}<usize, 64usize>[{built_in impl Sized for usize}]], {built_in impl Sized for usize}, {built_in impl Sized for verihook::alloc_site_pages::{closure}<'77, '78>}, {built_in impl Sized for Take<core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]}, {impl FnMut<(usize,)> for verihook::alloc_site_pages::{closure}<'_0, '_1>}<'77, '78>](move _21, move _26) -> bb6 (unwind: bb23);"⟩,
+  ⟨"core::option::ok_or", [7, 23], "storage_dead(_26); storage_dead(_21); _19 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _20, read ENOMEM) -> bb7 (unwind: bb23);"⟩,
+  ⟨"core::result::branch", [8, 23], "storage_dead(_20); _18 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _19) -> bb8 (unwind: bb23);"⟩,
+  ⟨"Switch", [9, 18, 22], "storage_dead(_19); _27 = @discriminant(_18); switch move _27 -> 0isize: bb9, 1isize: bb18, otherwise: bb22;"⟩,
+  ⟨"Drop", [10, 31], "storage_live(val_30); val_30 = copy (_18 as variant ControlFlow::Continue)._0; code = copy val_30; storage_dead(val_30); fake_read(code); conditional_drop[impl_Destruct_for_Take::drop_glue<'115, core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]] _22 -> bb10 (unwind: bb31);"⟩,
+  ⟨"verihook::os::map", [11, 31], "storage_dead(_22); storage_dead(_18); storage_live(drop); storage_live(_32); _32 = &code; storage_live(_33); _33 = &page; drop = verihook::alloc_site_pages::{closure#1} { _0: move _32, _1: move _33 }; storage_dead(_33); storage_dead(_32); fake_read(drop); storage_live(data); storage_live(_35); storage_live(_36); storage_live(_37); storage_live(_38); _38 = copy page; _37 = verihook::os::map(const 0usize, move _38, const false) -> bb11 (unwind: bb31);"⟩,
+  ⟨"core::result::inspect_err", [12, 31], "storage_dead(_38); storage_live(_39); _39 = copy drop; _36 = inspect_err<usize, i32, verihook::alloc_site_pages::{closure#1}<'201, '202, '203>>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::alloc_site_pages::{closure#1}<'201, '202, '203>}, for<'_0_1> {impl FnOnce<(&'_3 i32,)> for verihook::alloc_site_pages::{closure#1}<'_0, '_1, '_2>}<'201, '202, '203, '216>, {built_in impl Destruct for verihook::alloc_site_pages::{closure#1}<'201, '202, '203>}](move _37, move _39) -> bb12 (unwind: bb31);"⟩,
+  ⟨"core::result::branch", [13, 31], "storage_dead(_39); storage_dead(_37); _35 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _36) -> bb13 (unwind: bb31);"⟩,
+  ⟨"Switch", [14, 15, 17], "storage_dead(_36); _40 = @discriminant(_35); switch move _40 -> 0isize: bb14, 1isize: bb15, otherwise: bb17;"⟩,
+  ⟨"Goto", [29], "storage_live(val_43); val_43 = copy (_35 as variant ControlFlow::Continue)._0; data = copy val_43; storage_dead(val_43); fake_read(data); storage_dead(_35); storage_live(_44); storage_live(_45); _45 = copy code; storage_live(_46); storage_live(_47); _47 = copy data; _46 = cast_with_exposed<*mut Site>(move _47); storage_dead(_47); _44 = (move _45, move _46); storage_dead(_46); storage_dead(_45); _0 = core::result::Result::Ok { _0: move _44 }; storage_dead(_44); storage_dead(data); storage_dead(drop); storage_dead(code); storage_dead(ok); storage_dead(n); storage_dead(cand); goto bb29;"⟩,
+  ⟨"core::result::from_residual", [16, 31], "storage_live(residual_41); residual_41 = copy (_35 as variant ControlFlow::Break)._0; storage_live(_42); _42 = copy residual_41; _0 = impl_FromResidual_Result_for_Result::from_residual<(usize, *mut Site), i32, i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _42) -> bb16 (unwind: bb31);"⟩,
+  ⟨"Goto", [21], "storage_dead(_42); storage_dead(residual_41); storage_dead(_35); storage_dead(data); storage_dead(drop); goto bb21;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_35); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [19, 23], "storage_live(residual_28); residual_28 = copy (_18 as variant ControlFlow::Break)._0; storage_live(_29); _29 = copy residual_28; _0 = impl_FromResidual_Result_for_Result::from_residual<(usize, *mut Site), i32, i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _29) -> bb19 (unwind: bb23);"⟩,
+  ⟨"Drop", [20, 31], "storage_dead(_29); storage_dead(residual_28); conditional_drop[impl_Destruct_for_Take::drop_glue<'263, core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]] _22 -> bb20 (unwind: bb31);"⟩,
+  ⟨"Goto", [21], "storage_dead(_22); storage_dead(_18); goto bb21;"⟩,
+  ⟨"Goto", [29], "storage_dead(code); storage_dead(ok); storage_dead(n); storage_dead(cand); goto bb29;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_18); undefined_behavior;"⟩,
+  ⟨"Drop", [31, 24], "conditional_drop[impl_Destruct_for_Take::drop_glue<'114, core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for core::array::iter::IntoIter<usize, 64usize>[{built_in impl Sized for usize}]}]] _22 -> bb31 (unwind: bb24);"⟩,
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
-  ⟨"Drop", [31, 26], "conditional_drop[impl_Destruct_for_IntoIter::drop_glue<'18, usize, 64usize>[{built_in impl Sized for usize}]] _21 -> bb31 (unwind: bb26);"⟩,
+  ⟨"Drop", [31, 26], "conditional_drop[impl_Destruct_for_IntoIter::drop_glue<'25, usize, 64usize>[{built_in impl Sized for usize}]] _23 -> bb31 (unwind: bb26);"⟩,
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
   ⟨"core::result::from_residual", [28, 31], "storage_live(residual_12); residual_12 = copy (_6 as variant ControlFlow::Break)._0; storage_live(_13); _13 = copy residual_12; _0 = impl_FromResidual_Result_for_Result::from_residual<(usize, *mut Site), i32, i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _13) -> bb28 (unwind: bb31);"⟩,
   ⟨"Goto", [29], "storage_dead(_13); storage_dead(residual_12); storage_dead(_6); storage_dead(_5); goto bb29;"⟩,
@@ -125,28 +125,46 @@ def «alloc_site_pages» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_6); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:477 verihook::alloc_site_pages::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
-def «alloc_site_pages_call_mut» : Body := ⟨[
+-- src/lib.rs:471 verihook::alloc_site_pages::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «alloc_site_pages_call» : Body := ⟨[
   ⟨"verihook::os::map", [1, 3], "storage_live(_0); storage_live(a); a = noretag move tupled_args._0; storage_live(_4); storage_live(_5); _5 = copy a; storage_live(_6); _6 = copy (*(*_1)._0); _4 = verihook::os::map(move _5, move _6, const true) -> bb1 (unwind: bb3);"⟩,
   ⟨"core::result::ok", [2, 3], "storage_dead(_6); storage_dead(_5); _0 = ok<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for usize}, {built_in impl Destruct for i32}](move _4) -> bb2 (unwind: bb3);"⟩,
   ⟨"Return", [], "storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:477 verihook::alloc_site_pages::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:473 verihook::alloc_site_pages::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «alloc_site_pages_call_2» : Body := ⟨[
+  ⟨"verihook::os::unmap", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*(*_1)._0); storage_live(_5); _5 = copy (*(*_1)._1); _0 = unmap(move _4, move _5) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "storage_dead(_5); storage_dead(_4); return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:471 verihook::alloc_site_pages::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «alloc_site_pages_call_mut» : Body := ⟨[
+  ⟨"verihook::alloc_site_pages::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(usize,)> for verihook::alloc_site_pages::{closure}<'_0, '_1>}::call<'_0, '_1, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:473 verihook::alloc_site_pages::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «alloc_site_pages_call_mut_2» : Body := ⟨[
+  ⟨"verihook::alloc_site_pages::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(&'_3 i32,)> for verihook::alloc_site_pages::{closure#1}<'_0, '_1, '_2>}::call<'_0, '_1, '_2, '_3, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:471 verihook::alloc_site_pages::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «alloc_site_pages_call_once» : Body := ⟨[
   ⟨"verihook::alloc_site_pages::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(usize,)> for verihook::alloc_site_pages::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '13>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:480 verihook::alloc_site_pages::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:473 verihook::alloc_site_pages::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «alloc_site_pages_call_once_2» : Body := ⟨[
-  ⟨"verihook::os::unmap", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*_1._0); storage_live(_5); _5 = copy (*_1._1); _0 = unmap(move _4, move _5) -> bb1 (unwind: bb2);"⟩,
-  ⟨"Return", [], "storage_dead(_5); storage_dead(_4); return;"⟩,
-  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+  ⟨"verihook::alloc_site_pages::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(&'_3 i32,)> for verihook::alloc_site_pages::{closure#1}<'_0, '_1, '_2>}::call_mut<'_0, '_1, '_2, '_3, '30>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
 -- src/lib.rs:186 verihook::attach (DarwinX86, DarwinArm)
 def «attach» : Body := ⟨[
-  ⟨"Switch", [1, 6], "storage_live(_0); storage_live(_23); storage_live(_37); storage_live(_48); storage_live(_64); storage_live(_91); storage_live(_92); storage_live(_98); storage_live(_107); storage_live(valid); storage_live(_6); storage_live(_7); _7 = copy target; _6 = move _7 != const 0usize; if move _6 -> bb1 else -> bb6;"⟩,
+  ⟨"Switch", [1, 6], "storage_live(_0); storage_live(_23); storage_live(_37); storage_live(_48); storage_live(_65); storage_live(_92); storage_live(_93); storage_live(_99); storage_live(_108); storage_live(valid); storage_live(_6); storage_live(_7); _7 = copy target; _6 = move _7 != const 0usize; if move _6 -> bb1 else -> bb6;"⟩,
   ⟨"core::ptr::const_ptr::is_null", [2, 69], "storage_dead(_7); storage_live(_8); storage_live(_9); _9 = copy opts; _8 = core::ptr::const_ptr::{*const T}::is_null<Options>(move _9) -> bb2 (unwind: bb69);"⟩,
   ⟨"Switch", [3, 4], "if move _8 -> bb3 else -> bb4;"⟩,
   ⟨"Goto", [7], "storage_dead(_9); goto bb7;"⟩,
@@ -161,48 +179,48 @@ def «attach» : Body := ⟨[
   ⟨"core::result::branch", [13, 69], "storage_dead(_18); _16 = impl_Try_for_Result::branch<Plan, i32>[{built_in impl Sized for Plan}, {built_in impl Sized for i32}](move _17) -> bb13 (unwind: bb69);"⟩,
   ⟨"Switch", [14, 65, 68], "storage_dead(_17); _23 = @discriminant(_16); switch move _23 -> 0isize: bb14, 1isize: bb65, otherwise: bb68;"⟩,
   ⟨"verihook::slots", [15, 69], "storage_live(val_26); val_26 = copy (_16 as variant ControlFlow::Continue)._0; plan = copy val_26; storage_dead(val_26); fake_read(plan); storage_dead(_16); storage_live(slots); storage_live(_28); _28 = slots() -> bb15 (unwind: bb69);"⟩,
-  ⟨"verihook::engine::registry::plan", [16, 69], "slots = &mut (*_28); fake_read(slots); storage_dead(_28); storage_live(_30); storage_live(_31); storage_live(_32); storage_live(_33); storage_live(_34); _34 = &(*slots); storage_live(_35); _35 = copy target; storage_live(_36); _36 = copy got; _33 = verihook::engine::registry::{Registry}::plan<'33>(move _34, move _35, move _36) -> bb16 (unwind: bb69);"⟩,
+  ⟨"verihook::engine::registry::plan", [16, 69], "slots = &mut (*_28); fake_read(slots); storage_dead(_28); storage_live(_30); storage_live(_31); storage_live(_32); storage_live(_33); storage_live(_34); _34 = &(*slots); storage_live(_35); _35 = copy target; storage_live(_36); _36 = copy got; _33 = verihook::engine::registry::{Registry}::plan<'34>(move _34, move _35, move _36) -> bb16 (unwind: bb69);"⟩,
   ⟨"core::result::map_err", [17, 69], "storage_dead(_36); storage_dead(_35); storage_dead(_34); _32 = map_err<(usize, usize), verihook::engine::Error, i32, errno>[{built_in impl Sized for (usize, usize)}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _33, const errno) -> bb17 (unwind: bb69);"⟩,
   ⟨"core::result::branch", [18, 69], "storage_dead(_33); _31 = impl_Try_for_Result::branch<(usize, usize), i32>[{built_in impl Sized for (usize, usize)}, {built_in impl Sized for i32}](move _32) -> bb18 (unwind: bb69);"⟩,
   ⟨"Switch", [19, 61, 64], "storage_dead(_32); _37 = @discriminant(_31); switch move _37 -> 0isize: bb19, 1isize: bb61, otherwise: bb64;"⟩,
-  ⟨"verihook::prepare", [20, 69], "storage_live(val_40); val_40 = copy (_31 as variant ControlFlow::Continue)._0; _30 = copy val_40; storage_dead(val_40); storage_live(index); index = copy _30._0; storage_dead(_31); storage_dead(_30); storage_live(site); storage_live(_42); storage_live(_43); storage_live(_44); _44 = copy target; storage_live(_45); _45 = &(*o); storage_live(_46); _46 = copy got; storage_live(_47); _47 = copy plan; _43 = prepare<'37>(move _44, move _45, move _46, move _47) -> bb20 (unwind: bb69);"⟩,
+  ⟨"verihook::prepare", [20, 69], "storage_live(val_40); val_40 = copy (_31 as variant ControlFlow::Continue)._0; _30 = copy val_40; storage_dead(val_40); storage_live(index); index = copy _30._0; storage_dead(_31); storage_dead(_30); storage_live(site); storage_live(_42); storage_live(_43); storage_live(_44); _44 = copy target; storage_live(_45); _45 = &(*o); storage_live(_46); _46 = copy got; storage_live(_47); _47 = copy plan; _43 = prepare<'38>(move _44, move _45, move _46, move _47) -> bb20 (unwind: bb69);"⟩,
   ⟨"core::result::branch", [21, 69], "storage_dead(_47); storage_dead(_46); storage_dead(_45); storage_dead(_44); _42 = impl_Try_for_Result::branch<*mut Site, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}](move _43) -> bb21 (unwind: bb69);"⟩,
   ⟨"Switch", [22, 57, 60], "storage_dead(_43); _48 = @discriminant(_42); switch move _48 -> 0isize: bb22, 1isize: bb57, otherwise: bb60;"⟩,
-  ⟨"verihook::engine::registry::reserve", [23, 69], "storage_live(val_51); val_51 = copy (_42 as variant ControlFlow::Continue)._0; site = copy val_51; storage_dead(val_51); fake_read(site); storage_dead(_42); storage_live(id); storage_live(_53); storage_live(_54); storage_live(_55); storage_live(_56); storage_live(_57); _57 = &two-phase-mut (*slots); storage_live(_58); storage_live(_59); _59 = copy site; _58 = cast_expose<usize>(move _59); storage_dead(_59); storage_live(_60); _60 = copy target; storage_live(_61); _61 = copy got; _56 = reserve<'41>(move _57, move _58, move _60, move _61) -> bb23 (unwind: bb69);"⟩,
-  ⟨"core::result::inspect_err", [24, 69], "storage_dead(_61); storage_dead(_60); storage_dead(_58); storage_dead(_57); storage_live(_62); storage_live(_63); _63 = &site; _62 = verihook::attach::{closure} { _0: move _63 }; storage_dead(_63); _55 = inspect_err<usize, verihook::engine::Error, verihook::attach::{closure}<'57>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for verihook::attach::{closure}<'57>}, for<'_0_1> {impl FnOnce<(&'_1 verihook::engine::Error,)> for verihook::attach::{closure}<'_0>}<'57, '62>, {built_in impl Destruct for verihook::attach::{closure}<'57>}](move _56, move _62) -> bb24 (unwind: bb69);"⟩,
-  ⟨"core::result::map_err", [25, 69], "storage_dead(_62); storage_dead(_56); _54 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _55, const errno) -> bb25 (unwind: bb69);"⟩,
-  ⟨"core::result::branch", [26, 69], "storage_dead(_55); _53 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _54) -> bb26 (unwind: bb69);"⟩,
-  ⟨"Switch", [27, 53, 56], "storage_dead(_54); _64 = @discriminant(_53); switch move _64 -> 0isize: bb27, 1isize: bb53, otherwise: bb56;"⟩,
-  ⟨"core::slice::get_unchecked", [28, 69], "storage_live(val_67); val_67 = copy (_53 as variant ControlFlow::Continue)._0; id = copy val_67; storage_dead(val_67); fake_read(id); storage_dead(_53); storage_live(s); storage_live(_69); // Serialized reserve repeats the same plan. A pending return pins this slot. // SAFETY: `site` is exclusively owned before publication; `index < registry::CAPACITY`. _69 = copy index; (*site).index = cast<u16>(move _69); storage_dead(_69); storage_live(_70); storage_live(_71); storage_live(_72); storage_live(_73); storage_live(_74); storage_live(_75); _75 = &RETURN_SITES; _74 = &(*_75); _73 = unsize_cast<&'80 [Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]], 1024usize>(move _74); storage_dead(_74); storage_live(_76); _76 = copy index; _72 = core::slice::{[T]}::get_unchecked<'84, Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]], usize>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}]](move _73, move _76) -> bb28 (unwind: bb69);"⟩,
-  ⟨"core::sync::atomic::store", [29, 69], "_71 = &(*_72); storage_dead(_76); storage_dead(_73); storage_live(_77); _77 = copy site; storage_live(_78); _78 = core::sync::atomic::Ordering::Release {  }; _70 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::store<'88, Site>[{built_in impl Sized for Site}](move _71, move _77, move _78) -> bb29 (unwind: bb69);"⟩,
-  ⟨"Switch", [30, 32], "storage_dead(_78); storage_dead(_77); storage_dead(_71); storage_dead(_75); storage_dead(_72); storage_dead(_70); s = &(*site); fake_read(s); storage_live(_79); storage_live(_80); _80 = copy got; _79 = move _80 != const 0usize; if move _79 -> bb30 else -> bb32;"⟩,
-  ⟨"core::sync::atomic::store", [31, 69], "storage_dead(_80); storage_live(_81); storage_live(_82); _82 = &(*s).enabled; storage_live(_83); _83 = cast<usize>(const 1usize); storage_live(_84); _84 = core::sync::atomic::Ordering::Release {  }; _81 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'92>(move _82, move _83, move _84) -> bb31 (unwind: bb69);"⟩,
-  ⟨"Goto", [33], "storage_dead(_84); storage_dead(_83); storage_dead(_82); storage_dead(_81); goto bb33;"⟩,
-  ⟨"Goto", [33], "storage_dead(_80); goto bb33;"⟩,
-  ⟨"verihook::change", [34, 69], "storage_dead(_79); storage_live(result); storage_live(_86); _86 = &(*s); result = change<'96>(move _86, const false) -> bb34 (unwind: bb69);"⟩,
-  ⟨"core::result::is_ok", [35, 69], "storage_dead(_86); fake_read(result); storage_live(_87); storage_live(_88); storage_live(_89); _89 = &result; _88 = is_ok<'100, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}](move _89) -> bb35 (unwind: bb69);"⟩,
-  ⟨"Switch", [36, 38], "storage_dead(_89); storage_live(_90); _91 = @discriminant(result); switch move _91 -> 0isize: bb36, otherwise: bb38;"⟩,
+  ⟨"verihook::engine::registry::reserve", [23, 69], "storage_live(val_51); val_51 = copy (_42 as variant ControlFlow::Continue)._0; site = copy val_51; storage_dead(val_51); fake_read(site); storage_dead(_42); storage_live(drop); storage_live(_53); _53 = &site; drop = verihook::attach::{closure} { _0: move _53 }; storage_dead(_53); fake_read(drop); storage_live(id); storage_live(_55); storage_live(_56); storage_live(_57); storage_live(_58); storage_live(_59); _59 = &two-phase-mut (*slots); storage_live(_60); storage_live(_61); _61 = copy site; _60 = cast_expose<usize>(move _61); storage_dead(_61); storage_live(_62); _62 = copy target; storage_live(_63); _63 = copy got; _58 = reserve<'43>(move _59, move _60, move _62, move _63) -> bb23 (unwind: bb69);"⟩,
+  ⟨"core::result::inspect_err", [24, 69], "storage_dead(_63); storage_dead(_62); storage_dead(_60); storage_dead(_59); storage_live(_64); _64 = copy drop; _57 = inspect_err<usize, verihook::engine::Error, verihook::attach::{closure}<'72>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for verihook::attach::{closure}<'72>}, for<'_0_1> {impl FnOnce<(&'_1 verihook::engine::Error,)> for verihook::attach::{closure}<'_0>}<'72, '77>, {built_in impl Destruct for verihook::attach::{closure}<'72>}](move _58, move _64) -> bb24 (unwind: bb69);"⟩,
+  ⟨"core::result::map_err", [25, 69], "storage_dead(_64); storage_dead(_58); _56 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _57, const errno) -> bb25 (unwind: bb69);"⟩,
+  ⟨"core::result::branch", [26, 69], "storage_dead(_57); _55 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _56) -> bb26 (unwind: bb69);"⟩,
+  ⟨"Switch", [27, 53, 56], "storage_dead(_56); _65 = @discriminant(_55); switch move _65 -> 0isize: bb27, 1isize: bb53, otherwise: bb56;"⟩,
+  ⟨"core::slice::get_unchecked", [28, 69], "storage_live(val_68); val_68 = copy (_55 as variant ControlFlow::Continue)._0; id = copy val_68; storage_dead(val_68); fake_read(id); storage_dead(_55); storage_live(s); storage_live(_70); // Serialized reserve repeats the same plan. A pending return pins this slot. // SAFETY: `site` is exclusively owned before publication; `index < registry::CAPACITY`. _70 = copy index; (*site).index = cast<u16>(move _70); storage_dead(_70); storage_live(_71); storage_live(_72); storage_live(_73); storage_live(_74); storage_live(_75); storage_live(_76); _76 = &RETURN_SITES; _75 = &(*_76); _74 = unsize_cast<&'95 [Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]], 1024usize>(move _75); storage_dead(_75); storage_live(_77); _77 = copy index; _73 = core::slice::{[T]}::get_unchecked<'99, Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]], usize>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}]](move _74, move _77) -> bb28 (unwind: bb69);"⟩,
+  ⟨"core::sync::atomic::store", [29, 69], "_72 = &(*_73); storage_dead(_77); storage_dead(_74); storage_live(_78); _78 = copy site; storage_live(_79); _79 = core::sync::atomic::Ordering::Release {  }; _71 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::store<'103, Site>[{built_in impl Sized for Site}](move _72, move _78, move _79) -> bb29 (unwind: bb69);"⟩,
+  ⟨"Switch", [30, 32], "storage_dead(_79); storage_dead(_78); storage_dead(_72); storage_dead(_76); storage_dead(_73); storage_dead(_71); s = &(*site); fake_read(s); storage_live(_80); storage_live(_81); _81 = copy got; _80 = move _81 != const 0usize; if move _80 -> bb30 else -> bb32;"⟩,
+  ⟨"core::sync::atomic::store", [31, 69], "storage_dead(_81); storage_live(_82); storage_live(_83); _83 = &(*s).enabled; storage_live(_84); _84 = cast<usize>(const 1usize); storage_live(_85); _85 = core::sync::atomic::Ordering::Release {  }; _82 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'107>(move _83, move _84, move _85) -> bb31 (unwind: bb69);"⟩,
+  ⟨"Goto", [33], "storage_dead(_85); storage_dead(_84); storage_dead(_83); storage_dead(_82); goto bb33;"⟩,
+  ⟨"Goto", [33], "storage_dead(_81); goto bb33;"⟩,
+  ⟨"verihook::change", [34, 69], "storage_dead(_80); storage_live(result); storage_live(_87); _87 = &(*s); result = change<'111>(move _87, const false) -> bb34 (unwind: bb69);"⟩,
+  ⟨"core::result::is_ok", [35, 69], "storage_dead(_87); fake_read(result); storage_live(_88); storage_live(_89); storage_live(_90); _90 = &result; _89 = is_ok<'115, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}](move _90) -> bb35 (unwind: bb69);"⟩,
+  ⟨"Switch", [36, 38], "storage_dead(_90); storage_live(_91); _92 = @discriminant(result); switch move _92 -> 0isize: bb36, otherwise: bb38;"⟩,
   ⟨"Switch", [37, 38], "switch copy (result as variant core::result::Result::Ok)._0 -> 0i32: bb37, otherwise: bb38;"⟩,
-  ⟨"Goto", [39], "_90 = const true; goto bb39;"⟩,
-  ⟨"Goto", [39], "_90 = const false; goto bb39;"⟩,
-  ⟨"verihook::engine::lifecycle::published", [40, 69], "_87 = published(move _88, move _90) -> bb40 (unwind: bb69);"⟩,
-  ⟨"Switch", [41, 43], "storage_dead(_90); storage_dead(_88); _92 = @discriminant(_87); switch move _92 -> 1isize: bb41, otherwise: bb43;"⟩,
-  ⟨"core::sync::atomic::store", [42, 69], "storage_live(state); state = copy (_87 as variant Option::Some)._0; storage_live(_94); storage_live(_95); _95 = &(*s).enabled; storage_live(_96); storage_live(_97); _97 = copy state; _98 = @discriminant(_97); _96 = cast<usize>(move _98); storage_dead(_97); storage_live(_99); _99 = core::sync::atomic::Ordering::Release {  }; _94 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'107>(move _95, move _96, move _99) -> bb42 (unwind: bb69);"⟩,
-  ⟨"Goto", [49], "storage_dead(_99); storage_dead(_96); storage_dead(_95); storage_dead(_94); storage_live(_100); _100 = copy id; (*out) = cast_with_exposed<*mut Site>(move _100); storage_dead(_100); storage_dead(state); goto bb49;"⟩,
-  ⟨"verihook::engine::registry::take", [44, 69], "storage_live(_101); storage_live(_102); storage_live(_103); storage_live(_104); storage_live(_105); _105 = &two-phase-mut (*slots); storage_live(_106); _106 = copy id; _104 = verihook::engine::registry::{Registry}::take<'104>(move _105, move _106) -> bb44 (unwind: bb69);"⟩,
-  ⟨"core::result::map_err", [45, 69], "storage_dead(_106); storage_dead(_105); _103 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _104, const errno) -> bb45 (unwind: bb69);"⟩,
-  ⟨"core::result::branch", [46, 69], "storage_dead(_104); _102 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _103) -> bb46 (unwind: bb69);"⟩,
-  ⟨"Switch", [47, 50, 52], "storage_dead(_103); _107 = @discriminant(_102); switch move _107 -> 0isize: bb47, 1isize: bb50, otherwise: bb52;"⟩,
-  ⟨"verihook::release", [48, 69], "storage_live(val_110); val_110 = copy (_102 as variant ControlFlow::Continue)._0; _101 = copy val_110; storage_dead(val_110); storage_dead(_102); storage_dead(_101); storage_live(_111); storage_live(_112); _112 = copy site; _111 = release(move _112) -> bb48 (unwind: bb69);"⟩,
-  ⟨"Goto", [49], "storage_dead(_112); storage_dead(_111); goto bb49;"⟩,
-  ⟨"Goto", [72], "storage_dead(_87); _0 = copy result; storage_dead(result); storage_dead(s); storage_dead(id); storage_dead(site); storage_dead(index); storage_dead(slots); storage_dead(plan); storage_dead(o); storage_dead(valid); goto bb72;"⟩,
-  ⟨"core::result::from_residual", [51, 69], "storage_live(residual_108); residual_108 = copy (_102 as variant ControlFlow::Break)._0; storage_live(_109); _109 = copy residual_108; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _109) -> bb51 (unwind: bb69);"⟩,
-  ⟨"Goto", [55], "storage_dead(_109); storage_dead(residual_108); storage_dead(_102); storage_dead(_101); storage_dead(_87); storage_dead(result); storage_dead(s); goto bb55;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_102); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [54, 69], "storage_live(residual_65); residual_65 = copy (_53 as variant ControlFlow::Break)._0; storage_live(_66); _66 = copy residual_65; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _66) -> bb54 (unwind: bb69);"⟩,
-  ⟨"Goto", [55], "storage_dead(_66); storage_dead(residual_65); storage_dead(_53); goto bb55;"⟩,
-  ⟨"Goto", [59], "storage_dead(id); goto bb59;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_53); undefined_behavior;"⟩,
+  ⟨"Goto", [39], "_91 = const true; goto bb39;"⟩,
+  ⟨"Goto", [39], "_91 = const false; goto bb39;"⟩,
+  ⟨"verihook::engine::lifecycle::published", [40, 69], "_88 = published(move _89, move _91) -> bb40 (unwind: bb69);"⟩,
+  ⟨"Switch", [41, 43], "storage_dead(_91); storage_dead(_89); _93 = @discriminant(_88); switch move _93 -> 1isize: bb41, otherwise: bb43;"⟩,
+  ⟨"core::sync::atomic::store", [42, 69], "storage_live(state); state = copy (_88 as variant Option::Some)._0; storage_live(_95); storage_live(_96); _96 = &(*s).enabled; storage_live(_97); storage_live(_98); _98 = copy state; _99 = @discriminant(_98); _97 = cast<usize>(move _99); storage_dead(_98); storage_live(_100); _100 = core::sync::atomic::Ordering::Release {  }; _95 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'122>(move _96, move _97, move _100) -> bb42 (unwind: bb69);"⟩,
+  ⟨"Goto", [49], "storage_dead(_100); storage_dead(_97); storage_dead(_96); storage_dead(_95); storage_live(_101); _101 = copy id; (*out) = cast_with_exposed<*mut Site>(move _101); storage_dead(_101); storage_dead(state); goto bb49;"⟩,
+  ⟨"verihook::engine::registry::take", [44, 69], "storage_live(_102); storage_live(_103); storage_live(_104); storage_live(_105); storage_live(_106); _106 = &two-phase-mut (*slots); storage_live(_107); _107 = copy id; _105 = verihook::engine::registry::{Registry}::take<'119>(move _106, move _107) -> bb44 (unwind: bb69);"⟩,
+  ⟨"core::result::map_err", [45, 69], "storage_dead(_107); storage_dead(_106); _104 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _105, const errno) -> bb45 (unwind: bb69);"⟩,
+  ⟨"core::result::branch", [46, 69], "storage_dead(_105); _103 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _104) -> bb46 (unwind: bb69);"⟩,
+  ⟨"Switch", [47, 50, 52], "storage_dead(_104); _108 = @discriminant(_103); switch move _108 -> 0isize: bb47, 1isize: bb50, otherwise: bb52;"⟩,
+  ⟨"verihook::release", [48, 69], "storage_live(val_111); val_111 = copy (_103 as variant ControlFlow::Continue)._0; _102 = copy val_111; storage_dead(val_111); storage_dead(_103); storage_dead(_102); storage_live(_112); storage_live(_113); _113 = copy site; _112 = release(move _113) -> bb48 (unwind: bb69);"⟩,
+  ⟨"Goto", [49], "storage_dead(_113); storage_dead(_112); goto bb49;"⟩,
+  ⟨"Goto", [72], "storage_dead(_88); _0 = copy result; storage_dead(result); storage_dead(s); storage_dead(id); storage_dead(drop); storage_dead(site); storage_dead(index); storage_dead(slots); storage_dead(plan); storage_dead(o); storage_dead(valid); goto bb72;"⟩,
+  ⟨"core::result::from_residual", [51, 69], "storage_live(residual_109); residual_109 = copy (_103 as variant ControlFlow::Break)._0; storage_live(_110); _110 = copy residual_109; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _110) -> bb51 (unwind: bb69);"⟩,
+  ⟨"Goto", [55], "storage_dead(_110); storage_dead(residual_109); storage_dead(_103); storage_dead(_102); storage_dead(_88); storage_dead(result); storage_dead(s); goto bb55;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_103); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [54, 69], "storage_live(residual_66); residual_66 = copy (_55 as variant ControlFlow::Break)._0; storage_live(_67); _67 = copy residual_66; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _67) -> bb54 (unwind: bb69);"⟩,
+  ⟨"Goto", [55], "storage_dead(_67); storage_dead(residual_66); storage_dead(_55); goto bb55;"⟩,
+  ⟨"Goto", [59], "storage_dead(id); storage_dead(drop); goto bb59;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_55); undefined_behavior;"⟩,
   ⟨"core::result::from_residual", [58, 69], "storage_live(residual_49); residual_49 = copy (_42 as variant ControlFlow::Break)._0; storage_live(_50); _50 = copy residual_49; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _50) -> bb58 (unwind: bb69);"⟩,
   ⟨"Goto", [59], "storage_dead(_50); storage_dead(residual_49); storage_dead(_42); goto bb59;"⟩,
   ⟨"Goto", [63], "storage_dead(site); storage_dead(index); goto bb63;"⟩,
@@ -222,7 +240,7 @@ def «attach» : Body := ⟨[
 
 -- src/lib.rs:186 verihook::attach (LinuxX86, LinuxArm)
 def «attach_2» : Body := ⟨[
-  ⟨"Switch", [1, 6], "storage_live(_0); storage_live(_23); storage_live(_37); storage_live(_48); storage_live(_64); storage_live(_91); storage_live(_92); storage_live(_98); storage_live(_107); storage_live(valid); storage_live(_6); storage_live(_7); _7 = copy target; _6 = move _7 != const 0usize; if move _6 -> bb1 else -> bb6;"⟩,
+  ⟨"Switch", [1, 6], "storage_live(_0); storage_live(_23); storage_live(_37); storage_live(_48); storage_live(_65); storage_live(_92); storage_live(_93); storage_live(_99); storage_live(_108); storage_live(valid); storage_live(_6); storage_live(_7); _7 = copy target; _6 = move _7 != const 0usize; if move _6 -> bb1 else -> bb6;"⟩,
   ⟨"core::ptr::const_ptr::is_null", [2, 69], "storage_dead(_7); storage_live(_8); storage_live(_9); _9 = copy opts; _8 = core::ptr::const_ptr::{*const T}::is_null<Options>(move _9) -> bb2 (unwind: bb69);"⟩,
   ⟨"Switch", [3, 4], "if move _8 -> bb3 else -> bb4;"⟩,
   ⟨"Goto", [7], "storage_dead(_9); goto bb7;"⟩,
@@ -237,48 +255,48 @@ def «attach_2» : Body := ⟨[
   ⟨"core::result::branch", [13, 69], "storage_dead(_18); _16 = impl_Try_for_Result::branch<Plan, i32>[{built_in impl Sized for Plan}, {built_in impl Sized for i32}](move _17) -> bb13 (unwind: bb69);"⟩,
   ⟨"Switch", [14, 65, 68], "storage_dead(_17); _23 = @discriminant(_16); switch move _23 -> 0isize: bb14, 1isize: bb65, otherwise: bb68;"⟩,
   ⟨"verihook::slots", [15, 69], "storage_live(val_26); val_26 = copy (_16 as variant ControlFlow::Continue)._0; plan = copy val_26; storage_dead(val_26); fake_read(plan); storage_dead(_16); storage_live(slots); storage_live(_28); _28 = slots() -> bb15 (unwind: bb69);"⟩,
-  ⟨"verihook::engine::registry::plan", [16, 69], "slots = &mut (*_28); fake_read(slots); storage_dead(_28); storage_live(_30); storage_live(_31); storage_live(_32); storage_live(_33); storage_live(_34); _34 = &(*slots); storage_live(_35); _35 = copy target; storage_live(_36); _36 = copy got; _33 = verihook::engine::registry::{Registry}::plan<'33>(move _34, move _35, move _36) -> bb16 (unwind: bb69);"⟩,
+  ⟨"verihook::engine::registry::plan", [16, 69], "slots = &mut (*_28); fake_read(slots); storage_dead(_28); storage_live(_30); storage_live(_31); storage_live(_32); storage_live(_33); storage_live(_34); _34 = &(*slots); storage_live(_35); _35 = copy target; storage_live(_36); _36 = copy got; _33 = verihook::engine::registry::{Registry}::plan<'34>(move _34, move _35, move _36) -> bb16 (unwind: bb69);"⟩,
   ⟨"core::result::map_err", [17, 69], "storage_dead(_36); storage_dead(_35); storage_dead(_34); _32 = map_err<(usize, usize), verihook::engine::Error, i32, errno>[{built_in impl Sized for (usize, usize)}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _33, const errno) -> bb17 (unwind: bb69);"⟩,
   ⟨"core::result::branch", [18, 69], "storage_dead(_33); _31 = impl_Try_for_Result::branch<(usize, usize), i32>[{built_in impl Sized for (usize, usize)}, {built_in impl Sized for i32}](move _32) -> bb18 (unwind: bb69);"⟩,
   ⟨"Switch", [19, 61, 64], "storage_dead(_32); _37 = @discriminant(_31); switch move _37 -> 0isize: bb19, 1isize: bb61, otherwise: bb64;"⟩,
-  ⟨"verihook::prepare", [20, 69], "storage_live(val_40); val_40 = copy (_31 as variant ControlFlow::Continue)._0; _30 = copy val_40; storage_dead(val_40); storage_live(index); index = copy _30._0; storage_dead(_31); storage_dead(_30); storage_live(site); storage_live(_42); storage_live(_43); storage_live(_44); _44 = copy target; storage_live(_45); _45 = &(*o); storage_live(_46); _46 = copy got; storage_live(_47); _47 = copy plan; _43 = prepare<'37>(move _44, move _45, move _46, move _47) -> bb20 (unwind: bb69);"⟩,
+  ⟨"verihook::prepare", [20, 69], "storage_live(val_40); val_40 = copy (_31 as variant ControlFlow::Continue)._0; _30 = copy val_40; storage_dead(val_40); storage_live(index); index = copy _30._0; storage_dead(_31); storage_dead(_30); storage_live(site); storage_live(_42); storage_live(_43); storage_live(_44); _44 = copy target; storage_live(_45); _45 = &(*o); storage_live(_46); _46 = copy got; storage_live(_47); _47 = copy plan; _43 = prepare<'38>(move _44, move _45, move _46, move _47) -> bb20 (unwind: bb69);"⟩,
   ⟨"core::result::branch", [21, 69], "storage_dead(_47); storage_dead(_46); storage_dead(_45); storage_dead(_44); _42 = impl_Try_for_Result::branch<*mut Site, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}](move _43) -> bb21 (unwind: bb69);"⟩,
   ⟨"Switch", [22, 57, 60], "storage_dead(_43); _48 = @discriminant(_42); switch move _48 -> 0isize: bb22, 1isize: bb57, otherwise: bb60;"⟩,
-  ⟨"verihook::engine::registry::reserve", [23, 69], "storage_live(val_51); val_51 = copy (_42 as variant ControlFlow::Continue)._0; site = copy val_51; storage_dead(val_51); fake_read(site); storage_dead(_42); storage_live(id); storage_live(_53); storage_live(_54); storage_live(_55); storage_live(_56); storage_live(_57); _57 = &two-phase-mut (*slots); storage_live(_58); storage_live(_59); _59 = copy site; _58 = cast_expose<usize>(move _59); storage_dead(_59); storage_live(_60); _60 = copy target; storage_live(_61); _61 = copy got; _56 = reserve<'41>(move _57, move _58, move _60, move _61) -> bb23 (unwind: bb69);"⟩,
-  ⟨"core::result::inspect_err", [24, 69], "storage_dead(_61); storage_dead(_60); storage_dead(_58); storage_dead(_57); storage_live(_62); storage_live(_63); _63 = &site; _62 = verihook::attach::{closure} { _0: move _63 }; storage_dead(_63); _55 = inspect_err<usize, verihook::engine::Error, verihook::attach::{closure}<'57>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for verihook::attach::{closure}<'57>}, for<'_0_1> {impl FnOnce<(&'_1 verihook::engine::Error,)> for verihook::attach::{closure}<'_0>}<'57, '62>, {built_in impl Destruct for verihook::attach::{closure}<'57>}](move _56, move _62) -> bb24 (unwind: bb69);"⟩,
-  ⟨"core::result::map_err", [25, 69], "storage_dead(_62); storage_dead(_56); _54 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _55, const errno) -> bb25 (unwind: bb69);"⟩,
-  ⟨"core::result::branch", [26, 69], "storage_dead(_55); _53 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _54) -> bb26 (unwind: bb69);"⟩,
-  ⟨"Switch", [27, 53, 56], "storage_dead(_54); _64 = @discriminant(_53); switch move _64 -> 0isize: bb27, 1isize: bb53, otherwise: bb56;"⟩,
-  ⟨"core::slice::get_unchecked", [28, 69], "storage_live(val_67); val_67 = copy (_53 as variant ControlFlow::Continue)._0; id = copy val_67; storage_dead(val_67); fake_read(id); storage_dead(_53); storage_live(s); storage_live(_69); // Serialized reserve repeats the same plan. A pending return pins this slot. // SAFETY: `site` is exclusively owned before publication; `index < registry::CAPACITY`. _69 = copy index; (*site).index = cast<u16>(move _69); storage_dead(_69); storage_live(_70); storage_live(_71); storage_live(_72); storage_live(_73); storage_live(_74); storage_live(_75); _75 = &RETURN_SITES; _74 = &(*_75); _73 = unsize_cast<&'80 [Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]], 1024usize>(move _74); storage_dead(_74); storage_live(_76); _76 = copy index; _72 = core::slice::{[T]}::get_unchecked<'84, Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]], usize>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}]](move _73, move _76) -> bb28 (unwind: bb69);"⟩,
-  ⟨"core::sync::atomic::store", [29, 69], "_71 = &(*_72); storage_dead(_76); storage_dead(_73); storage_live(_77); _77 = copy site; storage_live(_78); _78 = core::sync::atomic::Ordering::Release {  }; _70 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::store<'88, Site>[{built_in impl Sized for Site}](move _71, move _77, move _78) -> bb29 (unwind: bb69);"⟩,
-  ⟨"Switch", [30, 32], "storage_dead(_78); storage_dead(_77); storage_dead(_71); storage_dead(_75); storage_dead(_72); storage_dead(_70); s = &(*site); fake_read(s); storage_live(_79); storage_live(_80); _80 = copy got; _79 = move _80 != const 0usize; if move _79 -> bb30 else -> bb32;"⟩,
-  ⟨"core::sync::atomic::store", [31, 69], "storage_dead(_80); storage_live(_81); storage_live(_82); _82 = &(*s).enabled; storage_live(_83); _83 = cast<usize>(const 1usize); storage_live(_84); _84 = core::sync::atomic::Ordering::Release {  }; _81 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'92>(move _82, move _83, move _84) -> bb31 (unwind: bb69);"⟩,
-  ⟨"Goto", [33], "storage_dead(_84); storage_dead(_83); storage_dead(_82); storage_dead(_81); goto bb33;"⟩,
-  ⟨"Goto", [33], "storage_dead(_80); goto bb33;"⟩,
-  ⟨"verihook::change", [34, 69], "storage_dead(_79); storage_live(result); storage_live(_86); _86 = &(*s); result = change<'96>(move _86, const false) -> bb34 (unwind: bb69);"⟩,
-  ⟨"core::result::is_ok", [35, 69], "storage_dead(_86); fake_read(result); storage_live(_87); storage_live(_88); storage_live(_89); _89 = &result; _88 = is_ok<'100, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}](move _89) -> bb35 (unwind: bb69);"⟩,
-  ⟨"Switch", [36, 38], "storage_dead(_89); storage_live(_90); _91 = @discriminant(result); switch move _91 -> 0isize: bb36, otherwise: bb38;"⟩,
+  ⟨"verihook::engine::registry::reserve", [23, 69], "storage_live(val_51); val_51 = copy (_42 as variant ControlFlow::Continue)._0; site = copy val_51; storage_dead(val_51); fake_read(site); storage_dead(_42); storage_live(drop); storage_live(_53); _53 = &site; drop = verihook::attach::{closure} { _0: move _53 }; storage_dead(_53); fake_read(drop); storage_live(id); storage_live(_55); storage_live(_56); storage_live(_57); storage_live(_58); storage_live(_59); _59 = &two-phase-mut (*slots); storage_live(_60); storage_live(_61); _61 = copy site; _60 = cast_expose<usize>(move _61); storage_dead(_61); storage_live(_62); _62 = copy target; storage_live(_63); _63 = copy got; _58 = reserve<'43>(move _59, move _60, move _62, move _63) -> bb23 (unwind: bb69);"⟩,
+  ⟨"core::result::inspect_err", [24, 69], "storage_dead(_63); storage_dead(_62); storage_dead(_60); storage_dead(_59); storage_live(_64); _64 = copy drop; _57 = inspect_err<usize, verihook::engine::Error, verihook::attach::{closure}<'72>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for verihook::attach::{closure}<'72>}, for<'_0_1> {impl FnOnce<(&'_1 verihook::engine::Error,)> for verihook::attach::{closure}<'_0>}<'72, '77>, {built_in impl Destruct for verihook::attach::{closure}<'72>}](move _58, move _64) -> bb24 (unwind: bb69);"⟩,
+  ⟨"core::result::map_err", [25, 69], "storage_dead(_64); storage_dead(_58); _56 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _57, const errno) -> bb25 (unwind: bb69);"⟩,
+  ⟨"core::result::branch", [26, 69], "storage_dead(_57); _55 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _56) -> bb26 (unwind: bb69);"⟩,
+  ⟨"Switch", [27, 53, 56], "storage_dead(_56); _65 = @discriminant(_55); switch move _65 -> 0isize: bb27, 1isize: bb53, otherwise: bb56;"⟩,
+  ⟨"core::slice::get_unchecked", [28, 69], "storage_live(val_68); val_68 = copy (_55 as variant ControlFlow::Continue)._0; id = copy val_68; storage_dead(val_68); fake_read(id); storage_dead(_55); storage_live(s); storage_live(_70); // Serialized reserve repeats the same plan. A pending return pins this slot. // SAFETY: `site` is exclusively owned before publication; `index < registry::CAPACITY`. _70 = copy index; (*site).index = cast<u16>(move _70); storage_dead(_70); storage_live(_71); storage_live(_72); storage_live(_73); storage_live(_74); storage_live(_75); storage_live(_76); _76 = &RETURN_SITES; _75 = &(*_76); _74 = unsize_cast<&'95 [Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]], 1024usize>(move _75); storage_dead(_75); storage_live(_77); _77 = copy index; _73 = core::slice::{[T]}::get_unchecked<'99, Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]], usize>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]>[{built_in impl Sized for Atomic<*mut Site>[{built_in impl Sized for *mut Site}, {impl AtomicPrimitive for *mut T}<Site>[{built_in impl Sized for Site}]]}]](move _74, move _77) -> bb28 (unwind: bb69);"⟩,
+  ⟨"core::sync::atomic::store", [29, 69], "_72 = &(*_73); storage_dead(_77); storage_dead(_74); storage_live(_78); _78 = copy site; storage_live(_79); _79 = core::sync::atomic::Ordering::Release {  }; _71 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::store<'103, Site>[{built_in impl Sized for Site}](move _72, move _78, move _79) -> bb29 (unwind: bb69);"⟩,
+  ⟨"Switch", [30, 32], "storage_dead(_79); storage_dead(_78); storage_dead(_72); storage_dead(_76); storage_dead(_73); storage_dead(_71); s = &(*site); fake_read(s); storage_live(_80); storage_live(_81); _81 = copy got; _80 = move _81 != const 0usize; if move _80 -> bb30 else -> bb32;"⟩,
+  ⟨"core::sync::atomic::store", [31, 69], "storage_dead(_81); storage_live(_82); storage_live(_83); _83 = &(*s).enabled; storage_live(_84); _84 = cast<usize>(const 1usize); storage_live(_85); _85 = core::sync::atomic::Ordering::Release {  }; _82 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'107>(move _83, move _84, move _85) -> bb31 (unwind: bb69);"⟩,
+  ⟨"Goto", [33], "storage_dead(_85); storage_dead(_84); storage_dead(_83); storage_dead(_82); goto bb33;"⟩,
+  ⟨"Goto", [33], "storage_dead(_81); goto bb33;"⟩,
+  ⟨"verihook::change", [34, 69], "storage_dead(_80); storage_live(result); storage_live(_87); _87 = &(*s); result = change<'111>(move _87, const false) -> bb34 (unwind: bb69);"⟩,
+  ⟨"core::result::is_ok", [35, 69], "storage_dead(_87); fake_read(result); storage_live(_88); storage_live(_89); storage_live(_90); _90 = &result; _89 = is_ok<'115, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}](move _90) -> bb35 (unwind: bb69);"⟩,
+  ⟨"Switch", [36, 38], "storage_dead(_90); storage_live(_91); _92 = @discriminant(result); switch move _92 -> 0isize: bb36, otherwise: bb38;"⟩,
   ⟨"Switch", [37, 38], "switch copy (result as variant core::result::Result::Ok)._0 -> 0i32: bb37, otherwise: bb38;"⟩,
-  ⟨"Goto", [39], "_90 = const true; goto bb39;"⟩,
-  ⟨"Goto", [39], "_90 = const false; goto bb39;"⟩,
-  ⟨"verihook::engine::lifecycle::published", [40, 69], "_87 = published(move _88, move _90) -> bb40 (unwind: bb69);"⟩,
-  ⟨"Switch", [41, 43], "storage_dead(_90); storage_dead(_88); _92 = @discriminant(_87); switch move _92 -> 1isize: bb41, otherwise: bb43;"⟩,
-  ⟨"core::sync::atomic::store", [42, 69], "storage_live(state); state = copy (_87 as variant Option::Some)._0; storage_live(_94); storage_live(_95); _95 = &(*s).enabled; storage_live(_96); storage_live(_97); _97 = copy state; _98 = @discriminant(_97); _96 = cast<usize>(move _98); storage_dead(_97); storage_live(_99); _99 = core::sync::atomic::Ordering::Release {  }; _94 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'107>(move _95, move _96, move _99) -> bb42 (unwind: bb69);"⟩,
-  ⟨"Goto", [49], "storage_dead(_99); storage_dead(_96); storage_dead(_95); storage_dead(_94); storage_live(_100); _100 = copy id; (*out) = cast_with_exposed<*mut Site>(move _100); storage_dead(_100); storage_dead(state); goto bb49;"⟩,
-  ⟨"verihook::engine::registry::take", [44, 69], "storage_live(_101); storage_live(_102); storage_live(_103); storage_live(_104); storage_live(_105); _105 = &two-phase-mut (*slots); storage_live(_106); _106 = copy id; _104 = verihook::engine::registry::{Registry}::take<'104>(move _105, move _106) -> bb44 (unwind: bb69);"⟩,
-  ⟨"core::result::map_err", [45, 69], "storage_dead(_106); storage_dead(_105); _103 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _104, const errno) -> bb45 (unwind: bb69);"⟩,
-  ⟨"core::result::branch", [46, 69], "storage_dead(_104); _102 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _103) -> bb46 (unwind: bb69);"⟩,
-  ⟨"Switch", [47, 50, 52], "storage_dead(_103); _107 = @discriminant(_102); switch move _107 -> 0isize: bb47, 1isize: bb50, otherwise: bb52;"⟩,
-  ⟨"verihook::release", [48, 69], "storage_live(val_110); val_110 = copy (_102 as variant ControlFlow::Continue)._0; _101 = copy val_110; storage_dead(val_110); storage_dead(_102); storage_dead(_101); storage_live(_111); storage_live(_112); _112 = copy site; _111 = verihook::release(move _112) -> bb48 (unwind: bb69);"⟩,
-  ⟨"Goto", [49], "storage_dead(_112); storage_dead(_111); goto bb49;"⟩,
-  ⟨"Goto", [72], "storage_dead(_87); _0 = copy result; storage_dead(result); storage_dead(s); storage_dead(id); storage_dead(site); storage_dead(index); storage_dead(slots); storage_dead(plan); storage_dead(o); storage_dead(valid); goto bb72;"⟩,
-  ⟨"core::result::from_residual", [51, 69], "storage_live(residual_108); residual_108 = copy (_102 as variant ControlFlow::Break)._0; storage_live(_109); _109 = copy residual_108; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _109) -> bb51 (unwind: bb69);"⟩,
-  ⟨"Goto", [55], "storage_dead(_109); storage_dead(residual_108); storage_dead(_102); storage_dead(_101); storage_dead(_87); storage_dead(result); storage_dead(s); goto bb55;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_102); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [54, 69], "storage_live(residual_65); residual_65 = copy (_53 as variant ControlFlow::Break)._0; storage_live(_66); _66 = copy residual_65; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _66) -> bb54 (unwind: bb69);"⟩,
-  ⟨"Goto", [55], "storage_dead(_66); storage_dead(residual_65); storage_dead(_53); goto bb55;"⟩,
-  ⟨"Goto", [59], "storage_dead(id); goto bb59;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_53); undefined_behavior;"⟩,
+  ⟨"Goto", [39], "_91 = const true; goto bb39;"⟩,
+  ⟨"Goto", [39], "_91 = const false; goto bb39;"⟩,
+  ⟨"verihook::engine::lifecycle::published", [40, 69], "_88 = published(move _89, move _91) -> bb40 (unwind: bb69);"⟩,
+  ⟨"Switch", [41, 43], "storage_dead(_91); storage_dead(_89); _93 = @discriminant(_88); switch move _93 -> 1isize: bb41, otherwise: bb43;"⟩,
+  ⟨"core::sync::atomic::store", [42, 69], "storage_live(state); state = copy (_88 as variant Option::Some)._0; storage_live(_95); storage_live(_96); _96 = &(*s).enabled; storage_live(_97); storage_live(_98); _98 = copy state; _99 = @discriminant(_98); _97 = cast<usize>(move _99); storage_dead(_98); storage_live(_100); _100 = core::sync::atomic::Ordering::Release {  }; _95 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'122>(move _96, move _97, move _100) -> bb42 (unwind: bb69);"⟩,
+  ⟨"Goto", [49], "storage_dead(_100); storage_dead(_97); storage_dead(_96); storage_dead(_95); storage_live(_101); _101 = copy id; (*out) = cast_with_exposed<*mut Site>(move _101); storage_dead(_101); storage_dead(state); goto bb49;"⟩,
+  ⟨"verihook::engine::registry::take", [44, 69], "storage_live(_102); storage_live(_103); storage_live(_104); storage_live(_105); storage_live(_106); _106 = &two-phase-mut (*slots); storage_live(_107); _107 = copy id; _105 = verihook::engine::registry::{Registry}::take<'119>(move _106, move _107) -> bb44 (unwind: bb69);"⟩,
+  ⟨"core::result::map_err", [45, 69], "storage_dead(_107); storage_dead(_106); _104 = map_err<usize, verihook::engine::Error, i32, errno>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Sized for i32}, {built_in impl Sized for errno}, {impl FnOnce<(verihook::engine::Error,)> for errno}, {built_in impl Destruct for errno}](move _105, const errno) -> bb45 (unwind: bb69);"⟩,
+  ⟨"core::result::branch", [46, 69], "storage_dead(_105); _103 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _104) -> bb46 (unwind: bb69);"⟩,
+  ⟨"Switch", [47, 50, 52], "storage_dead(_104); _108 = @discriminant(_103); switch move _108 -> 0isize: bb47, 1isize: bb50, otherwise: bb52;"⟩,
+  ⟨"verihook::release", [48, 69], "storage_live(val_111); val_111 = copy (_103 as variant ControlFlow::Continue)._0; _102 = copy val_111; storage_dead(val_111); storage_dead(_103); storage_dead(_102); storage_live(_112); storage_live(_113); _113 = copy site; _112 = verihook::release(move _113) -> bb48 (unwind: bb69);"⟩,
+  ⟨"Goto", [49], "storage_dead(_113); storage_dead(_112); goto bb49;"⟩,
+  ⟨"Goto", [72], "storage_dead(_88); _0 = copy result; storage_dead(result); storage_dead(s); storage_dead(id); storage_dead(drop); storage_dead(site); storage_dead(index); storage_dead(slots); storage_dead(plan); storage_dead(o); storage_dead(valid); goto bb72;"⟩,
+  ⟨"core::result::from_residual", [51, 69], "storage_live(residual_109); residual_109 = copy (_103 as variant ControlFlow::Break)._0; storage_live(_110); _110 = copy residual_109; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _110) -> bb51 (unwind: bb69);"⟩,
+  ⟨"Goto", [55], "storage_dead(_110); storage_dead(residual_109); storage_dead(_103); storage_dead(_102); storage_dead(_88); storage_dead(result); storage_dead(s); goto bb55;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_103); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [54, 69], "storage_live(residual_66); residual_66 = copy (_55 as variant ControlFlow::Break)._0; storage_live(_67); _67 = copy residual_66; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _67) -> bb54 (unwind: bb69);"⟩,
+  ⟨"Goto", [55], "storage_dead(_67); storage_dead(residual_66); storage_dead(_55); goto bb55;"⟩,
+  ⟨"Goto", [59], "storage_dead(id); storage_dead(drop); goto bb59;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_55); undefined_behavior;"⟩,
   ⟨"core::result::from_residual", [58, 69], "storage_live(residual_49); residual_49 = copy (_42 as variant ControlFlow::Break)._0; storage_live(_50); _50 = copy residual_49; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _50) -> bb58 (unwind: bb69);"⟩,
   ⟨"Goto", [59], "storage_dead(_50); storage_dead(residual_49); storage_dead(_42); goto bb59;"⟩,
   ⟨"Goto", [63], "storage_dead(site); storage_dead(index); goto bb63;"⟩,
@@ -296,25 +314,37 @@ def «attach_2» : Body := ⟨[
   ⟨"Goto", [72], "storage_dead(valid); goto bb72;"⟩,
   ⟨"Return", [], "return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:198 verihook::attach::call_once (DarwinX86, DarwinArm)
+-- src/lib.rs:196 verihook::attach::call (DarwinX86, DarwinArm)
+def «attach_call» : Body := ⟨[
+  ⟨"verihook::release", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*(*_1)._0); _0 = release(move _4) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "storage_dead(_4); return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:196 verihook::attach::call (LinuxX86, LinuxArm)
+def «attach_call_2» : Body := ⟨[
+  ⟨"verihook::release", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*(*_1)._0); _0 = verihook::release(move _4) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "storage_dead(_4); return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:196 verihook::attach::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «attach_call_mut» : Body := ⟨[
+  ⟨"verihook::attach::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(&'_1 verihook::engine::Error,)> for verihook::attach::{closure}<'_0>}::call<'_0, '_1, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:196 verihook::attach::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «attach_call_once» : Body := ⟨[
-  ⟨"verihook::release", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*_1._0); _0 = release(move _4) -> bb1 (unwind: bb2);"⟩,
-  ⟨"Return", [], "storage_dead(_4); return;"⟩,
-  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+  ⟨"verihook::attach::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(&'_1 verihook::engine::Error,)> for verihook::attach::{closure}<'_0>}::call_mut<'_0, '_1, '20>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:198 verihook::attach::call_once (LinuxX86, LinuxArm)
-def «attach_call_once_2» : Body := ⟨[
-  ⟨"verihook::release", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*_1._0); _0 = verihook::release(move _4) -> bb1 (unwind: bb2);"⟩,
-  ⟨"Return", [], "storage_dead(_4); return;"⟩,
-  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
-
--- src/lib.rs:570 verihook::authenticate (LinuxArm, DarwinArm)
+-- src/lib.rs:562 verihook::authenticate (LinuxArm, DarwinArm)
 def «authenticate» : Body := ⟨[
   ⟨"InlineAsm", [1, 2], "storage_live(_0); storage_live(_3); _3 = copy sp; asm!(\".arch_extension pauth\\nautia {0}, {1}\", inout(reg) copy a => a, in(reg) move _3, options(preserves_flags, nostack)) -> fallthrough: bb1, unwind: bb2;"⟩,
   ⟨"Return", [], "storage_dead(_3); _0 = copy a; return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:550 verihook::build_trampoline (DarwinX86, DarwinArm)
+-- src/lib.rs:542 verihook::build_trampoline (DarwinX86, DarwinArm)
 def «build_trampoline» : Body := ⟨[
   ⟨"verihook::synthesize", [1, 14], "storage_live(_0); storage_live(_14); storage_live(result); storage_live(_3); _3 = &two-phase-mut (*s); result = verihook::synthesize<'11>(move _3) -> bb1 (unwind: bb14);"⟩,
   ⟨"Switch", [2, 4], "storage_dead(_3); fake_read(result); storage_live(retry); storage_live(_5); _5 = copy (*s).plan.live; if move _5 -> bb2 else -> bb4;"⟩,
@@ -332,7 +362,7 @@ def «build_trampoline» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:550 verihook::build_trampoline (LinuxX86, LinuxArm)
+-- src/lib.rs:542 verihook::build_trampoline (LinuxX86, LinuxArm)
 def «build_trampoline_2» : Body := ⟨[
   ⟨"verihook::synthesize", [1, 14], "storage_live(_0); storage_live(_14); storage_live(result); storage_live(_3); _3 = &two-phase-mut (*s); result = verihook::synthesize<'11>(move _3) -> bb1 (unwind: bb14);"⟩,
   ⟨"Switch", [2, 4], "storage_dead(_3); fake_read(result); storage_live(retry); storage_live(_5); _5 = copy (*s).plan.live; if move _5 -> bb2 else -> bb4;"⟩,
@@ -350,7 +380,7 @@ def «build_trampoline_2» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:553 verihook::build_trampoline::PromotedConst (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:545 verihook::build_trampoline::PromotedConst (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «build_trampoline_PromotedConst» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_1); _1 = core::result::Result::Err { _0: read EOPNOTSUPP }; _0 = &_1; return;"⟩], by decide +kernel⟩
 
@@ -371,7 +401,7 @@ def «callback_ptr» : Body := ⟨[
 def «callback_ptr_call_once» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(f); f = noretag move tupled_args._0; storage_live(_4); _4 = copy f; _0 = cast<*mut ()>(move _4); storage_dead(_4); return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:284 verihook::change (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:285 verihook::change (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «change» : Body := ⟨[
   ⟨"Switch", [1, 3], "storage_live(_0); storage_live(_16); storage_live(_15); _15 = &(*s).patch; _16 = @discriminant((*_15)); switch move _16 -> 1isize: bb1, otherwise: bb3;"⟩,
   ⟨"verihook::patch_text", [2, 7], "storage_live(p); p = &((*_15) as variant Option::Some)._0; storage_dead(_15); storage_live(_17); _17 = &(*s); storage_live(_18); _18 = &(*p); storage_live(_19); _19 = copy restore; _0 = patch_text<'14, '15>(move _17, move _18, move _19) -> bb2 (unwind: bb7);"⟩,
@@ -382,11 +412,11 @@ def «change» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:457 verihook::check_leave (LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:456 verihook::check_leave (LinuxArm, DarwinX86, DarwinArm)
 def «check_leave» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_2); _2 = (); _0 = core::result::Result::Ok { _0: move _2 }; storage_dead(_2); return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:457 verihook::check_leave (LinuxX86)
+-- src/lib.rs:456 verihook::check_leave (LinuxX86)
 def «check_leave_2» : Body := ⟨[
   ⟨"core::option::is_some", [1, 6], "storage_live(_0); storage_live(_2); storage_live(_3); _3 = &_leave; _2 = is_some<'5, unsafe extern \"C\" fn(*mut Context, *mut c_void)>[{built_in impl Sized for unsafe extern \"C\" fn(*mut Context, *mut c_void)}](move _3) -> bb1 (unwind: bb6);"⟩,
   ⟨"Switch", [2, 4], "if move _2 -> bb2 else -> bb4;"⟩,
@@ -403,7 +433,7 @@ def «checked» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_6); storage_dead(_2); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:324 verihook::commit_text (LinuxArm)
+-- src/lib.rs:325 verihook::commit_text (LinuxArm)
 def «commit_text» : Body := ⟨[
   ⟨"verihook::engine::abi::text_write", [1, 55], "storage_live(_0); storage_live(_19); storage_live(_28); storage_live(_37); storage_live(_41); storage_live(_67); storage_live(_75); storage_live(_92); storage_live(vm); storage_live(_7); _7 = copy (*s).bti; vm = Vm { _0: move _7 }; storage_dead(_7); fake_read(vm); storage_live(plan); storage_live(_9); _9 = &(*p); storage_live(_10); _10 = &(*s); plan = verihook::commit_text::{closure} { _0: move _9, _1: move _10 }; storage_dead(_10); storage_dead(_9); fake_read(plan); storage_live(write); storage_live(_12); storage_live(_13); storage_live(_14); _14 = &plan; storage_live(_15); storage_live(_16); storage_live(_17); _17 = copy (*s).plan.live; storage_live(_18); _18 = copy restore; _16 = text_write(move _17, move _18) -> bb1 (unwind: bb55);"⟩,
   ⟨"verihook::commit_text::call", [2, 55], "storage_dead(_18); storage_dead(_17); _15 = (move _16,); _13 = {impl Fn<(usize,)> for verihook::commit_text::{closure}<'_0, '_1, '_2, '_3, '_4>}::call<'120, '121, '122, '123, '124, '146>(move _14, move _15) -> bb2 (unwind: bb55);"⟩,
@@ -417,8 +447,8 @@ def «commit_text» : Body := ⟨[
   ⟨"core::result::branch", [10, 55], "storage_dead(_34); _32 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _33) -> bb10 (unwind: bb55);"⟩,
   ⟨"Switch", [11, 43, 45], "storage_dead(_33); _37 = @discriminant(_32); switch move _37 -> 0isize: bb11, 1isize: bb43, otherwise: bb45;"⟩,
   ⟨"Switch", [12, 14], "storage_live(val_40); val_40 = copy (_32 as variant ControlFlow::Continue)._0; storage_dead(val_40); storage_dead(_32); _41 = @discriminant(word_4); switch move _41 -> 1isize: bb12, otherwise: bb14;"⟩,
-  ⟨"core::sync::atomic::store", [13, 55], "storage_live(word_42); word_42 = copy (word_4 as variant Option::Some)._0; storage_live(at); storage_live(_44); storage_live(_45); _45 = copy (*p).at; storage_live(_46); _46 = ~(const 7usize); _44 = move _45 & move _46; storage_dead(_46); storage_dead(_45); at = cast_with_exposed<*const Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]>(move _44); storage_dead(_44); fake_read(at); storage_live(_47); storage_live(_48); // SAFETY: `p.at..p.at+p.len` lies inside an aligned 8-byte writable text qword. _48 = &(*at); storage_live(_49); _49 = copy word_42; storage_live(_50); _50 = core::sync::atomic::Ordering::SeqCst {  }; _47 = core::sync::atomic::{Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]}::store<'181>(move _48, move _49, move _50) -> bb13 (unwind: bb55);"⟩,
-  ⟨"Goto", [31], "storage_dead(_50); storage_dead(_49); storage_dead(_48); storage_dead(_47); storage_dead(at); storage_dead(word_42); goto bb31;"⟩,
+  ⟨"core::sync::atomic::store", [13, 55], "storage_live(word_42); word_42 = copy (word_4 as variant Option::Some)._0; storage_live(_43); storage_live(_44); storage_live(_45); storage_live(_46); storage_live(_47); // SAFETY: `p.at..p.at+p.len` lies inside an aligned 8-byte writable text qword. _47 = copy (*p).at; storage_live(_48); _48 = ~(const 7usize); _46 = move _47 & move _48; storage_dead(_48); storage_dead(_47); _45 = cast_with_exposed<*const Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]>(move _46); storage_dead(_46); _44 = &(*_45); storage_live(_49); _49 = copy word_42; storage_live(_50); _50 = core::sync::atomic::Ordering::SeqCst {  }; _43 = core::sync::atomic::{Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]}::store<'181>(move _44, move _49, move _50) -> bb13 (unwind: bb55);"⟩,
+  ⟨"Goto", [31], "storage_dead(_50); storage_dead(_49); storage_dead(_44); storage_dead(_45); storage_dead(_43); storage_dead(word_42); goto bb31;"⟩,
   ⟨"Switch", [15, 18], "storage_live(_51); _51 = read verihook::ARM; if move _51 -> bb15 else -> bb18;"⟩,
   ⟨"Switch", [18, 16], "storage_live(_52); _52 = copy restore; if move _52 -> bb18 else -> bb16;"⟩,
   ⟨"core::sync::atomic::store", [17, 55], "storage_live(_53); storage_live(_54); storage_live(_55); storage_live(_56); // SAFETY: AArch64 instructions are 4-byte aligned and writable under `prot`. _56 = copy (*p).at; _55 = cast_with_exposed<*const Atomic<u32>[{built_in impl Sized for u32}, impl_AtomicPrimitive_for_u32]>(move _56); storage_dead(_56); _54 = &(*_55); storage_live(_57); _57 = copy (*p).word; storage_live(_58); _58 = core::sync::atomic::Ordering::SeqCst {  }; _53 = core::sync::atomic::{Atomic<u32>[{built_in impl Sized for u32}, impl_AtomicPrimitive_for_u32]}::store<'189>(move _54, move _57, move _58) -> bb17 (unwind: bb55);"⟩,
@@ -462,7 +492,7 @@ def «commit_text» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_12); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:324 verihook::commit_text (LinuxX86, DarwinX86, DarwinArm)
+-- src/lib.rs:325 verihook::commit_text (LinuxX86, DarwinX86, DarwinArm)
 def «commit_text_2» : Body := ⟨[
   ⟨"verihook::os::vm", [1, 62], "storage_live(_0); storage_live(_9); storage_live(_24); storage_live(_33); storage_live(_42); storage_live(_46); storage_live(_72); storage_live(_80); storage_live(_97); storage_live(vm); storage_live(_7); storage_live(_8); _8 = vm() -> bb1 (unwind: bb62);"⟩,
   ⟨"core::result::branch", [2, 62], "_7 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _8) -> bb2 (unwind: bb62);"⟩,
@@ -479,8 +509,8 @@ def «commit_text_2» : Body := ⟨[
   ⟨"core::result::branch", [13, 62], "storage_dead(_39); _37 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _38) -> bb13 (unwind: bb62);"⟩,
   ⟨"Switch", [14, 46, 48], "storage_dead(_38); _42 = @discriminant(_37); switch move _42 -> 0isize: bb14, 1isize: bb46, otherwise: bb48;"⟩,
   ⟨"Switch", [15, 17], "storage_live(val_45); val_45 = copy (_37 as variant ControlFlow::Continue)._0; storage_dead(val_45); storage_dead(_37); _46 = @discriminant(word_4); switch move _46 -> 1isize: bb15, otherwise: bb17;"⟩,
-  ⟨"core::sync::atomic::store", [16, 62], "storage_live(word_47); word_47 = copy (word_4 as variant Option::Some)._0; storage_live(at); storage_live(_49); storage_live(_50); _50 = copy (*p).at; storage_live(_51); _51 = ~(const 7usize); _49 = move _50 & move _51; storage_dead(_51); storage_dead(_50); at = cast_with_exposed<*const Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]>(move _49); storage_dead(_49); fake_read(at); storage_live(_52); storage_live(_53); // SAFETY: `p.at..p.at+p.len` lies inside an aligned 8-byte writable text qword. _53 = &(*at); storage_live(_54); _54 = copy word_47; storage_live(_55); _55 = core::sync::atomic::Ordering::SeqCst {  }; _52 = core::sync::atomic::{Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]}::store<'181>(move _53, move _54, move _55) -> bb16 (unwind: bb62);"⟩,
-  ⟨"Goto", [34], "storage_dead(_55); storage_dead(_54); storage_dead(_53); storage_dead(_52); storage_dead(at); storage_dead(word_47); goto bb34;"⟩,
+  ⟨"core::sync::atomic::store", [16, 62], "storage_live(word_47); word_47 = copy (word_4 as variant Option::Some)._0; storage_live(_48); storage_live(_49); storage_live(_50); storage_live(_51); storage_live(_52); // SAFETY: `p.at..p.at+p.len` lies inside an aligned 8-byte writable text qword. _52 = copy (*p).at; storage_live(_53); _53 = ~(const 7usize); _51 = move _52 & move _53; storage_dead(_53); storage_dead(_52); _50 = cast_with_exposed<*const Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]>(move _51); storage_dead(_51); _49 = &(*_50); storage_live(_54); _54 = copy word_47; storage_live(_55); _55 = core::sync::atomic::Ordering::SeqCst {  }; _48 = core::sync::atomic::{Atomic<u64>[{built_in impl Sized for u64}, impl_AtomicPrimitive_for_u64]}::store<'181>(move _49, move _54, move _55) -> bb16 (unwind: bb62);"⟩,
+  ⟨"Goto", [34], "storage_dead(_55); storage_dead(_54); storage_dead(_49); storage_dead(_50); storage_dead(_48); storage_dead(word_47); goto bb34;"⟩,
   ⟨"Switch", [18, 21], "storage_live(_56); _56 = read verihook::ARM; if move _56 -> bb18 else -> bb21;"⟩,
   ⟨"Switch", [21, 19], "storage_live(_57); _57 = copy restore; if move _57 -> bb21 else -> bb19;"⟩,
   ⟨"core::sync::atomic::store", [20, 62], "storage_live(_58); storage_live(_59); storage_live(_60); storage_live(_61); // SAFETY: AArch64 instructions are 4-byte aligned and writable under `prot`. _61 = copy (*p).at; _60 = cast_with_exposed<*const Atomic<u32>[{built_in impl Sized for u32}, impl_AtomicPrimitive_for_u32]>(move _61); storage_dead(_61); _59 = &(*_60); storage_live(_62); _62 = copy (*p).word; storage_live(_63); _63 = core::sync::atomic::Ordering::SeqCst {  }; _58 = core::sync::atomic::{Atomic<u32>[{built_in impl Sized for u32}, impl_AtomicPrimitive_for_u32]}::store<'189>(move _59, move _62, move _63) -> bb20 (unwind: bb62);"⟩,
@@ -528,25 +558,25 @@ def «commit_text_2» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_7); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:335 verihook::commit_text::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:336 verihook::commit_text::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «commit_text_call» : Body := ⟨[
   ⟨"verihook::protection", [1, 2], "storage_live(_0); storage_live(flags); flags = noretag move tupled_args._0; storage_live(_4); _4 = copy (*(*_1)._0).at; storage_live(_5); _5 = copy (*(*_1)._0).len; storage_live(_6); _6 = copy flags; storage_live(_7); _7 = copy (*(*_1)._1).page; _0 = protection(move _4, move _5, move _6, move _7) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "storage_dead(_7); storage_dead(_6); storage_dead(_5); storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:335 verihook::commit_text::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:336 verihook::commit_text::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «commit_text_call_mut» : Body := ⟨[
   ⟨"verihook::commit_text::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(usize,)> for verihook::commit_text::{closure}<'_0, '_1, '_2, '_3, '_4>}::call<'_0, '_1, '_2, '_3, '_4, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:335 verihook::commit_text::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:336 verihook::commit_text::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «commit_text_call_once» : Body := ⟨[
   ⟨"verihook::commit_text::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(usize,)> for verihook::commit_text::{closure}<'_0, '_1, '_2, '_3, '_4>}::call_mut<'_0, '_1, '_2, '_3, '_4, '28>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:633 verihook::context (DarwinX86, DarwinArm)
+-- src/lib.rs:625 verihook::context (DarwinX86, DarwinArm)
 def «context» : Body := ⟨[
   ⟨"core::mem::maybe_uninit::as_mut_ptr", [1, 14], "storage_live(_0); storage_live(_10); storage_live(_15); storage_live(_2); storage_live(p); storage_live(_4); storage_live(_5); _5 = &two-phase-mut (*storage); _4 = core::mem::maybe_uninit::{MaybeUninit<T>[TraitClause0]}::as_mut_ptr<'15, Context>[{built_in impl Sized for Context}](move _5) -> bb1 (unwind: bb14);"⟩,
   ⟨"core::ptr::mut_ptr::cast", [2, 14], "storage_dead(_5); p = cast<Context, u64>[{built_in impl Sized for u64}](move _4) -> bb2 (unwind: bb14);"⟩,
@@ -564,7 +594,7 @@ def «context» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_12); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:633 verihook::context (LinuxX86, LinuxArm)
+-- src/lib.rs:625 verihook::context (LinuxX86, LinuxArm)
 def «context_2» : Body := ⟨[
   ⟨"core::mem::maybe_uninit::as_mut_ptr", [1, 14], "storage_live(_0); storage_live(_10); storage_live(_15); storage_live(_2); storage_live(p); storage_live(_4); storage_live(_5); _5 = &two-phase-mut (*storage); _4 = core::mem::maybe_uninit::{MaybeUninit<T>[TraitClause0]}::as_mut_ptr<'15, Context>[{built_in impl Sized for Context}](move _5) -> bb1 (unwind: bb14);"⟩,
   ⟨"core::ptr::mut_ptr::cast", [2, 14], "storage_dead(_5); p = core::ptr::mut_ptr::{*mut T}::cast<Context, u64>[{built_in impl Sized for u64}](move _4) -> bb2 (unwind: bb14);"⟩,
@@ -2794,7 +2824,7 @@ def «engine_lifecycle_transition» : Body := ⟨[
   ⟨"Goto", [13], "storage_live(_16); _16 = verihook::engine::Error::Invalid {  }; _0 = core::result::Result::Err { _0: move _16 }; storage_dead(_16); goto bb13;"⟩,
   ⟨"Return", [], "storage_dead(_3); return;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:152 verihook::engine::maps::bti_token (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:161 verihook::engine::maps::bti_token (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_bti_token» : Body := ⟨[
   ⟨"core::slice::len", [1, 10], "storage_live(_0); storage_live(_8); storage_live(_9); storage_live(_12); storage_live(_13); storage_live(_2); storage_live(_3); storage_live(_4); _4 = &(*token) with_metadata(read token.metadata); _3 = core::slice::{[T]}::len<'6, u8>[{built_in impl Sized for u8}](move _4) -> bb1 (unwind: bb10);"⟩,
   ⟨"Switch", [2, 7], "storage_dead(_4); _2 = move _3 == const 2usize; if move _2 -> bb2 else -> bb7;"⟩,
@@ -2808,19 +2838,35 @@ def «engine_maps_bti_token» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_5); storage_dead(_2); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:152 verihook::engine::maps::call_mut (LinuxArm)
+-- src/engine/maps.rs:161 verihook::engine::maps::call_mut (LinuxArm)
 def «engine_maps_call_mut» : Body := ⟨[
   ⟨"verihook::engine::maps::bti_token", [1, 2], "storage_live(_0); _0 = bti_token<'5>(move _2._0) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:152 verihook::engine::maps::call_once (LinuxArm)
+-- src/engine/maps.rs:161 verihook::engine::maps::call_once (LinuxArm)
 def «engine_maps_call_once» : Body := ⟨[
   ⟨"verihook::engine::maps::bti_token", [1, 2], "storage_live(_0); _0 = bti_token<'3>(move _2._0) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:91 verihook::engine::maps::distance (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:42 verihook::engine::maps::cover (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «engine_maps_cover» : Body := ⟨[
+  ⟨"Switch", [1, 10], "storage_live(_0); storage_live(_7); storage_live(_8); _8 = copy cov; storage_live(_9); _9 = copy end; _7 = move _8 < move _9; if move _7 -> bb1 else -> bb10;"⟩,
+  ⟨"Switch", [2, 9], "storage_dead(_9); storage_dead(_8); storage_live(_10); storage_live(_11); _11 = copy perms; storage_live(_12); _12 = copy want; _10 = move _11 == move _12; if move _10 -> bb2 else -> bb9;"⟩,
+  ⟨"Switch", [3, 8], "storage_dead(_12); storage_dead(_11); storage_live(_13); storage_live(_14); _14 = copy a; storage_live(_15); _15 = copy cov; _13 = move _14 <= move _15; if move _13 -> bb3 else -> bb8;"⟩,
+  ⟨"Switch", [4, 7], "storage_dead(_15); storage_dead(_14); storage_live(_16); storage_live(_17); _17 = copy cov; storage_live(_18); _18 = copy z; _16 = move _17 < move _18; if move _16 -> bb4 else -> bb7;"⟩,
+  ⟨"verihook::engine::layout::smaller", [5, 6], "storage_dead(_18); storage_dead(_17); storage_live(_19); _19 = copy z; storage_live(_20); _20 = copy end; _0 = smaller(move _19, move _20) -> bb5 (unwind: bb6);"⟩,
+  ⟨"Goto", [12], "storage_dead(_20); storage_dead(_19); goto bb12;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩,
+  ⟨"Goto", [11], "storage_dead(_18); storage_dead(_17); goto bb11;"⟩,
+  ⟨"Goto", [11], "storage_dead(_15); storage_dead(_14); goto bb11;"⟩,
+  ⟨"Goto", [11], "storage_dead(_12); storage_dead(_11); goto bb11;"⟩,
+  ⟨"Goto", [11], "storage_dead(_9); storage_dead(_8); goto bb11;"⟩,
+  ⟨"Goto", [12], "_0 = copy cov; goto bb12;"⟩,
+  ⟨"Return", [], "storage_dead(_16); storage_dead(_13); storage_dead(_10); storage_dead(_7); return;"⟩], by decide +kernel⟩
+
+-- src/engine/maps.rs:100 verihook::engine::maps::distance (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_distance» : Body := ⟨[
   ⟨"Switch", [1, 5], "storage_live(_0); storage_live(_8); storage_live(_11); storage_live(_3); storage_live(_4); _4 = copy a; storage_live(_5); _5 = copy b; _3 = move _4 >= move _5; if move _3 -> bb1 else -> bb5;"⟩,
   ⟨"core::intrinsics::sub_with_overflow", [2, 4], "storage_dead(_5); storage_dead(_4); storage_live(_6); _6 = copy a; storage_live(_7); _7 = copy b; _8 = sub_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _6, copy _7) -> bb2 (unwind: bb4);"⟩,
@@ -2887,7 +2933,7 @@ def «engine_maps_hex» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:108 verihook::engine::maps::line_end (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:117 verihook::engine::maps::line_end (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_line_end» : Body := ⟨[
   ⟨"core::slice::len", [1, 10], "storage_live(_0); storage_live(_13); storage_live(_14); storage_live(_3); storage_live(_4); _4 = copy end; storage_live(_5); storage_live(_6); _6 = &(*status) with_metadata(read status.metadata); _5 = core::slice::{[T]}::len<'7, u8>[{built_in impl Sized for u8}](move _6) -> bb1 (unwind: bb10);"⟩,
   ⟨"Switch", [2, 3], "storage_dead(_6); _3 = move _4 == move _5; if move _3 -> bb2 else -> bb3;"⟩,
@@ -2901,7 +2947,7 @@ def «engine_maps_line_end» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_3); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:60 verihook::engine::maps::lookup (LinuxX86, LinuxArm)
+-- src/engine/maps.rs:69 verihook::engine::maps::lookup (LinuxX86, LinuxArm)
 def «engine_maps_lookup» : Body := ⟨[
   ⟨"core::num::checked_add", [1, 19], "storage_live(_0); storage_live(_11); storage_live(_20); storage_live(end); storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); _8 = copy addr; storage_live(_9); _9 = copy len; _7 = core::num::{usize}::checked_add(move _8, move _9) -> bb1 (unwind: bb19);"⟩,
   ⟨"core::option::ok_or", [2, 19], "storage_dead(_9); storage_dead(_8); storage_live(_10); _10 = verihook::engine::Error::Range {  }; _6 = ok_or<usize, verihook::engine::Error>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Destruct for verihook::engine::Error}](move _7, move _10) -> bb2 (unwind: bb19);"⟩,
@@ -2924,7 +2970,7 @@ def «engine_maps_lookup» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_5); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:60 verihook::engine::maps::lookup (DarwinX86, DarwinArm)
+-- src/engine/maps.rs:69 verihook::engine::maps::lookup (DarwinX86, DarwinArm)
 def «engine_maps_lookup_2» : Body := ⟨[
   ⟨"core::num::checked_add", [1, 19], "storage_live(_0); storage_live(_11); storage_live(_20); storage_live(end); storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); _8 = copy addr; storage_live(_9); _9 = copy len; _7 = core::num::{usize}::checked_add(move _8, move _9) -> bb1 (unwind: bb19);"⟩,
   ⟨"core::option::ok_or", [2, 19], "storage_dead(_9); storage_dead(_8); storage_live(_10); _10 = verihook::engine::Error::Range {  }; _6 = ok_or<usize, verihook::engine::Error>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Destruct for verihook::engine::Error}](move _7, move _10) -> bb2 (unwind: bb19);"⟩,
@@ -2947,7 +2993,7 @@ def «engine_maps_lookup_2» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_5); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:157 verihook::engine::maps::next_vma (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:166 verihook::engine::maps::next_vma (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_next_vma» : Body := ⟨[
   ⟨"Switch", [1, 2], "storage_live(_0); storage_live(_3); _3 = copy pending; if move _3 -> bb1 else -> bb2;"⟩,
   ⟨"Goto", [3], "_0 = core::result::Result::Err { _0: read EOPNOTSUPP }; goto bb3;"⟩,
@@ -2966,7 +3012,7 @@ def «engine_maps_parse_line_2» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_3); storage_dead(_2); storage_dead(_5); storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:99 verihook::engine::maps::permissions (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:108 verihook::engine::maps::permissions (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_permissions» : Body := ⟨[
   ⟨"verihook::engine::window", [1, 26], "storage_live(_0); storage_live(_14); storage_live(_18); storage_live(_28); storage_live(_34); storage_live(_35); storage_live(_41); storage_live(_42); storage_live(p); storage_live(_4); storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); storage_live(_9); storage_live(_10); storage_live(_11); storage_live(_12); _12 = &(*b) with_metadata(read b.metadata); storage_live(_13); _13 = copy pos; _11 = window<'42>(move _12, move _13, const 3usize) -> bb1 (unwind: bb26);"⟩,
   ⟨"core::result::ok", [2, 26], "storage_dead(_13); storage_dead(_12); _10 = ok<&'53 [u8], verihook::engine::Error>[{built_in impl Sized for &'53 [u8]}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Destruct for &'53 [u8]}, {built_in impl Destruct for verihook::engine::Error}](move _11) -> bb2 (unwind: bb26);"⟩,
@@ -2996,7 +3042,7 @@ def «engine_maps_permissions» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_9); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:42 verihook::engine::maps::push_line (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:51 verihook::engine::maps::push_line (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_push_line» : Body := ⟨[
   ⟨"Goto", [1], "storage_live(_0); storage_live(_12); storage_live(_13); storage_live(_17); storage_live(_26); storage_live(_27); storage_live(_28); storage_live(i); i = const 0usize; fake_read(i); goto bb1;"⟩,
   ⟨"core::slice::len", [2, 26], "storage_live(_6); storage_live(_7); _7 = copy i; storage_live(_8); storage_live(_9); _9 = &(*part) with_metadata(read part.metadata); _8 = core::slice::{[T]}::len<'13, u8>[{built_in impl Sized for u8}](move _9) -> bb2 (unwind: bb26);"⟩,
@@ -3026,7 +3072,7 @@ def «engine_maps_push_line» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:72 verihook::engine::maps::rank (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:81 verihook::engine::maps::rank (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_rank» : Body := ⟨[
   ⟨"Goto", [1], "storage_live(_0); storage_live(_15); storage_live(_16); storage_live(_26); storage_live(_27); storage_live(_29); storage_live(_30); storage_live(_35); storage_live(_39); storage_live(j); j = copy n; fake_read(j); goto bb1;"⟩,
   ⟨"Switch", [2, 24], "storage_live(_6); storage_live(_7); _7 = copy j; _6 = move _7 > const 0usize; if move _6 -> bb2 else -> bb24;"⟩,
@@ -3104,7 +3150,7 @@ def «engine_maps_region» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_4); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:131 verihook::engine::maps::single_threaded (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:140 verihook::engine::maps::single_threaded (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_single_threaded» : Body := ⟨[
   ⟨"Goto", [1], "storage_live(_0); storage_live(_17); storage_live(_26); storage_live(_33); storage_live(_34); storage_live(_5); _5 = (const 0usize, const 0usize, const false); storage_live(start); start = copy _5._0; storage_live(end); end = copy _5._1; storage_live(found); found = copy _5._2; storage_dead(_5); goto bb1;"⟩,
   ⟨"core::slice::len", [2, 37], "storage_live(_6); storage_live(_7); _7 = copy end; storage_live(_8); storage_live(_9); _9 = &(*status) with_metadata(read status.metadata); _8 = core::slice::{[T]}::len<'10, u8>[{built_in impl Sized for u8}](move _9) -> bb2 (unwind: bb37);"⟩,
@@ -3145,18 +3191,18 @@ def «engine_maps_single_threaded» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:104 verihook::engine::maps::threads_header (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:113 verihook::engine::maps::threads_header (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_threads_header» : Body := ⟨[
   ⟨"verihook::engine::window", [1, 3], "storage_live(_0); storage_live(_8); storage_live(_3); storage_live(_4); storage_live(_5); _5 = &(*status) with_metadata(read status.metadata); storage_live(_6); _6 = copy start; _4 = window<'45>(move _5, move _6, const 8usize) -> bb1 (unwind: bb3);"⟩,
   ⟨"core::result::eq", [2, 3], "_3 = &_4; storage_dead(_6); storage_dead(_5); storage_live(_7); _8 = read verihook::engine::maps::threads_header::{promoted_const}<'46>; _7 = &(*_8); _0 = impl_PartialEq_Result_for_Result::eq<'96, '97, &'71 [u8], verihook::engine::Error>[{built_in impl Sized for &'71 [u8]}, {built_in impl Sized for verihook::engine::Error}, impl_PartialEq_ref_for_ref<'71, '71, [u8], [u8]>[impl_PartialEq_slice_for_slice<u8, u8>[{built_in impl Sized for u8}, {built_in impl Sized for u8}, impl_PartialEq_u8_for_u8]], impl_PartialEq_Error_for_Error](move _3, move _7) -> bb2 (unwind: bb3);"⟩,
   ⟨"Return", [], "storage_dead(_7); storage_dead(_3); storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:105 verihook::engine::maps::threads_header::PromotedConst (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:114 verihook::engine::maps::threads_header::PromotedConst (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_threads_header_PromotedConst» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_1); storage_live(_2); storage_live(_3); storage_live(_4); storage_live(_5); _5 = [const 84u8, const 104u8, const 114u8, const 101u8, const 97u8, const 100u8, const 115u8, const 58u8]; _4 = &_5; _3 = &(*_4); _2 = unsize_cast<&'14 [u8], 8usize>(move _3); _1 = core::result::Result::Ok { _0: move _2 }; _0 = &_1; return;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:112 verihook::engine::maps::threads_value (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:121 verihook::engine::maps::threads_value (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_threads_value» : Body := ⟨[
   ⟨"Switch", [1, 2], "storage_live(_0); storage_live(_22); storage_live(_23); storage_live(_27); storage_live(_28); storage_live(_29); storage_live(_43); storage_live(_44); storage_live(_45); storage_live(_56); storage_live(_57); storage_live(_58); storage_live(_4); storage_live(_5); _5 = copy start; storage_live(_6); _6 = copy end; _4 = move _5 >= move _6; if move _4 -> bb1 else -> bb2;"⟩,
   ⟨"Goto", [5], "storage_dead(_6); storage_dead(_5); goto bb5;"⟩,
@@ -3215,7 +3261,7 @@ def «engine_maps_threads_value» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/engine/maps.rs:166 verihook::engine::maps::unique_field (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/engine/maps.rs:175 verihook::engine::maps::unique_field (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «engine_maps_unique_field» : Body := ⟨[
   ⟨"Switch", [1, 4], "storage_live(_0); storage_live(_3); storage_live(_4); _4 = @discriminant(first); switch move _4 -> 1isize: bb1, otherwise: bb4;"⟩,
   ⟨"Switch", [2, 3], "storage_live(bytes_6); bytes_6 = &(first as variant Option::Some)._0; _3 = &shallow first; storage_live(_7); _7 = copy duplicate; if move _7 -> bb2 else -> bb3;"⟩,
@@ -6369,7 +6415,7 @@ def «find» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_4); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/got.rs:38 verihook::got::find (LinuxX86)
+-- src/got.rs:37 verihook::got::find (LinuxX86)
 def «got_find» : Body := ⟨[
   ⟨"core::ffi::c_str::from_ptr", [1, 39], "storage_live(_0); storage_live(_24); storage_live(_28); storage_live(_47); storage_live(_55); storage_live(_65); storage_live(module_4); storage_live(_5); storage_live(_6); storage_live(_7); // SAFETY: Caller guarantees non-null NUL-terminated `module` and `symbol` strings. _7 = copy module_1; _6 = from_ptr<'0>(move _7) -> bb1 (unwind: bb39);"⟩,
   ⟨"core::ffi::c_str::to_bytes", [2, 39], "storage_dead(_7); _5 = &(*_6) with_metadata(read _6.metadata); module_4 = to_bytes<'46>(move _5) -> bb2 (unwind: bb39);"⟩,
@@ -6412,7 +6458,7 @@ def «got_find» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_21); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/got.rs:38 verihook::got::find (LinuxArm)
+-- src/got.rs:37 verihook::got::find (LinuxArm)
 def «got_find_2» : Body := ⟨[
   ⟨"core::ffi::c_str::from_ptr", [1, 39], "storage_live(_0); storage_live(_24); storage_live(_28); storage_live(_47); storage_live(_55); storage_live(_65); storage_live(module_4); storage_live(_5); storage_live(_6); storage_live(_7); // SAFETY: Caller guarantees non-null NUL-terminated `module` and `symbol` strings. _7 = copy module_1; _6 = from_ptr<'0>(move _7) -> bb1 (unwind: bb39);"⟩,
   ⟨"core::ffi::c_str::to_bytes", [2, 39], "storage_dead(_7); _5 = &(*_6) with_metadata(read _6.metadata); module_4 = to_bytes<'46>(move _5) -> bb2 (unwind: bb39);"⟩,
@@ -6457,44 +6503,44 @@ def «got_find_2» : Body := ⟨[
 
 -- src/got.rs:11 verihook::got::visit (LinuxX86, LinuxArm)
 def «got_visit» : Body := ⟨[
-  ⟨"core::array::index", [1, 35], "storage_live(_0); storage_live(_18); storage_live(_26); storage_live(_60); storage_live(_67); storage_live(segments); segments = [read EMPTY_SEGMENT; 32usize]; fake_read(segments); storage_live(dynamic); storage_live(_6); storage_live(_7); _67 = read verihook::got::visit::{promoted_const}<'365, '366>; _7 = &(*_67); storage_live(_8); _8 = RangeFull {  }; _6 = impl_Index_for_array::index<'371, u8, RangeFull, 0usize>[{built_in impl Sized for u8}, {built_in impl Sized for RangeFull}, impl_Index_for_slice<u8, RangeFull>[{built_in impl Sized for u8}, {built_in impl Sized for RangeFull}, impl_SliceIndex_slice_for_RangeFull<u8>[{built_in impl Sized for u8}]]](move _7, move _8) -> bb1 (unwind: bb35);"⟩,
-  ⟨"core::slice::iter", [2, 35], "storage_dead(_8); storage_dead(_7); dynamic = &(*_6) with_metadata(read _6.metadata); fake_read(dynamic); storage_live(_9); storage_live(_10); storage_live(_11); storage_live(_12); _12 = &(*headers) with_metadata(read headers.metadata); _11 = iter<'375, Phdr>[{built_in impl Sized for Phdr}](move _12) -> bb2 (unwind: bb35);"⟩,
-  ⟨"core::iter::traits::iterator::Iterator::zip", [3, 35], "storage_dead(_12); storage_live(_13); _13 = &mut segments; _10 = zip<Iter<'485, Phdr>[{built_in impl Sized for Phdr}], &'486 mut [Segment<'487>; 32usize]>[impl_Iterator_for_Iter<'485, Phdr>[{built_in impl Sized for Phdr}], {built_in impl Sized for &'486 mut [Segment<'487>; 32usize]}, {built_in impl Sized for Iter<'485, Phdr>[{built_in impl Sized for Phdr}]}, impl_IntoIterator_for_ref_mut<'486, Segment<'487>, 32usize>[{built_in impl Sized for Segment<'487>}]](move _11, move _13) -> bb3 (unwind: bb35);"⟩,
-  ⟨"core::iter::traits::collect::into_iter", [4, 35], "storage_dead(_13); storage_dead(_11); _9 = impl_IntoIterator_for_T::into_iter<Zip<Iter<'1157, Phdr>[{built_in impl Sized for Phdr}], IterMut<'1168, Segment<'1169>>[{built_in impl Sized for Segment<'1169>}]>[{built_in impl Sized for Iter<'1157, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'1168, Segment<'1169>>[{built_in impl Sized for Segment<'1169>}]}]>[{built_in impl Sized for Zip<Iter<'1157, Phdr>[{built_in impl Sized for Phdr}], IterMut<'1168, Segment<'1169>>[{built_in impl Sized for Segment<'1169>}]>[{built_in impl Sized for Iter<'1157, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'1168, Segment<'1169>>[{built_in impl Sized for Segment<'1169>}]}]}, impl_Iterator_for_Zip<Iter<'1157, Phdr>[{built_in impl Sized for Phdr}], IterMut<'1168, Segment<'1169>>[{built_in impl Sized for Segment<'1169>}]>[{built_in impl Sized for Iter<'1157, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'1168, Segment<'1169>>[{built_in impl Sized for Segment<'1169>}]}, impl_Iterator_for_Iter<'1157, Phdr>[{built_in impl Sized for Phdr}], impl_Iterator_for_IterMut<'1168, Segment<'1169>>[{built_in impl Sized for Segment<'1169>}]]](move _10) -> bb4 (unwind: bb35);"⟩,
-  ⟨"Goto", [5], "storage_dead(_10); storage_live(iter); iter = move _9; goto bb5;"⟩,
-  ⟨"core::iter::adapters::zip::next", [6, 35], "storage_live(_15); storage_live(_16); storage_live(_17); _17 = &mut iter; _16 = &two-phase-mut (*_17); _15 = impl_Iterator_for_Zip::next<'2065, Iter<'1938, Phdr>[{built_in impl Sized for Phdr}], IterMut<'1939, Segment<'1943>>[{built_in impl Sized for Segment<'1943>}]>[{built_in impl Sized for Iter<'1938, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'1939, Segment<'1943>>[{built_in impl Sized for Segment<'1943>}]}, impl_Iterator_for_Iter<'1938, Phdr>[{built_in impl Sized for Phdr}], impl_Iterator_for_IterMut<'1939, Segment<'1943>>[{built_in impl Sized for Segment<'1943>}]](move _16) -> bb6 (unwind: bb35);"⟩,
-  ⟨"Switch", [7, 16, 34], "storage_dead(_16); _18 = @discriminant(_15); switch move _18 -> 0isize: bb7, 1isize: bb16, otherwise: bb34;"⟩,
-  ⟨"verihook::engine::elf::loaded::find", [8, 35], "// SAFETY: Loaded ELF program header maps readable metadata at `address..address+memsz`. // SAFETY: PT_DYNAMIC segment lies within the mapped image. storage_dead(_17); storage_dead(_15); storage_dead(iter); storage_dead(_9); storage_live(image); storage_live(_50); storage_live(_51); _51 = copy base; _50 = cast<u64>(move _51); storage_dead(_51); storage_live(_52); _52 = copy segments; image = Image { base: move _50, machine: read MACHINE, segments: move _52 }; storage_dead(_52); storage_dead(_50); fake_read(image); storage_live(slot); storage_live(_54); storage_live(_55); storage_live(_56); storage_live(_57); _57 = copy image; storage_live(_58); _58 = &(*dynamic) with_metadata(read dynamic.metadata); storage_live(_59); _59 = &(*symbol) with_metadata(read symbol.metadata); _56 = verihook::engine::elf::loaded::{Image<'a, N>}::find<'2165, '2171, '2172, 32usize>(move _57, move _58, move _59) -> bb8 (unwind: bb35);"⟩,
-  ⟨"core::result::ok", [9, 35], "storage_dead(_59); storage_dead(_58); storage_dead(_57); _55 = ok<u64, verihook::engine::Error>[{built_in impl Sized for u64}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Destruct for u64}, {built_in impl Destruct for verihook::engine::Error}](move _56) -> bb9 (unwind: bb35);"⟩,
-  ⟨"core::option::branch", [10, 35], "storage_dead(_56); _54 = impl_Try_for_Option::branch<u64>[{built_in impl Sized for u64}](move _55) -> bb10 (unwind: bb35);"⟩,
-  ⟨"Switch", [11, 13, 15], "storage_dead(_55); _60 = @discriminant(_54); switch move _60 -> 0isize: bb11, 1isize: bb13, otherwise: bb15;"⟩,
-  ⟨"verihook::engine::elf::loaded_slot", [12, 35], "storage_live(val_63); val_63 = copy (_54 as variant ControlFlow::Continue)._0; slot = copy val_63; storage_dead(val_63); fake_read(slot); storage_dead(_54); storage_live(_64); _64 = &(*headers) with_metadata(read headers.metadata); storage_live(_65); _65 = copy base; storage_live(_66); _66 = copy slot; _0 = loaded_slot<'2180>(move _64, move _65, move _66) -> bb12 (unwind: bb35);"⟩,
-  ⟨"Goto", [32], "storage_dead(_66); storage_dead(_65); storage_dead(_64); storage_dead(slot); storage_dead(image); storage_dead(_6); storage_dead(dynamic); storage_dead(segments); goto bb32;"⟩,
-  ⟨"core::option::from_residual", [14, 35], "storage_live(residual_61); residual_61 = copy (_54 as variant ControlFlow::Break)._0; storage_live(_62); _62 = copy residual_61; _0 = impl_FromResidual_Option_for_Option::from_residual<usize>[{built_in impl Sized for usize}](move _62) -> bb14 (unwind: bb35);"⟩,
-  ⟨"Goto", [31], "storage_dead(_62); storage_dead(residual_61); storage_dead(_54); storage_dead(slot); storage_dead(image); goto bb31;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_54); undefined_behavior;"⟩,
-  ⟨"verihook::engine::elf::address", [17, 35], "storage_live(phdr); phdr = copy (_15 as variant Option::Some)._0._0; storage_live(segment); segment = move (_15 as variant Option::Some)._0._1; storage_live(address); storage_live(_22); storage_live(_23); storage_live(_24); _24 = &(*phdr); storage_live(_25); _25 = copy base; _23 = address<'2135>(move _24, move _25) -> bb17 (unwind: bb35);"⟩,
-  ⟨"core::option::branch", [18, 35], "storage_dead(_25); storage_dead(_24); _22 = impl_Try_for_Option::branch<usize>[{built_in impl Sized for usize}](move _23) -> bb18 (unwind: bb35);"⟩,
-  ⟨"Switch", [19, 29, 33], "storage_dead(_23); _26 = @discriminant(_22); switch move _26 -> 0isize: bb19, 1isize: bb29, otherwise: bb33;"⟩,
-  ⟨"verihook::engine::elf::metadata", [20, 35], "storage_live(val_29); val_29 = copy (_22 as variant ControlFlow::Continue)._0; address = copy val_29; storage_dead(val_29); fake_read(address); storage_dead(_22); storage_live(_30); storage_live(_31); _31 = &(*phdr); _30 = metadata<'2176>(move _31) -> bb20 (unwind: bb35);"⟩,
-  ⟨"Switch", [21, 23], "if move _30 -> bb21 else -> bb23;"⟩,
-  ⟨"core::slice::raw::from_raw_parts", [22, 35], "storage_dead(_31); storage_live(bytes); storage_live(_33); storage_live(_34); _34 = copy address; _33 = cast_with_exposed<*const u8>(move _34); storage_dead(_34); storage_live(_35); storage_live(_36); _36 = copy (*phdr).memsz; _35 = cast<usize>(move _36); storage_dead(_36); bytes = from_raw_parts<'2182, u8>[{built_in impl Sized for u8}](move _33, move _35) -> bb22 (unwind: bb35);"⟩,
-  ⟨"Goto", [24], "storage_dead(_35); storage_dead(_33); fake_read(bytes); storage_live(_37); storage_live(_38); storage_live(_39); _39 = copy address; _38 = cast<u64>(move _39); storage_dead(_39); storage_live(_40); _40 = &(*bytes) with_metadata(read bytes.metadata); _37 = Segment { address: move _38, bytes: move _40 }; storage_dead(_40); storage_dead(_38); (*segment) = move _37; storage_dead(_37); storage_dead(bytes); goto bb24;"⟩,
-  ⟨"Goto", [24], "storage_dead(_31); goto bb24;"⟩,
-  ⟨"Switch", [25, 27], "storage_dead(_30); storage_live(_41); storage_live(_42); _42 = copy (*phdr).kind; _41 = move _42 == read PT_DYNAMIC; if move _41 -> bb25 else -> bb27;"⟩,
-  ⟨"core::slice::raw::from_raw_parts", [26, 35], "storage_dead(_42); storage_live(_43); storage_live(_44); storage_live(_45); storage_live(_46); _46 = copy address; _45 = cast_with_exposed<*const u8>(move _46); storage_dead(_46); storage_live(_47); storage_live(_48); _48 = copy (*phdr).memsz; _47 = cast<usize>(move _48); storage_dead(_48); _44 = from_raw_parts<'2186, u8>[{built_in impl Sized for u8}](move _45, move _47) -> bb26 (unwind: bb35);"⟩,
-  ⟨"Goto", [28], "_43 = &(*_44) with_metadata(read _44.metadata); storage_dead(_47); storage_dead(_45); dynamic = move _43; storage_dead(_43); storage_dead(_44); goto bb28;"⟩,
-  ⟨"Goto", [28], "storage_dead(_42); goto bb28;"⟩,
-  ⟨"Goto", [5], "storage_dead(_41); storage_dead(address); storage_dead(segment); storage_dead(phdr); storage_dead(_17); storage_dead(_15); goto bb5;"⟩,
-  ⟨"core::option::from_residual", [30, 35], "storage_live(residual_27); residual_27 = copy (_22 as variant ControlFlow::Break)._0; storage_live(_28); _28 = copy residual_27; _0 = impl_FromResidual_Option_for_Option::from_residual<usize>[{built_in impl Sized for usize}](move _28) -> bb30 (unwind: bb35);"⟩,
-  ⟨"Goto", [31], "storage_dead(_28); storage_dead(residual_27); storage_dead(_22); storage_dead(address); storage_dead(segment); storage_dead(phdr); storage_dead(_17); storage_dead(_15); storage_dead(iter); storage_dead(_9); goto bb31;"⟩,
-  ⟨"Goto", [32], "storage_dead(_6); storage_dead(dynamic); storage_dead(segments); goto bb32;"⟩,
+  ⟨"core::array::index", [1, 35], "storage_live(_0); storage_live(_21); storage_live(_29); storage_live(_63); storage_live(_70); storage_live(_6); storage_live(_7); _7 = [read EMPTY_SEGMENT; 32usize]; storage_live(_8); storage_live(_9); storage_live(_10); _70 = read verihook::got::visit::{promoted_const}<'428, '429>; _10 = &(*_70); storage_live(_11); _11 = RangeFull {  }; _9 = impl_Index_for_array::index<'434, u8, RangeFull, 0usize>[{built_in impl Sized for u8}, {built_in impl Sized for RangeFull}, impl_Index_for_slice<u8, RangeFull>[{built_in impl Sized for u8}, {built_in impl Sized for RangeFull}, impl_SliceIndex_slice_for_RangeFull<u8>[{built_in impl Sized for u8}]]](move _10, move _11) -> bb1 (unwind: bb35);"⟩,
+  ⟨"core::slice::iter", [2, 35], "storage_dead(_11); storage_dead(_10); _8 = &(*_9) with_metadata(read _9.metadata); _6 = (move _7, move _8); storage_dead(_8); storage_dead(_7); storage_live(segments); segments = copy _6._0; storage_live(dynamic); dynamic = copy _6._1; storage_dead(_6); storage_live(_12); storage_live(_13); storage_live(_14); storage_live(_15); _15 = &(*headers) with_metadata(read headers.metadata); _14 = iter<'485, Phdr>[{built_in impl Sized for Phdr}](move _15) -> bb2 (unwind: bb35);"⟩,
+  ⟨"core::iter::traits::iterator::Iterator::zip", [3, 35], "storage_dead(_15); storage_live(_16); _16 = &mut segments; _13 = zip<Iter<'595, Phdr>[{built_in impl Sized for Phdr}], &'596 mut [Segment<'597>; 32usize]>[impl_Iterator_for_Iter<'595, Phdr>[{built_in impl Sized for Phdr}], {built_in impl Sized for &'596 mut [Segment<'597>; 32usize]}, {built_in impl Sized for Iter<'595, Phdr>[{built_in impl Sized for Phdr}]}, impl_IntoIterator_for_ref_mut<'596, Segment<'597>, 32usize>[{built_in impl Sized for Segment<'597>}]](move _14, move _16) -> bb3 (unwind: bb35);"⟩,
+  ⟨"core::iter::traits::collect::into_iter", [4, 35], "storage_dead(_16); storage_dead(_14); _12 = impl_IntoIterator_for_T::into_iter<Zip<Iter<'1267, Phdr>[{built_in impl Sized for Phdr}], IterMut<'1278, Segment<'1279>>[{built_in impl Sized for Segment<'1279>}]>[{built_in impl Sized for Iter<'1267, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'1278, Segment<'1279>>[{built_in impl Sized for Segment<'1279>}]}]>[{built_in impl Sized for Zip<Iter<'1267, Phdr>[{built_in impl Sized for Phdr}], IterMut<'1278, Segment<'1279>>[{built_in impl Sized for Segment<'1279>}]>[{built_in impl Sized for Iter<'1267, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'1278, Segment<'1279>>[{built_in impl Sized for Segment<'1279>}]}]}, impl_Iterator_for_Zip<Iter<'1267, Phdr>[{built_in impl Sized for Phdr}], IterMut<'1278, Segment<'1279>>[{built_in impl Sized for Segment<'1279>}]>[{built_in impl Sized for Iter<'1267, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'1278, Segment<'1279>>[{built_in impl Sized for Segment<'1279>}]}, impl_Iterator_for_Iter<'1267, Phdr>[{built_in impl Sized for Phdr}], impl_Iterator_for_IterMut<'1278, Segment<'1279>>[{built_in impl Sized for Segment<'1279>}]]](move _13) -> bb4 (unwind: bb35);"⟩,
+  ⟨"Goto", [5], "storage_dead(_13); storage_live(iter); iter = move _12; goto bb5;"⟩,
+  ⟨"core::iter::adapters::zip::next", [6, 35], "storage_live(_18); storage_live(_19); storage_live(_20); _20 = &mut iter; _19 = &two-phase-mut (*_20); _18 = impl_Iterator_for_Zip::next<'2175, Iter<'2048, Phdr>[{built_in impl Sized for Phdr}], IterMut<'2049, Segment<'2053>>[{built_in impl Sized for Segment<'2053>}]>[{built_in impl Sized for Iter<'2048, Phdr>[{built_in impl Sized for Phdr}]}, {built_in impl Sized for IterMut<'2049, Segment<'2053>>[{built_in impl Sized for Segment<'2053>}]}, impl_Iterator_for_Iter<'2048, Phdr>[{built_in impl Sized for Phdr}], impl_Iterator_for_IterMut<'2049, Segment<'2053>>[{built_in impl Sized for Segment<'2053>}]](move _19) -> bb6 (unwind: bb35);"⟩,
+  ⟨"Switch", [7, 16, 34], "storage_dead(_19); _21 = @discriminant(_18); switch move _21 -> 0isize: bb7, 1isize: bb16, otherwise: bb34;"⟩,
+  ⟨"verihook::engine::elf::loaded::find", [8, 35], "// SAFETY: Loaded ELF program header maps readable metadata at `address..address+memsz`. // SAFETY: PT_DYNAMIC segment lies within the mapped image. storage_dead(_20); storage_dead(_18); storage_dead(iter); storage_dead(_12); storage_live(image); storage_live(_53); storage_live(_54); _54 = copy base; _53 = cast<u64>(move _54); storage_dead(_54); storage_live(_55); _55 = copy segments; image = Image { base: move _53, machine: read MACHINE, segments: move _55 }; storage_dead(_55); storage_dead(_53); fake_read(image); storage_live(slot); storage_live(_57); storage_live(_58); storage_live(_59); storage_live(_60); _60 = copy image; storage_live(_61); _61 = &(*dynamic) with_metadata(read dynamic.metadata); storage_live(_62); _62 = &(*symbol) with_metadata(read symbol.metadata); _59 = verihook::engine::elf::loaded::{Image<'a, N>}::find<'2275, '2281, '2282, 32usize>(move _60, move _61, move _62) -> bb8 (unwind: bb35);"⟩,
+  ⟨"core::result::ok", [9, 35], "storage_dead(_62); storage_dead(_61); storage_dead(_60); _58 = ok<u64, verihook::engine::Error>[{built_in impl Sized for u64}, {built_in impl Sized for verihook::engine::Error}, {built_in impl Destruct for u64}, {built_in impl Destruct for verihook::engine::Error}](move _59) -> bb9 (unwind: bb35);"⟩,
+  ⟨"core::option::branch", [10, 35], "storage_dead(_59); _57 = impl_Try_for_Option::branch<u64>[{built_in impl Sized for u64}](move _58) -> bb10 (unwind: bb35);"⟩,
+  ⟨"Switch", [11, 13, 15], "storage_dead(_58); _63 = @discriminant(_57); switch move _63 -> 0isize: bb11, 1isize: bb13, otherwise: bb15;"⟩,
+  ⟨"verihook::engine::elf::loaded_slot", [12, 35], "storage_live(val_66); val_66 = copy (_57 as variant ControlFlow::Continue)._0; slot = copy val_66; storage_dead(val_66); fake_read(slot); storage_dead(_57); storage_live(_67); _67 = &(*headers) with_metadata(read headers.metadata); storage_live(_68); _68 = copy base; storage_live(_69); _69 = copy slot; _0 = loaded_slot<'2290>(move _67, move _68, move _69) -> bb12 (unwind: bb35);"⟩,
+  ⟨"Goto", [32], "storage_dead(_69); storage_dead(_68); storage_dead(_67); storage_dead(slot); storage_dead(image); storage_dead(dynamic); storage_dead(segments); storage_dead(_9); goto bb32;"⟩,
+  ⟨"core::option::from_residual", [14, 35], "storage_live(residual_64); residual_64 = copy (_57 as variant ControlFlow::Break)._0; storage_live(_65); _65 = copy residual_64; _0 = impl_FromResidual_Option_for_Option::from_residual<usize>[{built_in impl Sized for usize}](move _65) -> bb14 (unwind: bb35);"⟩,
+  ⟨"Goto", [31], "storage_dead(_65); storage_dead(residual_64); storage_dead(_57); storage_dead(slot); storage_dead(image); goto bb31;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_57); undefined_behavior;"⟩,
+  ⟨"verihook::engine::elf::address", [17, 35], "storage_live(phdr); phdr = copy (_18 as variant Option::Some)._0._0; storage_live(segment); segment = move (_18 as variant Option::Some)._0._1; storage_live(address); storage_live(_25); storage_live(_26); storage_live(_27); _27 = &(*phdr); storage_live(_28); _28 = copy base; _26 = address<'2245>(move _27, move _28) -> bb17 (unwind: bb35);"⟩,
+  ⟨"core::option::branch", [18, 35], "storage_dead(_28); storage_dead(_27); _25 = impl_Try_for_Option::branch<usize>[{built_in impl Sized for usize}](move _26) -> bb18 (unwind: bb35);"⟩,
+  ⟨"Switch", [19, 29, 33], "storage_dead(_26); _29 = @discriminant(_25); switch move _29 -> 0isize: bb19, 1isize: bb29, otherwise: bb33;"⟩,
+  ⟨"verihook::engine::elf::metadata", [20, 35], "storage_live(val_32); val_32 = copy (_25 as variant ControlFlow::Continue)._0; address = copy val_32; storage_dead(val_32); fake_read(address); storage_dead(_25); storage_live(_33); storage_live(_34); _34 = &(*phdr); _33 = metadata<'2286>(move _34) -> bb20 (unwind: bb35);"⟩,
+  ⟨"Switch", [21, 23], "if move _33 -> bb21 else -> bb23;"⟩,
+  ⟨"core::slice::raw::from_raw_parts", [22, 35], "storage_dead(_34); storage_live(bytes); storage_live(_36); storage_live(_37); _37 = copy address; _36 = cast_with_exposed<*const u8>(move _37); storage_dead(_37); storage_live(_38); storage_live(_39); _39 = copy (*phdr).memsz; _38 = cast<usize>(move _39); storage_dead(_39); bytes = from_raw_parts<'2292, u8>[{built_in impl Sized for u8}](move _36, move _38) -> bb22 (unwind: bb35);"⟩,
+  ⟨"Goto", [24], "storage_dead(_38); storage_dead(_36); fake_read(bytes); storage_live(_40); storage_live(_41); storage_live(_42); _42 = copy address; _41 = cast<u64>(move _42); storage_dead(_42); storage_live(_43); _43 = &(*bytes) with_metadata(read bytes.metadata); _40 = Segment { address: move _41, bytes: move _43 }; storage_dead(_43); storage_dead(_41); (*segment) = move _40; storage_dead(_40); storage_dead(bytes); goto bb24;"⟩,
+  ⟨"Goto", [24], "storage_dead(_34); goto bb24;"⟩,
+  ⟨"Switch", [25, 27], "storage_dead(_33); storage_live(_44); storage_live(_45); _45 = copy (*phdr).kind; _44 = move _45 == read PT_DYNAMIC; if move _44 -> bb25 else -> bb27;"⟩,
+  ⟨"core::slice::raw::from_raw_parts", [26, 35], "storage_dead(_45); storage_live(_46); storage_live(_47); storage_live(_48); storage_live(_49); _49 = copy address; _48 = cast_with_exposed<*const u8>(move _49); storage_dead(_49); storage_live(_50); storage_live(_51); _51 = copy (*phdr).memsz; _50 = cast<usize>(move _51); storage_dead(_51); _47 = from_raw_parts<'2296, u8>[{built_in impl Sized for u8}](move _48, move _50) -> bb26 (unwind: bb35);"⟩,
+  ⟨"Goto", [28], "_46 = &(*_47) with_metadata(read _47.metadata); storage_dead(_50); storage_dead(_48); dynamic = move _46; storage_dead(_46); storage_dead(_47); goto bb28;"⟩,
+  ⟨"Goto", [28], "storage_dead(_45); goto bb28;"⟩,
+  ⟨"Goto", [5], "storage_dead(_44); storage_dead(address); storage_dead(segment); storage_dead(phdr); storage_dead(_20); storage_dead(_18); goto bb5;"⟩,
+  ⟨"core::option::from_residual", [30, 35], "storage_live(residual_30); residual_30 = copy (_25 as variant ControlFlow::Break)._0; storage_live(_31); _31 = copy residual_30; _0 = impl_FromResidual_Option_for_Option::from_residual<usize>[{built_in impl Sized for usize}](move _31) -> bb30 (unwind: bb35);"⟩,
+  ⟨"Goto", [31], "storage_dead(_31); storage_dead(residual_30); storage_dead(_25); storage_dead(address); storage_dead(segment); storage_dead(phdr); storage_dead(_20); storage_dead(_18); storage_dead(iter); storage_dead(_12); goto bb31;"⟩,
+  ⟨"Goto", [32], "storage_dead(dynamic); storage_dead(segments); storage_dead(_9); goto bb32;"⟩,
   ⟨"Return", [], "return;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_22); undefined_behavior;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_15); undefined_behavior;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_25); undefined_behavior;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_18); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/got.rs:13 verihook::got::visit::PromotedConst (LinuxX86, LinuxArm)
+-- src/got.rs:12 verihook::got::visit::PromotedConst (LinuxX86, LinuxArm)
 def «got_visit_PromotedConst» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_1); _1 = []; _0 = &_1; return;"⟩], by decide +kernel⟩
 
@@ -6509,18 +6555,18 @@ def «ih_attach» : Body := ⟨[
 def «ih_attach_call_once» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; _0 = copy e; return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:236 verihook::ih_detach (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:237 verihook::ih_detach (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_detach» : Body := ⟨[
   ⟨"verihook::toggle", [1, 3], "storage_live(_0); storage_live(_2); storage_live(_3); _3 = copy handle; storage_live(_4); storage_live(_5); _5 = Event::Disable {  }; _4 = Option::Some { _0: move _5 }; storage_dead(_5); _2 = verihook::toggle(move _3, move _4) -> bb1 (unwind: bb3);"⟩,
   ⟨"core::result::unwrap_or_else", [2, 3], "storage_dead(_4); storage_dead(_3); storage_live(_6); _6 = verihook::ih_detach::{closure} {  }; _0 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::unwrap_or_else<i32, i32, verihook::ih_detach::{closure}>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_detach::{closure}}, {impl FnOnce<(i32,)> for verihook::ih_detach::{closure}}, {built_in impl Destruct for verihook::ih_detach::{closure}}](move _2, move _6) -> bb2 (unwind: bb3);"⟩,
   ⟨"Return", [], "storage_dead(_6); storage_dead(_2); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:237 verihook::ih_detach::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:238 verihook::ih_detach::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_detach_call_once» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; _0 = copy e; return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:601 verihook::ih_dispatch (LinuxX86, DarwinX86)
+-- src/lib.rs:593 verihook::ih_dispatch (LinuxX86, DarwinX86)
 def «ih_dispatch» : Body := ⟨[
   ⟨"core::intrinsics::add_with_overflow", [1, 41], "storage_live(_0); storage_live(_6); storage_live(_24); storage_live(_35); storage_live(_39); storage_live(_48); storage_live(_53); storage_live(_56); storage_live(_61); storage_live(_64); storage_live(_69); storage_live(_72); storage_live(_75); storage_live(_77); storage_live(sp); storage_live(_4); storage_live(_5); _5 = copy r; _4 = cast_expose<usize>(move _5); storage_dead(_5); _6 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _4, read FRAME_X86) -> bb1 (unwind: bb41);"⟩,
   ⟨"Assert", [2, 40], "assert assert(move _6._1 == false) (overflow) -> bb2 (unwind: bb40);"⟩,
@@ -6565,7 +6611,7 @@ def «ih_dispatch» : Body := ⟨[
   ⟨"UnwindResume", [], "unwind_continue;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:829 verihook::ih_dispatch (DarwinArm)
+-- src/lib.rs:820 verihook::ih_dispatch (DarwinArm)
 def «ih_dispatch_2» : Body := ⟨[
   ⟨"core::intrinsics::add_with_overflow", [1, 64], "storage_live(_0); storage_live(_6); storage_live(_20); storage_live(_32); storage_live(_41); storage_live(_48); storage_live(_71); storage_live(_74); storage_live(_77); storage_live(_91); storage_live(_99); storage_live(_105); storage_live(_108); storage_live(_112); storage_live(_113); storage_live(_116); storage_live(_127); storage_live(_134); storage_live(_139); storage_live(_142); storage_live(_149); storage_live(sp); storage_live(_4); storage_live(_5); _5 = copy r; _4 = cast_expose<usize>(move _5); storage_dead(_5); _6 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _4, read FRAME_ARM) -> bb1 (unwind: bb64);"⟩,
   ⟨"Assert", [2, 63], "assert assert(move _6._1 == false) (overflow) -> bb2 (unwind: bb63);"⟩,
@@ -6633,7 +6679,7 @@ def «ih_dispatch_2» : Body := ⟨[
   ⟨"UnwindResume", [], "unwind_continue;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:829 verihook::ih_dispatch (LinuxArm)
+-- src/lib.rs:820 verihook::ih_dispatch (LinuxArm)
 def «ih_dispatch_3» : Body := ⟨[
   ⟨"core::intrinsics::add_with_overflow", [1, 64], "storage_live(_0); storage_live(_6); storage_live(_20); storage_live(_32); storage_live(_41); storage_live(_48); storage_live(_71); storage_live(_74); storage_live(_77); storage_live(_91); storage_live(_99); storage_live(_105); storage_live(_108); storage_live(_112); storage_live(_113); storage_live(_116); storage_live(_127); storage_live(_134); storage_live(_139); storage_live(_142); storage_live(_149); storage_live(sp); storage_live(_4); storage_live(_5); _5 = copy r; _4 = cast_expose<usize>(move _5); storage_dead(_5); _6 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _4, read FRAME_ARM) -> bb1 (unwind: bb64);"⟩,
   ⟨"Assert", [2, 63], "assert assert(move _6._1 == false) (overflow) -> bb2 (unwind: bb63);"⟩,
@@ -6701,199 +6747,199 @@ def «ih_dispatch_3» : Body := ⟨[
   ⟨"UnwindResume", [], "unwind_continue;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:642 verihook::ih_dispatch_fast (DarwinArm)
+-- src/lib.rs:634 verihook::ih_dispatch_fast (DarwinArm)
 def «ih_dispatch_fast» : Body := ⟨[
-  ⟨"core::mem::maybe_uninit::uninit", [1, 42], "storage_live(_0); storage_live(_34); storage_live(_45); storage_live(_65); storage_live(_71); storage_live(_98); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb42);"⟩,
+  ⟨"core::mem::maybe_uninit::uninit", [1, 42], "storage_live(_0); storage_live(_37); storage_live(_48); storage_live(_80); storage_live(_86); storage_live(_109); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb42);"⟩,
   ⟨"verihook::context", [2, 42], "fake_read(storage); storage_live(c); storage_live(_8); storage_live(_9); storage_live(_10); _10 = &mut storage; _9 = &two-phase-mut (*_10); _8 = context<'45>(move _9) -> bb2 (unwind: bb42);"⟩,
-  ⟨"verihook::engine::abi::is_return", [3, 42], "storage_dead(_9); c = &mut (*_8); fake_read(c); storage_dead(_10); storage_dead(_8); storage_live(raw); storage_live(_12); _12 = copy s; raw = cast_expose<usize>(move _12); storage_dead(_12); fake_read(raw); storage_live(entry); storage_live(_14); storage_live(_15); _15 = copy raw; _14 = is_return(move _15) -> bb3 (unwind: bb42);"⟩,
-  ⟨"verihook::engine::abi::is_stack_return", [4, 42], "storage_dead(_15); entry = ~(move _14); storage_dead(_14); fake_read(entry); storage_live(stack_ret); storage_live(_17); _17 = copy raw; stack_ret = is_stack_return(move _17) -> bb4 (unwind: bb42);"⟩,
-  ⟨"Switch", [5, 7], "storage_dead(_17); fake_read(stack_ret); storage_live(vector); storage_live(_19); _19 = read verihook::ARM; if move _19 -> bb5 else -> bb7;"⟩,
-  ⟨"Switch", [6, 7], "storage_live(_20); _20 = copy entry; if move _20 -> bb6 else -> bb7;"⟩,
-  ⟨"Goto", [8], "storage_live(_21); _21 = copy (*s).plan.mode; vector = move _21 == read IH_FAST_ABI; storage_dead(_21); goto bb8;"⟩,
+  ⟨"verihook::engine::abi::is_return", [3, 42], "storage_dead(_9); c = &mut (*_8); fake_read(c); storage_dead(_10); storage_dead(_8); storage_live(_13); storage_live(_14); storage_live(_15); storage_live(_16); storage_live(_17); _17 = copy s; _16 = cast_expose<usize>(move _17); storage_dead(_17); _15 = is_return(move _16) -> bb3 (unwind: bb42);"⟩,
+  ⟨"verihook::engine::abi::is_stack_return", [4, 42], "storage_dead(_16); _14 = ~(move _15); storage_dead(_15); storage_live(_18); storage_live(_19); storage_live(_20); _20 = copy s; _19 = cast_expose<usize>(move _20); storage_dead(_20); _18 = is_stack_return(move _19) -> bb4 (unwind: bb42);"⟩,
+  ⟨"Switch", [5, 7], "storage_dead(_19); _13 = (move _14, move _18); storage_dead(_18); storage_dead(_14); storage_live(entry); entry = copy _13._0; storage_live(stack_ret); stack_ret = copy _13._1; storage_dead(_13); storage_live(vector); storage_live(_22); _22 = read verihook::ARM; if move _22 -> bb5 else -> bb7;"⟩,
+  ⟨"Switch", [6, 7], "storage_live(_23); _23 = copy entry; if move _23 -> bb6 else -> bb7;"⟩,
+  ⟨"Goto", [8], "storage_live(_24); _24 = copy (*s).plan.mode; vector = move _24 == read IH_FAST_ABI; storage_dead(_24); goto bb8;"⟩,
   ⟨"Goto", [8], "vector = const false; goto bb8;"⟩,
-  ⟨"verihook::engine::abi::fast_frame", [9, 42], "storage_dead(_20); storage_dead(_19); fake_read(vector); storage_live(_24); storage_live(_25); _25 = copy entry; storage_live(_26); _26 = copy vector; _24 = fast_frame(read verihook::ARM, move _25, move _26) -> bb9 (unwind: bb42);"⟩,
-  ⟨"verihook::engine::abi::fast_sp_offset", [10, 42], "storage_dead(_26); storage_dead(_25); storage_live(n); n = copy _24._0; storage_live(index); index = copy _24._1; storage_dead(_24); storage_live(sp); storage_live(_28); storage_live(_29); _29 = copy r; _28 = cast_expose<usize>(move _29); storage_dead(_29); storage_live(_30); storage_live(_31); _31 = copy entry; storage_live(_32); _32 = copy vector; storage_live(_33); _33 = copy stack_ret; _30 = fast_sp_offset(read verihook::ARM, move _31, move _32, move _33) -> bb10 (unwind: bb42);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [11, 41], "storage_dead(_33); storage_dead(_32); storage_dead(_31); _34 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _28, copy _30) -> bb11 (unwind: bb41);"⟩,
-  ⟨"Assert", [12, 42], "assert assert(move _34._1 == false) (overflow) -> bb12 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 42], "sp = move _34._0; storage_dead(_30); storage_dead(_28); fake_read(sp); storage_live(ret); storage_live(_36); storage_live(_37); _37 = copy r; _36 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _37, read FAST_LINK) -> bb13 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::cast", [14, 42], "storage_dead(_37); ret = cast<u64, usize>[{built_in impl Sized for usize}](move _36) -> bb14 (unwind: bb42);"⟩,
-  ⟨"core::iter::traits::collect::into_iter", [15, 42], "storage_dead(_36); fake_read(ret); storage_live(_38); storage_live(_39); storage_live(_40); _40 = copy n; _39 = Range { start: const 0usize, end: move _40 }; storage_dead(_40); _38 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _39) -> bb15 (unwind: bb42);"⟩,
-  ⟨"Goto", [16], "storage_dead(_39); storage_live(iter); iter = move _38; goto bb16;"⟩,
-  ⟨"core::iter::range::next", [17, 42], "storage_live(_42); storage_live(_43); storage_live(_44); _44 = &mut iter; _43 = &two-phase-mut (*_44); _42 = impl_Iterator_for_Range::next<'49, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _43) -> bb17 (unwind: bb42);"⟩,
-  ⟨"Switch", [18, 35, 40], "storage_dead(_43); _45 = @discriminant(_42); switch move _45 -> 0isize: bb18, 1isize: bb35, otherwise: bb40;"⟩,
-  ⟨"verihook::engine::abi::fast_gpr", [19, 42], "storage_dead(_44); storage_dead(_42); storage_dead(iter); storage_dead(_38); storage_live(_57); _57 = copy sp; (*c).sp = cast<u64>(move _57); storage_dead(_57); storage_live(_60); _60 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb42);"⟩,
-  ⟨"Assert", [20, 42], "storage_live(fp_reg); fp_reg = copy _60._0; storage_live(sp_reg); sp_reg = copy _60._1; storage_dead(_60); storage_live(_61); storage_live(_62); storage_live(_63); storage_live(_64); _64 = copy fp_reg; fake_read((*c).gpr); _65 = copy _64 < const 32usize; assert assert(move _65 == true) (bounds_check) -> bb20 (unwind: bb42);"⟩,
-  ⟨"core::ptr::write_volatile", [21, 42], "_63 = &mut (*c).gpr[copy _64]; _62 = &raw mut (*_63); storage_live(_66); _66 = copy fp; _61 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _62, move _66) -> bb21 (unwind: bb42);"⟩,
-  ⟨"Assert", [22, 42], "storage_dead(_66); storage_dead(_62); storage_dead(_64); storage_dead(_63); storage_dead(_61); storage_live(_67); storage_live(_68); storage_live(_69); storage_live(_70); _70 = copy sp_reg; fake_read((*c).gpr); _71 = copy _70 < const 32usize; assert assert(move _71 == true) (bounds_check) -> bb22 (unwind: bb42);"⟩,
-  ⟨"core::ptr::write_volatile", [23, 42], "_69 = &mut (*c).gpr[copy _70]; _68 = &raw mut (*_69); storage_live(_72); storage_live(_73); _73 = copy sp; _72 = cast<u64>(move _73); storage_dead(_73); _67 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _68, move _72) -> bb23 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [24, 42], "storage_dead(_72); storage_dead(_68); storage_dead(_70); storage_dead(_69); storage_dead(_67); storage_live(result); storage_live(_75); _75 = copy r; storage_live(_76); _76 = copy index; result = add<u64>[{built_in impl Sized for u64}](move _75, move _76) -> bb24 (unwind: bb42);"⟩,
-  ⟨"verihook::route", [25, 42], "storage_dead(_76); storage_dead(_75); fake_read(result); storage_live(_77); _77 = copy (*result); (*c).retval = move _77; storage_dead(_77); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_79); storage_live(_80); storage_live(_81); _81 = copy s; storage_live(_82); _82 = &two-phase-mut (*c); storage_live(_83); _83 = copy ret; storage_live(_84); storage_live(_85); _85 = &mut v; _84 = &two-phase-mut (*_85); storage_live(_86); storage_live(_87); _87 = &mut sf; _86 = &two-phase-mut (*_87); _80 = route<'64, '65, '66>(move _81, move _82, move _83, move _84, move _86) -> bb25 (unwind: bb42);"⟩,
-  ⟨"core::option::unwrap_or_else", [26, 42], "storage_dead(_86); storage_dead(_84); storage_dead(_83); storage_dead(_82); storage_dead(_81); storage_live(_88); storage_live(_89); _89 = &result; storage_live(_90); _90 = &(*c).override_value; storage_live(_91); _91 = &s; storage_live(_92); _92 = &ret; storage_live(_93); _93 = &sp; _88 = verihook::ih_dispatch_fast::{closure} { _0: move _89, _1: move _90, _2: move _91, _3: move _92, _4: move _93 }; storage_dead(_93); storage_dead(_92); storage_dead(_91); storage_dead(_90); storage_dead(_89); dest_79 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1, '_2, '_3, '_4>}<'137, '138, '139, '140, '141>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}](move _80, move _88) -> bb26 (unwind: bb42);"⟩,
-  ⟨"Assert", [27, 42], "storage_dead(_88); storage_dead(_80); fake_read(dest_79); storage_dead(_87); storage_dead(_85); storage_live(dest_94); storage_live(_95); storage_live(_96); storage_live(_97); _97 = const 0usize; fake_read(sf); _98 = copy _97 < const 2usize; assert assert(move _98 == true) (bounds_check) -> bb27 (unwind: bb42);"⟩,
-  ⟨"Switch", [28, 29], "_96 = copy sf[copy _97]; _95 = move _96 == const 0usize; if move _95 -> bb28 else -> bb29;"⟩,
-  ⟨"Goto", [34], "storage_dead(_97); storage_dead(_96); dest_94 = copy dest_79; goto bb34;"⟩,
-  ⟨"core::ptr::mut_ptr::write", [30, 42], "storage_dead(_97); storage_dead(_96); storage_live(_99); storage_live(_100); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. // SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. _100 = copy out; storage_live(_101); _101 = copy sf; _99 = core::ptr::mut_ptr::{*mut T}::write<[usize; 2usize]>[{built_in impl Sized for [usize; 2usize]}](move _100, move _101) -> bb30 (unwind: bb42);"⟩,
-  ⟨"Switch", [31, 33], "storage_dead(_101); storage_dead(_100); storage_dead(_99); storage_live(_102); _102 = copy (*s).pac; if move _102 -> bb31 else -> bb33;"⟩,
-  ⟨"verihook::authenticate", [32, 42], "storage_live(_103); storage_live(_104); _104 = copy (*ret); storage_live(_105); _105 = copy sp; _103 = authenticate(move _104, move _105) -> bb32 (unwind: bb42);"⟩,
-  ⟨"Goto", [33], "storage_dead(_105); storage_dead(_104); (*ret) = move _103; storage_dead(_103); goto bb33;"⟩,
-  ⟨"Goto", [34], "storage_dead(_102); storage_live(_106); storage_live(_107); _107 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _106 = cast<*const ()>(move _107); storage_dead(_107); dest_94 = cast_expose<usize>(move _106); storage_dead(_106); goto bb34;"⟩,
-  ⟨"Return", [], "storage_dead(_95); fake_read(dest_94); storage_live(_108); _108 = copy dest_94; storage_live(_109); _109 = copy v; _0 = Transfer { dest: move _108, carrier: move _109 }; storage_dead(_109); storage_dead(_108); storage_dead(dest_94); storage_dead(dest_79); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(raw); storage_dead(c); storage_dead(storage); return;"⟩,
-  ⟨"core::slice::as_mut_ptr", [36, 42], "storage_live(i); i = copy (_42 as variant Option::Some)._0; storage_live(_47); storage_live(_48); storage_live(_49); storage_live(_50); storage_live(_51); _51 = &two-phase-mut (*c).args; _50 = unsize_cast<&'50 mut [u64], 8usize>(move _51); storage_dead(_51); _49 = core::slice::{[T]}::as_mut_ptr<'54, u64>[{built_in impl Sized for u64}](move _50) -> bb36 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [37, 42], "storage_dead(_50); storage_live(_52); _52 = copy i; _48 = add<u64>[{built_in impl Sized for u64}](move _49, move _52) -> bb37 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [38, 42], "storage_dead(_52); storage_dead(_49); storage_live(_53); storage_live(_54); storage_live(_55); _55 = copy r; storage_live(_56); _56 = copy i; _54 = add<u64>[{built_in impl Sized for u64}](move _55, move _56) -> bb38 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::write_volatile", [39, 42], "storage_dead(_56); storage_dead(_55); _53 = copy (*_54); _47 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _48, move _53) -> bb39 (unwind: bb42);"⟩,
-  ⟨"Goto", [16], "storage_dead(_53); storage_dead(_48); storage_dead(_54); storage_dead(_47); storage_dead(i); storage_dead(_44); storage_dead(_42); goto bb16;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_42); undefined_behavior;"⟩,
+  ⟨"verihook::engine::abi::fast_frame", [9, 42], "storage_dead(_23); storage_dead(_22); fake_read(vector); storage_live(_27); storage_live(_28); _28 = copy entry; storage_live(_29); _29 = copy vector; _27 = fast_frame(read verihook::ARM, move _28, move _29) -> bb9 (unwind: bb42);"⟩,
+  ⟨"verihook::engine::abi::fast_sp_offset", [10, 42], "storage_dead(_29); storage_dead(_28); storage_live(n); n = copy _27._0; storage_live(index); index = copy _27._1; storage_dead(_27); storage_live(sp); storage_live(_31); storage_live(_32); _32 = copy r; _31 = cast_expose<usize>(move _32); storage_dead(_32); storage_live(_33); storage_live(_34); _34 = copy entry; storage_live(_35); _35 = copy vector; storage_live(_36); _36 = copy stack_ret; _33 = fast_sp_offset(read verihook::ARM, move _34, move _35, move _36) -> bb10 (unwind: bb42);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [11, 41], "storage_dead(_36); storage_dead(_35); storage_dead(_34); _37 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _31, copy _33) -> bb11 (unwind: bb41);"⟩,
+  ⟨"Assert", [12, 42], "assert assert(move _37._1 == false) (overflow) -> bb12 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 42], "sp = move _37._0; storage_dead(_33); storage_dead(_31); fake_read(sp); storage_live(ret); storage_live(_39); storage_live(_40); _40 = copy r; _39 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _40, read FAST_LINK) -> bb13 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::cast", [14, 42], "storage_dead(_40); ret = cast<u64, usize>[{built_in impl Sized for usize}](move _39) -> bb14 (unwind: bb42);"⟩,
+  ⟨"core::iter::traits::collect::into_iter", [15, 42], "storage_dead(_39); fake_read(ret); storage_live(_41); storage_live(_42); storage_live(_43); _43 = copy n; _42 = Range { start: const 0usize, end: move _43 }; storage_dead(_43); _41 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _42) -> bb15 (unwind: bb42);"⟩,
+  ⟨"Goto", [16], "storage_dead(_42); storage_live(iter); iter = move _41; goto bb16;"⟩,
+  ⟨"core::iter::range::next", [17, 42], "storage_live(_45); storage_live(_46); storage_live(_47); _47 = &mut iter; _46 = &two-phase-mut (*_47); _45 = impl_Iterator_for_Range::next<'49, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _46) -> bb17 (unwind: bb42);"⟩,
+  ⟨"Switch", [18, 35, 40], "storage_dead(_46); _48 = @discriminant(_45); switch move _48 -> 0isize: bb18, 1isize: bb35, otherwise: bb40;"⟩,
+  ⟨"verihook::engine::abi::fast_gpr", [19, 42], "storage_dead(_47); storage_dead(_45); storage_dead(iter); storage_dead(_41); storage_live(_63); storage_live(_64); _64 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [20, 42], "storage_live(_65); storage_live(_66); _66 = copy r; storage_live(_67); _67 = copy index; _65 = add<u64>[{built_in impl Sized for u64}](move _66, move _67) -> bb20 (unwind: bb42);"⟩,
+  ⟨"Assert", [21, 42], "storage_dead(_67); storage_dead(_66); _63 = (move _64, move _65); storage_dead(_65); storage_dead(_64); storage_live(fp_reg); fp_reg = copy _63._0._0; storage_live(sp_reg); sp_reg = copy _63._0._1; storage_live(result); result = copy _63._1; storage_dead(_63); storage_live(_70); storage_live(_71); storage_live(_72); _72 = copy sp; _71 = cast<u64>(move _72); storage_dead(_72); storage_live(_73); _73 = copy (*result); _70 = (move _71, move _73); storage_dead(_73); storage_dead(_71); storage_live(_68); _68 = copy _70._0; storage_live(_69); _69 = copy _70._1; storage_dead(_70); storage_live(_74); _74 = copy _68; (*c).sp = move _74; storage_dead(_74); storage_live(_75); _75 = copy _69; (*c).retval = move _75; storage_dead(_75); storage_dead(_69); storage_dead(_68); storage_live(_76); storage_live(_77); storage_live(_78); storage_live(_79); _79 = copy fp_reg; fake_read((*c).gpr); _80 = copy _79 < const 32usize; assert assert(move _80 == true) (bounds_check) -> bb21 (unwind: bb42);"⟩,
+  ⟨"core::ptr::write_volatile", [22, 42], "_78 = &mut (*c).gpr[copy _79]; _77 = &raw mut (*_78); storage_live(_81); _81 = copy fp; _76 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _77, move _81) -> bb22 (unwind: bb42);"⟩,
+  ⟨"Assert", [23, 42], "storage_dead(_81); storage_dead(_77); storage_dead(_79); storage_dead(_78); storage_dead(_76); storage_live(_82); storage_live(_83); storage_live(_84); storage_live(_85); _85 = copy sp_reg; fake_read((*c).gpr); _86 = copy _85 < const 32usize; assert assert(move _86 == true) (bounds_check) -> bb23 (unwind: bb42);"⟩,
+  ⟨"core::ptr::write_volatile", [24, 42], "_84 = &mut (*c).gpr[copy _85]; _83 = &raw mut (*_84); storage_live(_87); storage_live(_88); _88 = copy sp; _87 = cast<u64>(move _88); storage_dead(_88); _82 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _83, move _87) -> bb24 (unwind: bb42);"⟩,
+  ⟨"verihook::route", [25, 42], "storage_dead(_87); storage_dead(_83); storage_dead(_85); storage_dead(_84); storage_dead(_82); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_90); storage_live(_91); storage_live(_92); _92 = copy s; storage_live(_93); _93 = &two-phase-mut (*c); storage_live(_94); _94 = copy ret; storage_live(_95); storage_live(_96); _96 = &mut v; _95 = &two-phase-mut (*_96); storage_live(_97); storage_live(_98); _98 = &mut sf; _97 = &two-phase-mut (*_98); _91 = route<'64, '65, '66>(move _92, move _93, move _94, move _95, move _97) -> bb25 (unwind: bb42);"⟩,
+  ⟨"core::option::unwrap_or_else", [26, 42], "storage_dead(_97); storage_dead(_95); storage_dead(_94); storage_dead(_93); storage_dead(_92); storage_live(_99); storage_live(_100); _100 = &result; storage_live(_101); _101 = &(*c).override_value; storage_live(_102); _102 = &s; storage_live(_103); _103 = &ret; storage_live(_104); _104 = &sp; _99 = verihook::ih_dispatch_fast::{closure} { _0: move _100, _1: move _101, _2: move _102, _3: move _103, _4: move _104 }; storage_dead(_104); storage_dead(_103); storage_dead(_102); storage_dead(_101); storage_dead(_100); dest_90 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1, '_2, '_3, '_4>}<'137, '138, '139, '140, '141>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}](move _91, move _99) -> bb26 (unwind: bb42);"⟩,
+  ⟨"Assert", [27, 42], "storage_dead(_99); storage_dead(_91); fake_read(dest_90); storage_dead(_98); storage_dead(_96); storage_live(dest_105); storage_live(_106); storage_live(_107); storage_live(_108); _108 = const 0usize; fake_read(sf); _109 = copy _108 < const 2usize; assert assert(move _109 == true) (bounds_check) -> bb27 (unwind: bb42);"⟩,
+  ⟨"Switch", [28, 29], "_107 = copy sf[copy _108]; _106 = move _107 == const 0usize; if move _106 -> bb28 else -> bb29;"⟩,
+  ⟨"Goto", [34], "storage_dead(_108); storage_dead(_107); dest_105 = copy dest_90; goto bb34;"⟩,
+  ⟨"core::ptr::mut_ptr::write", [30, 42], "storage_dead(_108); storage_dead(_107); storage_live(_110); storage_live(_111); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. // SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. _111 = copy out; storage_live(_112); _112 = copy sf; _110 = core::ptr::mut_ptr::{*mut T}::write<[usize; 2usize]>[{built_in impl Sized for [usize; 2usize]}](move _111, move _112) -> bb30 (unwind: bb42);"⟩,
+  ⟨"Switch", [31, 33], "storage_dead(_112); storage_dead(_111); storage_dead(_110); storage_live(_113); _113 = copy (*s).pac; if move _113 -> bb31 else -> bb33;"⟩,
+  ⟨"verihook::authenticate", [32, 42], "storage_live(_114); storage_live(_115); _115 = copy (*ret); storage_live(_116); _116 = copy sp; _114 = authenticate(move _115, move _116) -> bb32 (unwind: bb42);"⟩,
+  ⟨"Goto", [33], "storage_dead(_116); storage_dead(_115); (*ret) = move _114; storage_dead(_114); goto bb33;"⟩,
+  ⟨"Goto", [34], "storage_dead(_113); storage_live(_117); storage_live(_118); _118 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _117 = cast<*const ()>(move _118); storage_dead(_118); dest_105 = cast_expose<usize>(move _117); storage_dead(_117); goto bb34;"⟩,
+  ⟨"Return", [], "storage_dead(_106); fake_read(dest_105); storage_live(_119); _119 = copy dest_105; storage_live(_120); _120 = copy v; _0 = Transfer { dest: move _119, carrier: move _120 }; storage_dead(_120); storage_dead(_119); storage_dead(dest_105); storage_dead(dest_90); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(c); storage_dead(storage); return;"⟩,
+  ⟨"core::slice::as_mut_ptr", [36, 42], "storage_live(i); i = copy (_45 as variant Option::Some)._0; storage_live(_50); storage_live(_51); storage_live(_52); storage_live(_53); storage_live(_54); _54 = &two-phase-mut (*c).args; _53 = unsize_cast<&'50 mut [u64], 8usize>(move _54); storage_dead(_54); _52 = core::slice::{[T]}::as_mut_ptr<'54, u64>[{built_in impl Sized for u64}](move _53) -> bb36 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [37, 42], "storage_dead(_53); storage_live(_55); _55 = copy i; _51 = add<u64>[{built_in impl Sized for u64}](move _52, move _55) -> bb37 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [38, 42], "storage_dead(_55); storage_dead(_52); storage_live(_56); storage_live(_57); storage_live(_58); _58 = copy r; storage_live(_59); _59 = copy i; _57 = add<u64>[{built_in impl Sized for u64}](move _58, move _59) -> bb38 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::write_volatile", [39, 42], "storage_dead(_59); storage_dead(_58); _56 = copy (*_57); _50 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _51, move _56) -> bb39 (unwind: bb42);"⟩,
+  ⟨"Goto", [16], "storage_dead(_56); storage_dead(_51); storage_dead(_57); storage_dead(_50); storage_dead(i); storage_dead(_47); storage_dead(_45); goto bb16;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_45); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:642 verihook::ih_dispatch_fast (LinuxArm)
+-- src/lib.rs:634 verihook::ih_dispatch_fast (LinuxArm)
 def «ih_dispatch_fast_2» : Body := ⟨[
-  ⟨"core::mem::maybe_uninit::uninit", [1, 42], "storage_live(_0); storage_live(_34); storage_live(_45); storage_live(_65); storage_live(_71); storage_live(_98); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb42);"⟩,
+  ⟨"core::mem::maybe_uninit::uninit", [1, 42], "storage_live(_0); storage_live(_37); storage_live(_48); storage_live(_80); storage_live(_86); storage_live(_109); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb42);"⟩,
   ⟨"verihook::context", [2, 42], "fake_read(storage); storage_live(c); storage_live(_8); storage_live(_9); storage_live(_10); _10 = &mut storage; _9 = &two-phase-mut (*_10); _8 = context<'45>(move _9) -> bb2 (unwind: bb42);"⟩,
-  ⟨"verihook::engine::abi::is_return", [3, 42], "storage_dead(_9); c = &mut (*_8); fake_read(c); storage_dead(_10); storage_dead(_8); storage_live(raw); storage_live(_12); _12 = copy s; raw = cast_expose<usize>(move _12); storage_dead(_12); fake_read(raw); storage_live(entry); storage_live(_14); storage_live(_15); _15 = copy raw; _14 = is_return(move _15) -> bb3 (unwind: bb42);"⟩,
-  ⟨"verihook::engine::abi::is_stack_return", [4, 42], "storage_dead(_15); entry = ~(move _14); storage_dead(_14); fake_read(entry); storage_live(stack_ret); storage_live(_17); _17 = copy raw; stack_ret = is_stack_return(move _17) -> bb4 (unwind: bb42);"⟩,
-  ⟨"Switch", [5, 7], "storage_dead(_17); fake_read(stack_ret); storage_live(vector); storage_live(_19); _19 = read verihook::ARM; if move _19 -> bb5 else -> bb7;"⟩,
-  ⟨"Switch", [6, 7], "storage_live(_20); _20 = copy entry; if move _20 -> bb6 else -> bb7;"⟩,
-  ⟨"Goto", [8], "storage_live(_21); _21 = copy (*s).plan.mode; vector = move _21 == read IH_FAST_ABI; storage_dead(_21); goto bb8;"⟩,
+  ⟨"verihook::engine::abi::is_return", [3, 42], "storage_dead(_9); c = &mut (*_8); fake_read(c); storage_dead(_10); storage_dead(_8); storage_live(_13); storage_live(_14); storage_live(_15); storage_live(_16); storage_live(_17); _17 = copy s; _16 = cast_expose<usize>(move _17); storage_dead(_17); _15 = is_return(move _16) -> bb3 (unwind: bb42);"⟩,
+  ⟨"verihook::engine::abi::is_stack_return", [4, 42], "storage_dead(_16); _14 = ~(move _15); storage_dead(_15); storage_live(_18); storage_live(_19); storage_live(_20); _20 = copy s; _19 = cast_expose<usize>(move _20); storage_dead(_20); _18 = is_stack_return(move _19) -> bb4 (unwind: bb42);"⟩,
+  ⟨"Switch", [5, 7], "storage_dead(_19); _13 = (move _14, move _18); storage_dead(_18); storage_dead(_14); storage_live(entry); entry = copy _13._0; storage_live(stack_ret); stack_ret = copy _13._1; storage_dead(_13); storage_live(vector); storage_live(_22); _22 = read verihook::ARM; if move _22 -> bb5 else -> bb7;"⟩,
+  ⟨"Switch", [6, 7], "storage_live(_23); _23 = copy entry; if move _23 -> bb6 else -> bb7;"⟩,
+  ⟨"Goto", [8], "storage_live(_24); _24 = copy (*s).plan.mode; vector = move _24 == read IH_FAST_ABI; storage_dead(_24); goto bb8;"⟩,
   ⟨"Goto", [8], "vector = const false; goto bb8;"⟩,
-  ⟨"verihook::engine::abi::fast_frame", [9, 42], "storage_dead(_20); storage_dead(_19); fake_read(vector); storage_live(_24); storage_live(_25); _25 = copy entry; storage_live(_26); _26 = copy vector; _24 = fast_frame(read verihook::ARM, move _25, move _26) -> bb9 (unwind: bb42);"⟩,
-  ⟨"verihook::engine::abi::fast_sp_offset", [10, 42], "storage_dead(_26); storage_dead(_25); storage_live(n); n = copy _24._0; storage_live(index); index = copy _24._1; storage_dead(_24); storage_live(sp); storage_live(_28); storage_live(_29); _29 = copy r; _28 = cast_expose<usize>(move _29); storage_dead(_29); storage_live(_30); storage_live(_31); _31 = copy entry; storage_live(_32); _32 = copy vector; storage_live(_33); _33 = copy stack_ret; _30 = fast_sp_offset(read verihook::ARM, move _31, move _32, move _33) -> bb10 (unwind: bb42);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [11, 41], "storage_dead(_33); storage_dead(_32); storage_dead(_31); _34 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _28, copy _30) -> bb11 (unwind: bb41);"⟩,
-  ⟨"Assert", [12, 42], "assert assert(move _34._1 == false) (overflow) -> bb12 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 42], "sp = move _34._0; storage_dead(_30); storage_dead(_28); fake_read(sp); storage_live(ret); storage_live(_36); storage_live(_37); _37 = copy r; _36 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _37, read FAST_LINK) -> bb13 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::cast", [14, 42], "storage_dead(_37); ret = core::ptr::mut_ptr::{*mut T}::cast<u64, usize>[{built_in impl Sized for usize}](move _36) -> bb14 (unwind: bb42);"⟩,
-  ⟨"core::iter::traits::collect::into_iter", [15, 42], "storage_dead(_36); fake_read(ret); storage_live(_38); storage_live(_39); storage_live(_40); _40 = copy n; _39 = Range { start: const 0usize, end: move _40 }; storage_dead(_40); _38 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _39) -> bb15 (unwind: bb42);"⟩,
-  ⟨"Goto", [16], "storage_dead(_39); storage_live(iter); iter = move _38; goto bb16;"⟩,
-  ⟨"core::iter::range::next", [17, 42], "storage_live(_42); storage_live(_43); storage_live(_44); _44 = &mut iter; _43 = &two-phase-mut (*_44); _42 = impl_Iterator_for_Range::next<'49, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _43) -> bb17 (unwind: bb42);"⟩,
-  ⟨"Switch", [18, 35, 40], "storage_dead(_43); _45 = @discriminant(_42); switch move _45 -> 0isize: bb18, 1isize: bb35, otherwise: bb40;"⟩,
-  ⟨"verihook::engine::abi::fast_gpr", [19, 42], "storage_dead(_44); storage_dead(_42); storage_dead(iter); storage_dead(_38); storage_live(_57); _57 = copy sp; (*c).sp = cast<u64>(move _57); storage_dead(_57); storage_live(_60); _60 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb42);"⟩,
-  ⟨"Assert", [20, 42], "storage_live(fp_reg); fp_reg = copy _60._0; storage_live(sp_reg); sp_reg = copy _60._1; storage_dead(_60); storage_live(_61); storage_live(_62); storage_live(_63); storage_live(_64); _64 = copy fp_reg; fake_read((*c).gpr); _65 = copy _64 < const 32usize; assert assert(move _65 == true) (bounds_check) -> bb20 (unwind: bb42);"⟩,
-  ⟨"core::ptr::write_volatile", [21, 42], "_63 = &mut (*c).gpr[copy _64]; _62 = &raw mut (*_63); storage_live(_66); _66 = copy fp; _61 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _62, move _66) -> bb21 (unwind: bb42);"⟩,
-  ⟨"Assert", [22, 42], "storage_dead(_66); storage_dead(_62); storage_dead(_64); storage_dead(_63); storage_dead(_61); storage_live(_67); storage_live(_68); storage_live(_69); storage_live(_70); _70 = copy sp_reg; fake_read((*c).gpr); _71 = copy _70 < const 32usize; assert assert(move _71 == true) (bounds_check) -> bb22 (unwind: bb42);"⟩,
-  ⟨"core::ptr::write_volatile", [23, 42], "_69 = &mut (*c).gpr[copy _70]; _68 = &raw mut (*_69); storage_live(_72); storage_live(_73); _73 = copy sp; _72 = cast<u64>(move _73); storage_dead(_73); _67 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _68, move _72) -> bb23 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [24, 42], "storage_dead(_72); storage_dead(_68); storage_dead(_70); storage_dead(_69); storage_dead(_67); storage_live(result); storage_live(_75); _75 = copy r; storage_live(_76); _76 = copy index; result = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _75, move _76) -> bb24 (unwind: bb42);"⟩,
-  ⟨"verihook::route", [25, 42], "storage_dead(_76); storage_dead(_75); fake_read(result); storage_live(_77); _77 = copy (*result); (*c).retval = move _77; storage_dead(_77); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_79); storage_live(_80); storage_live(_81); _81 = copy s; storage_live(_82); _82 = &two-phase-mut (*c); storage_live(_83); _83 = copy ret; storage_live(_84); storage_live(_85); _85 = &mut v; _84 = &two-phase-mut (*_85); storage_live(_86); storage_live(_87); _87 = &mut sf; _86 = &two-phase-mut (*_87); _80 = route<'64, '65, '66>(move _81, move _82, move _83, move _84, move _86) -> bb25 (unwind: bb42);"⟩,
-  ⟨"core::option::unwrap_or_else", [26, 42], "storage_dead(_86); storage_dead(_84); storage_dead(_83); storage_dead(_82); storage_dead(_81); storage_live(_88); storage_live(_89); _89 = &result; storage_live(_90); _90 = &(*c).override_value; storage_live(_91); _91 = &s; storage_live(_92); _92 = &ret; storage_live(_93); _93 = &sp; _88 = verihook::ih_dispatch_fast::{closure} { _0: move _89, _1: move _90, _2: move _91, _3: move _92, _4: move _93 }; storage_dead(_93); storage_dead(_92); storage_dead(_91); storage_dead(_90); storage_dead(_89); dest_79 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1, '_2, '_3, '_4>}<'137, '138, '139, '140, '141>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}](move _80, move _88) -> bb26 (unwind: bb42);"⟩,
-  ⟨"Assert", [27, 42], "storage_dead(_88); storage_dead(_80); fake_read(dest_79); storage_dead(_87); storage_dead(_85); storage_live(dest_94); storage_live(_95); storage_live(_96); storage_live(_97); _97 = const 0usize; fake_read(sf); _98 = copy _97 < const 2usize; assert assert(move _98 == true) (bounds_check) -> bb27 (unwind: bb42);"⟩,
-  ⟨"Switch", [28, 29], "_96 = copy sf[copy _97]; _95 = move _96 == const 0usize; if move _95 -> bb28 else -> bb29;"⟩,
-  ⟨"Goto", [34], "storage_dead(_97); storage_dead(_96); dest_94 = copy dest_79; goto bb34;"⟩,
-  ⟨"core::ptr::mut_ptr::write", [30, 42], "storage_dead(_97); storage_dead(_96); storage_live(_99); storage_live(_100); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. // SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. _100 = copy out; storage_live(_101); _101 = copy sf; _99 = core::ptr::mut_ptr::{*mut T}::write<[usize; 2usize]>[{built_in impl Sized for [usize; 2usize]}](move _100, move _101) -> bb30 (unwind: bb42);"⟩,
-  ⟨"Switch", [31, 33], "storage_dead(_101); storage_dead(_100); storage_dead(_99); storage_live(_102); _102 = copy (*s).pac; if move _102 -> bb31 else -> bb33;"⟩,
-  ⟨"verihook::authenticate", [32, 42], "storage_live(_103); storage_live(_104); _104 = copy (*ret); storage_live(_105); _105 = copy sp; _103 = authenticate(move _104, move _105) -> bb32 (unwind: bb42);"⟩,
-  ⟨"Goto", [33], "storage_dead(_105); storage_dead(_104); (*ret) = move _103; storage_dead(_103); goto bb33;"⟩,
-  ⟨"Goto", [34], "storage_dead(_102); storage_live(_106); storage_live(_107); _107 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _106 = cast<*const ()>(move _107); storage_dead(_107); dest_94 = cast_expose<usize>(move _106); storage_dead(_106); goto bb34;"⟩,
-  ⟨"Return", [], "storage_dead(_95); fake_read(dest_94); storage_live(_108); _108 = copy dest_94; storage_live(_109); _109 = copy v; _0 = Transfer { dest: move _108, carrier: move _109 }; storage_dead(_109); storage_dead(_108); storage_dead(dest_94); storage_dead(dest_79); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(raw); storage_dead(c); storage_dead(storage); return;"⟩,
-  ⟨"core::slice::as_mut_ptr", [36, 42], "storage_live(i); i = copy (_42 as variant Option::Some)._0; storage_live(_47); storage_live(_48); storage_live(_49); storage_live(_50); storage_live(_51); _51 = &two-phase-mut (*c).args; _50 = unsize_cast<&'50 mut [u64], 8usize>(move _51); storage_dead(_51); _49 = core::slice::{[T]}::as_mut_ptr<'54, u64>[{built_in impl Sized for u64}](move _50) -> bb36 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [37, 42], "storage_dead(_50); storage_live(_52); _52 = copy i; _48 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _49, move _52) -> bb37 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [38, 42], "storage_dead(_52); storage_dead(_49); storage_live(_53); storage_live(_54); storage_live(_55); _55 = copy r; storage_live(_56); _56 = copy i; _54 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _55, move _56) -> bb38 (unwind: bb42);"⟩,
-  ⟨"core::ptr::mut_ptr::write_volatile", [39, 42], "storage_dead(_56); storage_dead(_55); _53 = copy (*_54); _47 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _48, move _53) -> bb39 (unwind: bb42);"⟩,
-  ⟨"Goto", [16], "storage_dead(_53); storage_dead(_48); storage_dead(_54); storage_dead(_47); storage_dead(i); storage_dead(_44); storage_dead(_42); goto bb16;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_42); undefined_behavior;"⟩,
+  ⟨"verihook::engine::abi::fast_frame", [9, 42], "storage_dead(_23); storage_dead(_22); fake_read(vector); storage_live(_27); storage_live(_28); _28 = copy entry; storage_live(_29); _29 = copy vector; _27 = fast_frame(read verihook::ARM, move _28, move _29) -> bb9 (unwind: bb42);"⟩,
+  ⟨"verihook::engine::abi::fast_sp_offset", [10, 42], "storage_dead(_29); storage_dead(_28); storage_live(n); n = copy _27._0; storage_live(index); index = copy _27._1; storage_dead(_27); storage_live(sp); storage_live(_31); storage_live(_32); _32 = copy r; _31 = cast_expose<usize>(move _32); storage_dead(_32); storage_live(_33); storage_live(_34); _34 = copy entry; storage_live(_35); _35 = copy vector; storage_live(_36); _36 = copy stack_ret; _33 = fast_sp_offset(read verihook::ARM, move _34, move _35, move _36) -> bb10 (unwind: bb42);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [11, 41], "storage_dead(_36); storage_dead(_35); storage_dead(_34); _37 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _31, copy _33) -> bb11 (unwind: bb41);"⟩,
+  ⟨"Assert", [12, 42], "assert assert(move _37._1 == false) (overflow) -> bb12 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 42], "sp = move _37._0; storage_dead(_33); storage_dead(_31); fake_read(sp); storage_live(ret); storage_live(_39); storage_live(_40); _40 = copy r; _39 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _40, read FAST_LINK) -> bb13 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::cast", [14, 42], "storage_dead(_40); ret = core::ptr::mut_ptr::{*mut T}::cast<u64, usize>[{built_in impl Sized for usize}](move _39) -> bb14 (unwind: bb42);"⟩,
+  ⟨"core::iter::traits::collect::into_iter", [15, 42], "storage_dead(_39); fake_read(ret); storage_live(_41); storage_live(_42); storage_live(_43); _43 = copy n; _42 = Range { start: const 0usize, end: move _43 }; storage_dead(_43); _41 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _42) -> bb15 (unwind: bb42);"⟩,
+  ⟨"Goto", [16], "storage_dead(_42); storage_live(iter); iter = move _41; goto bb16;"⟩,
+  ⟨"core::iter::range::next", [17, 42], "storage_live(_45); storage_live(_46); storage_live(_47); _47 = &mut iter; _46 = &two-phase-mut (*_47); _45 = impl_Iterator_for_Range::next<'49, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _46) -> bb17 (unwind: bb42);"⟩,
+  ⟨"Switch", [18, 35, 40], "storage_dead(_46); _48 = @discriminant(_45); switch move _48 -> 0isize: bb18, 1isize: bb35, otherwise: bb40;"⟩,
+  ⟨"verihook::engine::abi::fast_gpr", [19, 42], "storage_dead(_47); storage_dead(_45); storage_dead(iter); storage_dead(_41); storage_live(_63); storage_live(_64); _64 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [20, 42], "storage_live(_65); storage_live(_66); _66 = copy r; storage_live(_67); _67 = copy index; _65 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _66, move _67) -> bb20 (unwind: bb42);"⟩,
+  ⟨"Assert", [21, 42], "storage_dead(_67); storage_dead(_66); _63 = (move _64, move _65); storage_dead(_65); storage_dead(_64); storage_live(fp_reg); fp_reg = copy _63._0._0; storage_live(sp_reg); sp_reg = copy _63._0._1; storage_live(result); result = copy _63._1; storage_dead(_63); storage_live(_70); storage_live(_71); storage_live(_72); _72 = copy sp; _71 = cast<u64>(move _72); storage_dead(_72); storage_live(_73); _73 = copy (*result); _70 = (move _71, move _73); storage_dead(_73); storage_dead(_71); storage_live(_68); _68 = copy _70._0; storage_live(_69); _69 = copy _70._1; storage_dead(_70); storage_live(_74); _74 = copy _68; (*c).sp = move _74; storage_dead(_74); storage_live(_75); _75 = copy _69; (*c).retval = move _75; storage_dead(_75); storage_dead(_69); storage_dead(_68); storage_live(_76); storage_live(_77); storage_live(_78); storage_live(_79); _79 = copy fp_reg; fake_read((*c).gpr); _80 = copy _79 < const 32usize; assert assert(move _80 == true) (bounds_check) -> bb21 (unwind: bb42);"⟩,
+  ⟨"core::ptr::write_volatile", [22, 42], "_78 = &mut (*c).gpr[copy _79]; _77 = &raw mut (*_78); storage_live(_81); _81 = copy fp; _76 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _77, move _81) -> bb22 (unwind: bb42);"⟩,
+  ⟨"Assert", [23, 42], "storage_dead(_81); storage_dead(_77); storage_dead(_79); storage_dead(_78); storage_dead(_76); storage_live(_82); storage_live(_83); storage_live(_84); storage_live(_85); _85 = copy sp_reg; fake_read((*c).gpr); _86 = copy _85 < const 32usize; assert assert(move _86 == true) (bounds_check) -> bb23 (unwind: bb42);"⟩,
+  ⟨"core::ptr::write_volatile", [24, 42], "_84 = &mut (*c).gpr[copy _85]; _83 = &raw mut (*_84); storage_live(_87); storage_live(_88); _88 = copy sp; _87 = cast<u64>(move _88); storage_dead(_88); _82 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _83, move _87) -> bb24 (unwind: bb42);"⟩,
+  ⟨"verihook::route", [25, 42], "storage_dead(_87); storage_dead(_83); storage_dead(_85); storage_dead(_84); storage_dead(_82); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_90); storage_live(_91); storage_live(_92); _92 = copy s; storage_live(_93); _93 = &two-phase-mut (*c); storage_live(_94); _94 = copy ret; storage_live(_95); storage_live(_96); _96 = &mut v; _95 = &two-phase-mut (*_96); storage_live(_97); storage_live(_98); _98 = &mut sf; _97 = &two-phase-mut (*_98); _91 = route<'64, '65, '66>(move _92, move _93, move _94, move _95, move _97) -> bb25 (unwind: bb42);"⟩,
+  ⟨"core::option::unwrap_or_else", [26, 42], "storage_dead(_97); storage_dead(_95); storage_dead(_94); storage_dead(_93); storage_dead(_92); storage_live(_99); storage_live(_100); _100 = &result; storage_live(_101); _101 = &(*c).override_value; storage_live(_102); _102 = &s; storage_live(_103); _103 = &ret; storage_live(_104); _104 = &sp; _99 = verihook::ih_dispatch_fast::{closure} { _0: move _100, _1: move _101, _2: move _102, _3: move _103, _4: move _104 }; storage_dead(_104); storage_dead(_103); storage_dead(_102); storage_dead(_101); storage_dead(_100); dest_90 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1, '_2, '_3, '_4>}<'137, '138, '139, '140, '141>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'137, '138, '139, '140, '141>}](move _91, move _99) -> bb26 (unwind: bb42);"⟩,
+  ⟨"Assert", [27, 42], "storage_dead(_99); storage_dead(_91); fake_read(dest_90); storage_dead(_98); storage_dead(_96); storage_live(dest_105); storage_live(_106); storage_live(_107); storage_live(_108); _108 = const 0usize; fake_read(sf); _109 = copy _108 < const 2usize; assert assert(move _109 == true) (bounds_check) -> bb27 (unwind: bb42);"⟩,
+  ⟨"Switch", [28, 29], "_107 = copy sf[copy _108]; _106 = move _107 == const 0usize; if move _106 -> bb28 else -> bb29;"⟩,
+  ⟨"Goto", [34], "storage_dead(_108); storage_dead(_107); dest_105 = copy dest_90; goto bb34;"⟩,
+  ⟨"core::ptr::mut_ptr::write", [30, 42], "storage_dead(_108); storage_dead(_107); storage_live(_110); storage_live(_111); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. // SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. _111 = copy out; storage_live(_112); _112 = copy sf; _110 = core::ptr::mut_ptr::{*mut T}::write<[usize; 2usize]>[{built_in impl Sized for [usize; 2usize]}](move _111, move _112) -> bb30 (unwind: bb42);"⟩,
+  ⟨"Switch", [31, 33], "storage_dead(_112); storage_dead(_111); storage_dead(_110); storage_live(_113); _113 = copy (*s).pac; if move _113 -> bb31 else -> bb33;"⟩,
+  ⟨"verihook::authenticate", [32, 42], "storage_live(_114); storage_live(_115); _115 = copy (*ret); storage_live(_116); _116 = copy sp; _114 = authenticate(move _115, move _116) -> bb32 (unwind: bb42);"⟩,
+  ⟨"Goto", [33], "storage_dead(_116); storage_dead(_115); (*ret) = move _114; storage_dead(_114); goto bb33;"⟩,
+  ⟨"Goto", [34], "storage_dead(_113); storage_live(_117); storage_live(_118); _118 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _117 = cast<*const ()>(move _118); storage_dead(_118); dest_105 = cast_expose<usize>(move _117); storage_dead(_117); goto bb34;"⟩,
+  ⟨"Return", [], "storage_dead(_106); fake_read(dest_105); storage_live(_119); _119 = copy dest_105; storage_live(_120); _120 = copy v; _0 = Transfer { dest: move _119, carrier: move _120 }; storage_dead(_120); storage_dead(_119); storage_dead(dest_105); storage_dead(dest_90); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(c); storage_dead(storage); return;"⟩,
+  ⟨"core::slice::as_mut_ptr", [36, 42], "storage_live(i); i = copy (_45 as variant Option::Some)._0; storage_live(_50); storage_live(_51); storage_live(_52); storage_live(_53); storage_live(_54); _54 = &two-phase-mut (*c).args; _53 = unsize_cast<&'50 mut [u64], 8usize>(move _54); storage_dead(_54); _52 = core::slice::{[T]}::as_mut_ptr<'54, u64>[{built_in impl Sized for u64}](move _53) -> bb36 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [37, 42], "storage_dead(_53); storage_live(_55); _55 = copy i; _51 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _52, move _55) -> bb37 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [38, 42], "storage_dead(_55); storage_dead(_52); storage_live(_56); storage_live(_57); storage_live(_58); _58 = copy r; storage_live(_59); _59 = copy i; _57 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _58, move _59) -> bb38 (unwind: bb42);"⟩,
+  ⟨"core::ptr::mut_ptr::write_volatile", [39, 42], "storage_dead(_59); storage_dead(_58); _56 = copy (*_57); _50 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _51, move _56) -> bb39 (unwind: bb42);"⟩,
+  ⟨"Goto", [16], "storage_dead(_56); storage_dead(_51); storage_dead(_57); storage_dead(_50); storage_dead(i); storage_dead(_47); storage_dead(_45); goto bb16;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_45); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:642 verihook::ih_dispatch_fast (DarwinX86)
+-- src/lib.rs:634 verihook::ih_dispatch_fast (DarwinX86)
 def «ih_dispatch_fast_3» : Body := ⟨[
-  ⟨"core::mem::maybe_uninit::uninit", [1, 44], "storage_live(_0); storage_live(_33); storage_live(_44); storage_live(_64); storage_live(_70); storage_live(_94); storage_live(_99); storage_live(_102); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb44);"⟩,
+  ⟨"core::mem::maybe_uninit::uninit", [1, 44], "storage_live(_0); storage_live(_36); storage_live(_47); storage_live(_79); storage_live(_85); storage_live(_105); storage_live(_110); storage_live(_113); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb44);"⟩,
   ⟨"verihook::context", [2, 44], "fake_read(storage); storage_live(c); storage_live(_7); storage_live(_8); storage_live(_9); _9 = &mut storage; _8 = &two-phase-mut (*_9); _7 = context<'33>(move _8) -> bb2 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::is_return", [3, 44], "storage_dead(_8); c = &mut (*_7); fake_read(c); storage_dead(_9); storage_dead(_7); storage_live(raw); storage_live(_11); _11 = copy s; raw = cast_expose<usize>(move _11); storage_dead(_11); fake_read(raw); storage_live(entry); storage_live(_13); storage_live(_14); _14 = copy raw; _13 = is_return(move _14) -> bb3 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::is_stack_return", [4, 44], "storage_dead(_14); entry = ~(move _13); storage_dead(_13); fake_read(entry); storage_live(stack_ret); storage_live(_16); _16 = copy raw; stack_ret = is_stack_return(move _16) -> bb4 (unwind: bb44);"⟩,
-  ⟨"Switch", [5, 7], "storage_dead(_16); fake_read(stack_ret); storage_live(vector); storage_live(_18); _18 = read verihook::ARM; if move _18 -> bb5 else -> bb7;"⟩,
-  ⟨"Switch", [6, 7], "storage_live(_19); _19 = copy entry; if move _19 -> bb6 else -> bb7;"⟩,
-  ⟨"Goto", [8], "storage_live(_20); _20 = copy (*s).plan.mode; vector = move _20 == read IH_FAST_ABI; storage_dead(_20); goto bb8;"⟩,
+  ⟨"verihook::engine::abi::is_return", [3, 44], "storage_dead(_8); c = &mut (*_7); fake_read(c); storage_dead(_9); storage_dead(_7); storage_live(_12); storage_live(_13); storage_live(_14); storage_live(_15); storage_live(_16); _16 = copy s; _15 = cast_expose<usize>(move _16); storage_dead(_16); _14 = is_return(move _15) -> bb3 (unwind: bb44);"⟩,
+  ⟨"verihook::engine::abi::is_stack_return", [4, 44], "storage_dead(_15); _13 = ~(move _14); storage_dead(_14); storage_live(_17); storage_live(_18); storage_live(_19); _19 = copy s; _18 = cast_expose<usize>(move _19); storage_dead(_19); _17 = is_stack_return(move _18) -> bb4 (unwind: bb44);"⟩,
+  ⟨"Switch", [5, 7], "storage_dead(_18); _12 = (move _13, move _17); storage_dead(_17); storage_dead(_13); storage_live(entry); entry = copy _12._0; storage_live(stack_ret); stack_ret = copy _12._1; storage_dead(_12); storage_live(vector); storage_live(_21); _21 = read verihook::ARM; if move _21 -> bb5 else -> bb7;"⟩,
+  ⟨"Switch", [6, 7], "storage_live(_22); _22 = copy entry; if move _22 -> bb6 else -> bb7;"⟩,
+  ⟨"Goto", [8], "storage_live(_23); _23 = copy (*s).plan.mode; vector = move _23 == read IH_FAST_ABI; storage_dead(_23); goto bb8;"⟩,
   ⟨"Goto", [8], "vector = const false; goto bb8;"⟩,
-  ⟨"verihook::engine::abi::fast_frame", [9, 44], "storage_dead(_19); storage_dead(_18); fake_read(vector); storage_live(_23); storage_live(_24); _24 = copy entry; storage_live(_25); _25 = copy vector; _23 = fast_frame(read verihook::ARM, move _24, move _25) -> bb9 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::fast_sp_offset", [10, 44], "storage_dead(_25); storage_dead(_24); storage_live(n); n = copy _23._0; storage_live(index); index = copy _23._1; storage_dead(_23); storage_live(sp); storage_live(_27); storage_live(_28); _28 = copy r; _27 = cast_expose<usize>(move _28); storage_dead(_28); storage_live(_29); storage_live(_30); _30 = copy entry; storage_live(_31); _31 = copy vector; storage_live(_32); _32 = copy stack_ret; _29 = fast_sp_offset(read verihook::ARM, move _30, move _31, move _32) -> bb10 (unwind: bb44);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [11, 43], "storage_dead(_32); storage_dead(_31); storage_dead(_30); _33 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _27, copy _29) -> bb11 (unwind: bb43);"⟩,
-  ⟨"Assert", [12, 44], "assert assert(move _33._1 == false) (overflow) -> bb12 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 44], "sp = move _33._0; storage_dead(_29); storage_dead(_27); fake_read(sp); storage_live(ret); storage_live(_35); storage_live(_36); _36 = copy r; _35 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _36, read FAST_LINK) -> bb13 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::cast", [14, 44], "storage_dead(_36); ret = cast<u64, usize>[{built_in impl Sized for usize}](move _35) -> bb14 (unwind: bb44);"⟩,
-  ⟨"core::iter::traits::collect::into_iter", [15, 44], "storage_dead(_35); fake_read(ret); storage_live(_37); storage_live(_38); storage_live(_39); _39 = copy n; _38 = Range { start: const 0usize, end: move _39 }; storage_dead(_39); _37 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _38) -> bb15 (unwind: bb44);"⟩,
-  ⟨"Goto", [16], "storage_dead(_38); storage_live(iter); iter = move _37; goto bb16;"⟩,
-  ⟨"core::iter::range::next", [17, 44], "storage_live(_41); storage_live(_42); storage_live(_43); _43 = &mut iter; _42 = &two-phase-mut (*_43); _41 = impl_Iterator_for_Range::next<'37, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _42) -> bb17 (unwind: bb44);"⟩,
-  ⟨"Switch", [18, 37, 42], "storage_dead(_42); _44 = @discriminant(_41); switch move _44 -> 0isize: bb18, 1isize: bb37, otherwise: bb42;"⟩,
-  ⟨"verihook::engine::abi::fast_gpr", [19, 44], "storage_dead(_43); storage_dead(_41); storage_dead(iter); storage_dead(_37); storage_live(_56); _56 = copy sp; (*c).sp = cast<u64>(move _56); storage_dead(_56); storage_live(_59); _59 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb44);"⟩,
-  ⟨"Assert", [20, 44], "storage_live(fp_reg); fp_reg = copy _59._0; storage_live(sp_reg); sp_reg = copy _59._1; storage_dead(_59); storage_live(_60); storage_live(_61); storage_live(_62); storage_live(_63); _63 = copy fp_reg; fake_read((*c).gpr); _64 = copy _63 < const 32usize; assert assert(move _64 == true) (bounds_check) -> bb20 (unwind: bb44);"⟩,
-  ⟨"core::ptr::write_volatile", [21, 44], "_62 = &mut (*c).gpr[copy _63]; _61 = &raw mut (*_62); storage_live(_65); _65 = copy fp; _60 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _61, move _65) -> bb21 (unwind: bb44);"⟩,
-  ⟨"Assert", [22, 44], "storage_dead(_65); storage_dead(_61); storage_dead(_63); storage_dead(_62); storage_dead(_60); storage_live(_66); storage_live(_67); storage_live(_68); storage_live(_69); _69 = copy sp_reg; fake_read((*c).gpr); _70 = copy _69 < const 32usize; assert assert(move _70 == true) (bounds_check) -> bb22 (unwind: bb44);"⟩,
-  ⟨"core::ptr::write_volatile", [23, 44], "_68 = &mut (*c).gpr[copy _69]; _67 = &raw mut (*_68); storage_live(_71); storage_live(_72); _72 = copy sp; _71 = cast<u64>(move _72); storage_dead(_72); _66 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _67, move _71) -> bb23 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [24, 44], "storage_dead(_71); storage_dead(_67); storage_dead(_69); storage_dead(_68); storage_dead(_66); storage_live(result); storage_live(_74); _74 = copy r; storage_live(_75); _75 = copy index; result = add<u64>[{built_in impl Sized for u64}](move _74, move _75) -> bb24 (unwind: bb44);"⟩,
-  ⟨"verihook::route", [25, 44], "storage_dead(_75); storage_dead(_74); fake_read(result); storage_live(_76); _76 = copy (*result); (*c).retval = move _76; storage_dead(_76); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_78); storage_live(_79); storage_live(_80); _80 = copy s; storage_live(_81); _81 = &two-phase-mut (*c); storage_live(_82); _82 = copy ret; storage_live(_83); storage_live(_84); _84 = &mut v; _83 = &two-phase-mut (*_84); storage_live(_85); storage_live(_86); _86 = &mut sf; _85 = &two-phase-mut (*_86); _79 = route<'52, '53, '54>(move _80, move _81, move _82, move _83, move _85) -> bb25 (unwind: bb44);"⟩,
-  ⟨"core::option::unwrap_or_else", [26, 44], "storage_dead(_85); storage_dead(_83); storage_dead(_82); storage_dead(_81); storage_dead(_80); storage_live(_87); storage_live(_88); _88 = &result; storage_live(_89); _89 = &(*c).override_value; _87 = verihook::ih_dispatch_fast::{closure} { _0: move _88, _1: move _89 }; storage_dead(_89); storage_dead(_88); dest_78 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'83, '84>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'83, '84>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1>}<'83, '84>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'83, '84>}](move _79, move _87) -> bb26 (unwind: bb44);"⟩,
-  ⟨"Assert", [27, 44], "storage_dead(_87); storage_dead(_79); fake_read(dest_78); storage_dead(_86); storage_dead(_84); storage_live(dest_90); storage_live(_91); storage_live(_92); storage_live(_93); _93 = const 0usize; fake_read(sf); _94 = copy _93 < const 2usize; assert assert(move _94 == true) (bounds_check) -> bb27 (unwind: bb44);"⟩,
-  ⟨"Switch", [28, 29], "_92 = copy sf[copy _93]; _91 = move _92 == const 0usize; if move _91 -> bb28 else -> bb29;"⟩,
-  ⟨"Goto", [35], "storage_dead(_93); storage_dead(_92); dest_90 = copy dest_78; goto bb35;"⟩,
-  ⟨"core::intrinsics::sub_with_overflow", [30, 36], "storage_dead(_93); storage_dead(_92); storage_live(_95); storage_live(_96); storage_live(_97); storage_live(_98); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. _98 = copy sp; _99 = sub_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _98, const 8usize) -> bb30 (unwind: bb36);"⟩,
-  ⟨"Assert", [31, 44], "assert assert(move _99._1 == false) (overflow) -> bb31 (unwind: bb44);"⟩,
-  ⟨"Assert", [32, 44], "_97 = move _99._0; storage_dead(_98); _96 = cast_with_exposed<*mut usize>(move _97); storage_dead(_97); storage_live(_100); storage_live(_101); _101 = const 0usize; fake_read(sf); _102 = copy _101 < const 2usize; assert assert(move _102 == true) (bounds_check) -> bb32 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::write", [33, 44], "_100 = copy sf[copy _101]; _95 = core::ptr::mut_ptr::{*mut T}::write<usize>[{built_in impl Sized for usize}](move _96, move _100) -> bb33 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::select", [34, 44], "storage_dead(_100); storage_dead(_96); storage_dead(_101); storage_dead(_95); storage_live(m); m = copy (*s).plan.mode; fake_read(m); storage_live(_104); _104 = copy m; storage_live(_105); storage_live(_106); storage_live(_107); _107 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _106 = cast<*const ()>(move _107); storage_dead(_107); _105 = cast_expose<usize>(move _106); storage_dead(_106); storage_live(_108); storage_live(_109); storage_live(_110); _110 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _109 = cast<*const ()>(move _110); storage_dead(_110); _108 = cast_expose<usize>(move _109); storage_dead(_109); storage_live(_111); storage_live(_112); storage_live(_113); _113 = fn_def_to_fn_ptr(const ih_stack_int_enter); _112 = cast<*const ()>(move _113); storage_dead(_113); _111 = cast_expose<usize>(move _112); storage_dead(_112); dest_90 = select(move _104, move _105, move _108, move _111) -> bb34 (unwind: bb44);"⟩,
-  ⟨"Goto", [35], "storage_dead(_111); storage_dead(_108); storage_dead(_105); storage_dead(_104); storage_dead(m); goto bb35;"⟩,
-  ⟨"Return", [], "// SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. storage_dead(_91); fake_read(dest_90); storage_live(_114); _114 = copy dest_90; storage_live(_115); _115 = copy v; _0 = Transfer { dest: move _114, carrier: move _115 }; storage_dead(_115); storage_dead(_114); storage_dead(dest_90); storage_dead(dest_78); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(raw); storage_dead(c); storage_dead(storage); return;"⟩,
+  ⟨"verihook::engine::abi::fast_frame", [9, 44], "storage_dead(_22); storage_dead(_21); fake_read(vector); storage_live(_26); storage_live(_27); _27 = copy entry; storage_live(_28); _28 = copy vector; _26 = fast_frame(read verihook::ARM, move _27, move _28) -> bb9 (unwind: bb44);"⟩,
+  ⟨"verihook::engine::abi::fast_sp_offset", [10, 44], "storage_dead(_28); storage_dead(_27); storage_live(n); n = copy _26._0; storage_live(index); index = copy _26._1; storage_dead(_26); storage_live(sp); storage_live(_30); storage_live(_31); _31 = copy r; _30 = cast_expose<usize>(move _31); storage_dead(_31); storage_live(_32); storage_live(_33); _33 = copy entry; storage_live(_34); _34 = copy vector; storage_live(_35); _35 = copy stack_ret; _32 = fast_sp_offset(read verihook::ARM, move _33, move _34, move _35) -> bb10 (unwind: bb44);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [11, 43], "storage_dead(_35); storage_dead(_34); storage_dead(_33); _36 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _30, copy _32) -> bb11 (unwind: bb43);"⟩,
+  ⟨"Assert", [12, 44], "assert assert(move _36._1 == false) (overflow) -> bb12 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 44], "sp = move _36._0; storage_dead(_32); storage_dead(_30); fake_read(sp); storage_live(ret); storage_live(_38); storage_live(_39); _39 = copy r; _38 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _39, read FAST_LINK) -> bb13 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::cast", [14, 44], "storage_dead(_39); ret = cast<u64, usize>[{built_in impl Sized for usize}](move _38) -> bb14 (unwind: bb44);"⟩,
+  ⟨"core::iter::traits::collect::into_iter", [15, 44], "storage_dead(_38); fake_read(ret); storage_live(_40); storage_live(_41); storage_live(_42); _42 = copy n; _41 = Range { start: const 0usize, end: move _42 }; storage_dead(_42); _40 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _41) -> bb15 (unwind: bb44);"⟩,
+  ⟨"Goto", [16], "storage_dead(_41); storage_live(iter); iter = move _40; goto bb16;"⟩,
+  ⟨"core::iter::range::next", [17, 44], "storage_live(_44); storage_live(_45); storage_live(_46); _46 = &mut iter; _45 = &two-phase-mut (*_46); _44 = impl_Iterator_for_Range::next<'37, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _45) -> bb17 (unwind: bb44);"⟩,
+  ⟨"Switch", [18, 37, 42], "storage_dead(_45); _47 = @discriminant(_44); switch move _47 -> 0isize: bb18, 1isize: bb37, otherwise: bb42;"⟩,
+  ⟨"verihook::engine::abi::fast_gpr", [19, 44], "storage_dead(_46); storage_dead(_44); storage_dead(iter); storage_dead(_40); storage_live(_62); storage_live(_63); _63 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [20, 44], "storage_live(_64); storage_live(_65); _65 = copy r; storage_live(_66); _66 = copy index; _64 = add<u64>[{built_in impl Sized for u64}](move _65, move _66) -> bb20 (unwind: bb44);"⟩,
+  ⟨"Assert", [21, 44], "storage_dead(_66); storage_dead(_65); _62 = (move _63, move _64); storage_dead(_64); storage_dead(_63); storage_live(fp_reg); fp_reg = copy _62._0._0; storage_live(sp_reg); sp_reg = copy _62._0._1; storage_live(result); result = copy _62._1; storage_dead(_62); storage_live(_69); storage_live(_70); storage_live(_71); _71 = copy sp; _70 = cast<u64>(move _71); storage_dead(_71); storage_live(_72); _72 = copy (*result); _69 = (move _70, move _72); storage_dead(_72); storage_dead(_70); storage_live(_67); _67 = copy _69._0; storage_live(_68); _68 = copy _69._1; storage_dead(_69); storage_live(_73); _73 = copy _67; (*c).sp = move _73; storage_dead(_73); storage_live(_74); _74 = copy _68; (*c).retval = move _74; storage_dead(_74); storage_dead(_68); storage_dead(_67); storage_live(_75); storage_live(_76); storage_live(_77); storage_live(_78); _78 = copy fp_reg; fake_read((*c).gpr); _79 = copy _78 < const 32usize; assert assert(move _79 == true) (bounds_check) -> bb21 (unwind: bb44);"⟩,
+  ⟨"core::ptr::write_volatile", [22, 44], "_77 = &mut (*c).gpr[copy _78]; _76 = &raw mut (*_77); storage_live(_80); _80 = copy fp; _75 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _76, move _80) -> bb22 (unwind: bb44);"⟩,
+  ⟨"Assert", [23, 44], "storage_dead(_80); storage_dead(_76); storage_dead(_78); storage_dead(_77); storage_dead(_75); storage_live(_81); storage_live(_82); storage_live(_83); storage_live(_84); _84 = copy sp_reg; fake_read((*c).gpr); _85 = copy _84 < const 32usize; assert assert(move _85 == true) (bounds_check) -> bb23 (unwind: bb44);"⟩,
+  ⟨"core::ptr::write_volatile", [24, 44], "_83 = &mut (*c).gpr[copy _84]; _82 = &raw mut (*_83); storage_live(_86); storage_live(_87); _87 = copy sp; _86 = cast<u64>(move _87); storage_dead(_87); _81 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _82, move _86) -> bb24 (unwind: bb44);"⟩,
+  ⟨"verihook::route", [25, 44], "storage_dead(_86); storage_dead(_82); storage_dead(_84); storage_dead(_83); storage_dead(_81); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_89); storage_live(_90); storage_live(_91); _91 = copy s; storage_live(_92); _92 = &two-phase-mut (*c); storage_live(_93); _93 = copy ret; storage_live(_94); storage_live(_95); _95 = &mut v; _94 = &two-phase-mut (*_95); storage_live(_96); storage_live(_97); _97 = &mut sf; _96 = &two-phase-mut (*_97); _90 = route<'52, '53, '54>(move _91, move _92, move _93, move _94, move _96) -> bb25 (unwind: bb44);"⟩,
+  ⟨"core::option::unwrap_or_else", [26, 44], "storage_dead(_96); storage_dead(_94); storage_dead(_93); storage_dead(_92); storage_dead(_91); storage_live(_98); storage_live(_99); _99 = &result; storage_live(_100); _100 = &(*c).override_value; _98 = verihook::ih_dispatch_fast::{closure} { _0: move _99, _1: move _100 }; storage_dead(_100); storage_dead(_99); dest_89 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'83, '84>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'83, '84>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1>}<'83, '84>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'83, '84>}](move _90, move _98) -> bb26 (unwind: bb44);"⟩,
+  ⟨"Assert", [27, 44], "storage_dead(_98); storage_dead(_90); fake_read(dest_89); storage_dead(_97); storage_dead(_95); storage_live(dest_101); storage_live(_102); storage_live(_103); storage_live(_104); _104 = const 0usize; fake_read(sf); _105 = copy _104 < const 2usize; assert assert(move _105 == true) (bounds_check) -> bb27 (unwind: bb44);"⟩,
+  ⟨"Switch", [28, 29], "_103 = copy sf[copy _104]; _102 = move _103 == const 0usize; if move _102 -> bb28 else -> bb29;"⟩,
+  ⟨"Goto", [35], "storage_dead(_104); storage_dead(_103); dest_101 = copy dest_89; goto bb35;"⟩,
+  ⟨"core::intrinsics::sub_with_overflow", [30, 36], "storage_dead(_104); storage_dead(_103); storage_live(_106); storage_live(_107); storage_live(_108); storage_live(_109); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. _109 = copy sp; _110 = sub_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _109, const 8usize) -> bb30 (unwind: bb36);"⟩,
+  ⟨"Assert", [31, 44], "assert assert(move _110._1 == false) (overflow) -> bb31 (unwind: bb44);"⟩,
+  ⟨"Assert", [32, 44], "_108 = move _110._0; storage_dead(_109); _107 = cast_with_exposed<*mut usize>(move _108); storage_dead(_108); storage_live(_111); storage_live(_112); _112 = const 0usize; fake_read(sf); _113 = copy _112 < const 2usize; assert assert(move _113 == true) (bounds_check) -> bb32 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::write", [33, 44], "_111 = copy sf[copy _112]; _106 = core::ptr::mut_ptr::{*mut T}::write<usize>[{built_in impl Sized for usize}](move _107, move _111) -> bb33 (unwind: bb44);"⟩,
+  ⟨"verihook::engine::abi::select", [34, 44], "storage_dead(_111); storage_dead(_107); storage_dead(_112); storage_dead(_106); storage_live(m); m = copy (*s).plan.mode; fake_read(m); storage_live(_115); _115 = copy m; storage_live(_116); storage_live(_117); storage_live(_118); _118 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _117 = cast<*const ()>(move _118); storage_dead(_118); _116 = cast_expose<usize>(move _117); storage_dead(_117); storage_live(_119); storage_live(_120); storage_live(_121); _121 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _120 = cast<*const ()>(move _121); storage_dead(_121); _119 = cast_expose<usize>(move _120); storage_dead(_120); storage_live(_122); storage_live(_123); storage_live(_124); _124 = fn_def_to_fn_ptr(const ih_stack_int_enter); _123 = cast<*const ()>(move _124); storage_dead(_124); _122 = cast_expose<usize>(move _123); storage_dead(_123); dest_101 = select(move _115, move _116, move _119, move _122) -> bb34 (unwind: bb44);"⟩,
+  ⟨"Goto", [35], "storage_dead(_122); storage_dead(_119); storage_dead(_116); storage_dead(_115); storage_dead(m); goto bb35;"⟩,
+  ⟨"Return", [], "// SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. storage_dead(_102); fake_read(dest_101); storage_live(_125); _125 = copy dest_101; storage_live(_126); _126 = copy v; _0 = Transfer { dest: move _125, carrier: move _126 }; storage_dead(_126); storage_dead(_125); storage_dead(dest_101); storage_dead(dest_89); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(c); storage_dead(storage); return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::slice::as_mut_ptr", [38, 44], "storage_live(i); i = copy (_41 as variant Option::Some)._0; storage_live(_46); storage_live(_47); storage_live(_48); storage_live(_49); storage_live(_50); _50 = &two-phase-mut (*c).args; _49 = unsize_cast<&'38 mut [u64], 8usize>(move _50); storage_dead(_50); _48 = core::slice::{[T]}::as_mut_ptr<'42, u64>[{built_in impl Sized for u64}](move _49) -> bb38 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [39, 44], "storage_dead(_49); storage_live(_51); _51 = copy i; _47 = add<u64>[{built_in impl Sized for u64}](move _48, move _51) -> bb39 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [40, 44], "storage_dead(_51); storage_dead(_48); storage_live(_52); storage_live(_53); storage_live(_54); _54 = copy r; storage_live(_55); _55 = copy i; _53 = add<u64>[{built_in impl Sized for u64}](move _54, move _55) -> bb40 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::write_volatile", [41, 44], "storage_dead(_55); storage_dead(_54); _52 = copy (*_53); _46 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _47, move _52) -> bb41 (unwind: bb44);"⟩,
-  ⟨"Goto", [16], "storage_dead(_52); storage_dead(_47); storage_dead(_53); storage_dead(_46); storage_dead(i); storage_dead(_43); storage_dead(_41); goto bb16;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_41); undefined_behavior;"⟩,
+  ⟨"core::slice::as_mut_ptr", [38, 44], "storage_live(i); i = copy (_44 as variant Option::Some)._0; storage_live(_49); storage_live(_50); storage_live(_51); storage_live(_52); storage_live(_53); _53 = &two-phase-mut (*c).args; _52 = unsize_cast<&'38 mut [u64], 8usize>(move _53); storage_dead(_53); _51 = core::slice::{[T]}::as_mut_ptr<'42, u64>[{built_in impl Sized for u64}](move _52) -> bb38 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [39, 44], "storage_dead(_52); storage_live(_54); _54 = copy i; _50 = add<u64>[{built_in impl Sized for u64}](move _51, move _54) -> bb39 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [40, 44], "storage_dead(_54); storage_dead(_51); storage_live(_55); storage_live(_56); storage_live(_57); _57 = copy r; storage_live(_58); _58 = copy i; _56 = add<u64>[{built_in impl Sized for u64}](move _57, move _58) -> bb40 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::write_volatile", [41, 44], "storage_dead(_58); storage_dead(_57); _55 = copy (*_56); _49 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _50, move _55) -> bb41 (unwind: bb44);"⟩,
+  ⟨"Goto", [16], "storage_dead(_55); storage_dead(_50); storage_dead(_56); storage_dead(_49); storage_dead(i); storage_dead(_46); storage_dead(_44); goto bb16;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_44); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:642 verihook::ih_dispatch_fast (LinuxX86)
+-- src/lib.rs:634 verihook::ih_dispatch_fast (LinuxX86)
 def «ih_dispatch_fast_4» : Body := ⟨[
-  ⟨"core::mem::maybe_uninit::uninit", [1, 44], "storage_live(_0); storage_live(_33); storage_live(_44); storage_live(_64); storage_live(_70); storage_live(_94); storage_live(_99); storage_live(_102); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb44);"⟩,
+  ⟨"core::mem::maybe_uninit::uninit", [1, 44], "storage_live(_0); storage_live(_36); storage_live(_47); storage_live(_79); storage_live(_85); storage_live(_105); storage_live(_110); storage_live(_113); storage_live(storage); storage = uninit<Context>[{built_in impl Sized for Context}]() -> bb1 (unwind: bb44);"⟩,
   ⟨"verihook::context", [2, 44], "fake_read(storage); storage_live(c); storage_live(_7); storage_live(_8); storage_live(_9); _9 = &mut storage; _8 = &two-phase-mut (*_9); _7 = context<'33>(move _8) -> bb2 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::is_return", [3, 44], "storage_dead(_8); c = &mut (*_7); fake_read(c); storage_dead(_9); storage_dead(_7); storage_live(raw); storage_live(_11); _11 = copy s; raw = cast_expose<usize>(move _11); storage_dead(_11); fake_read(raw); storage_live(entry); storage_live(_13); storage_live(_14); _14 = copy raw; _13 = is_return(move _14) -> bb3 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::is_stack_return", [4, 44], "storage_dead(_14); entry = ~(move _13); storage_dead(_13); fake_read(entry); storage_live(stack_ret); storage_live(_16); _16 = copy raw; stack_ret = is_stack_return(move _16) -> bb4 (unwind: bb44);"⟩,
-  ⟨"Switch", [5, 7], "storage_dead(_16); fake_read(stack_ret); storage_live(vector); storage_live(_18); _18 = read verihook::ARM; if move _18 -> bb5 else -> bb7;"⟩,
-  ⟨"Switch", [6, 7], "storage_live(_19); _19 = copy entry; if move _19 -> bb6 else -> bb7;"⟩,
-  ⟨"Goto", [8], "storage_live(_20); _20 = copy (*s).plan.mode; vector = move _20 == read IH_FAST_ABI; storage_dead(_20); goto bb8;"⟩,
+  ⟨"verihook::engine::abi::is_return", [3, 44], "storage_dead(_8); c = &mut (*_7); fake_read(c); storage_dead(_9); storage_dead(_7); storage_live(_12); storage_live(_13); storage_live(_14); storage_live(_15); storage_live(_16); _16 = copy s; _15 = cast_expose<usize>(move _16); storage_dead(_16); _14 = is_return(move _15) -> bb3 (unwind: bb44);"⟩,
+  ⟨"verihook::engine::abi::is_stack_return", [4, 44], "storage_dead(_15); _13 = ~(move _14); storage_dead(_14); storage_live(_17); storage_live(_18); storage_live(_19); _19 = copy s; _18 = cast_expose<usize>(move _19); storage_dead(_19); _17 = is_stack_return(move _18) -> bb4 (unwind: bb44);"⟩,
+  ⟨"Switch", [5, 7], "storage_dead(_18); _12 = (move _13, move _17); storage_dead(_17); storage_dead(_13); storage_live(entry); entry = copy _12._0; storage_live(stack_ret); stack_ret = copy _12._1; storage_dead(_12); storage_live(vector); storage_live(_21); _21 = read verihook::ARM; if move _21 -> bb5 else -> bb7;"⟩,
+  ⟨"Switch", [6, 7], "storage_live(_22); _22 = copy entry; if move _22 -> bb6 else -> bb7;"⟩,
+  ⟨"Goto", [8], "storage_live(_23); _23 = copy (*s).plan.mode; vector = move _23 == read IH_FAST_ABI; storage_dead(_23); goto bb8;"⟩,
   ⟨"Goto", [8], "vector = const false; goto bb8;"⟩,
-  ⟨"verihook::engine::abi::fast_frame", [9, 44], "storage_dead(_19); storage_dead(_18); fake_read(vector); storage_live(_23); storage_live(_24); _24 = copy entry; storage_live(_25); _25 = copy vector; _23 = fast_frame(read verihook::ARM, move _24, move _25) -> bb9 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::fast_sp_offset", [10, 44], "storage_dead(_25); storage_dead(_24); storage_live(n); n = copy _23._0; storage_live(index); index = copy _23._1; storage_dead(_23); storage_live(sp); storage_live(_27); storage_live(_28); _28 = copy r; _27 = cast_expose<usize>(move _28); storage_dead(_28); storage_live(_29); storage_live(_30); _30 = copy entry; storage_live(_31); _31 = copy vector; storage_live(_32); _32 = copy stack_ret; _29 = fast_sp_offset(read verihook::ARM, move _30, move _31, move _32) -> bb10 (unwind: bb44);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [11, 43], "storage_dead(_32); storage_dead(_31); storage_dead(_30); _33 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _27, copy _29) -> bb11 (unwind: bb43);"⟩,
-  ⟨"Assert", [12, 44], "assert assert(move _33._1 == false) (overflow) -> bb12 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 44], "sp = move _33._0; storage_dead(_29); storage_dead(_27); fake_read(sp); storage_live(ret); storage_live(_35); storage_live(_36); _36 = copy r; _35 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _36, read FAST_LINK) -> bb13 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::cast", [14, 44], "storage_dead(_36); ret = core::ptr::mut_ptr::{*mut T}::cast<u64, usize>[{built_in impl Sized for usize}](move _35) -> bb14 (unwind: bb44);"⟩,
-  ⟨"core::iter::traits::collect::into_iter", [15, 44], "storage_dead(_35); fake_read(ret); storage_live(_37); storage_live(_38); storage_live(_39); _39 = copy n; _38 = Range { start: const 0usize, end: move _39 }; storage_dead(_39); _37 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _38) -> bb15 (unwind: bb44);"⟩,
-  ⟨"Goto", [16], "storage_dead(_38); storage_live(iter); iter = move _37; goto bb16;"⟩,
-  ⟨"core::iter::range::next", [17, 44], "storage_live(_41); storage_live(_42); storage_live(_43); _43 = &mut iter; _42 = &two-phase-mut (*_43); _41 = impl_Iterator_for_Range::next<'37, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _42) -> bb17 (unwind: bb44);"⟩,
-  ⟨"Switch", [18, 37, 42], "storage_dead(_42); _44 = @discriminant(_41); switch move _44 -> 0isize: bb18, 1isize: bb37, otherwise: bb42;"⟩,
-  ⟨"verihook::engine::abi::fast_gpr", [19, 44], "storage_dead(_43); storage_dead(_41); storage_dead(iter); storage_dead(_37); storage_live(_56); _56 = copy sp; (*c).sp = cast<u64>(move _56); storage_dead(_56); storage_live(_59); _59 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb44);"⟩,
-  ⟨"Assert", [20, 44], "storage_live(fp_reg); fp_reg = copy _59._0; storage_live(sp_reg); sp_reg = copy _59._1; storage_dead(_59); storage_live(_60); storage_live(_61); storage_live(_62); storage_live(_63); _63 = copy fp_reg; fake_read((*c).gpr); _64 = copy _63 < const 32usize; assert assert(move _64 == true) (bounds_check) -> bb20 (unwind: bb44);"⟩,
-  ⟨"core::ptr::write_volatile", [21, 44], "_62 = &mut (*c).gpr[copy _63]; _61 = &raw mut (*_62); storage_live(_65); _65 = copy fp; _60 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _61, move _65) -> bb21 (unwind: bb44);"⟩,
-  ⟨"Assert", [22, 44], "storage_dead(_65); storage_dead(_61); storage_dead(_63); storage_dead(_62); storage_dead(_60); storage_live(_66); storage_live(_67); storage_live(_68); storage_live(_69); _69 = copy sp_reg; fake_read((*c).gpr); _70 = copy _69 < const 32usize; assert assert(move _70 == true) (bounds_check) -> bb22 (unwind: bb44);"⟩,
-  ⟨"core::ptr::write_volatile", [23, 44], "_68 = &mut (*c).gpr[copy _69]; _67 = &raw mut (*_68); storage_live(_71); storage_live(_72); _72 = copy sp; _71 = cast<u64>(move _72); storage_dead(_72); _66 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _67, move _71) -> bb23 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [24, 44], "storage_dead(_71); storage_dead(_67); storage_dead(_69); storage_dead(_68); storage_dead(_66); storage_live(result); storage_live(_74); _74 = copy r; storage_live(_75); _75 = copy index; result = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _74, move _75) -> bb24 (unwind: bb44);"⟩,
-  ⟨"verihook::route", [25, 44], "storage_dead(_75); storage_dead(_74); fake_read(result); storage_live(_76); _76 = copy (*result); (*c).retval = move _76; storage_dead(_76); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_78); storage_live(_79); storage_live(_80); _80 = copy s; storage_live(_81); _81 = &two-phase-mut (*c); storage_live(_82); _82 = copy ret; storage_live(_83); storage_live(_84); _84 = &mut v; _83 = &two-phase-mut (*_84); storage_live(_85); storage_live(_86); _86 = &mut sf; _85 = &two-phase-mut (*_86); _79 = route<'52, '53, '54>(move _80, move _81, move _82, move _83, move _85) -> bb25 (unwind: bb44);"⟩,
-  ⟨"core::option::unwrap_or_else", [26, 44], "storage_dead(_85); storage_dead(_83); storage_dead(_82); storage_dead(_81); storage_dead(_80); storage_live(_87); storage_live(_88); _88 = &result; storage_live(_89); _89 = &(*c).override_value; _87 = verihook::ih_dispatch_fast::{closure} { _0: move _88, _1: move _89 }; storage_dead(_89); storage_dead(_88); dest_78 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'83, '84>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'83, '84>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1>}<'83, '84>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'83, '84>}](move _79, move _87) -> bb26 (unwind: bb44);"⟩,
-  ⟨"Assert", [27, 44], "storage_dead(_87); storage_dead(_79); fake_read(dest_78); storage_dead(_86); storage_dead(_84); storage_live(dest_90); storage_live(_91); storage_live(_92); storage_live(_93); _93 = const 0usize; fake_read(sf); _94 = copy _93 < const 2usize; assert assert(move _94 == true) (bounds_check) -> bb27 (unwind: bb44);"⟩,
-  ⟨"Switch", [28, 29], "_92 = copy sf[copy _93]; _91 = move _92 == const 0usize; if move _91 -> bb28 else -> bb29;"⟩,
-  ⟨"Goto", [35], "storage_dead(_93); storage_dead(_92); dest_90 = copy dest_78; goto bb35;"⟩,
-  ⟨"core::intrinsics::sub_with_overflow", [30, 36], "storage_dead(_93); storage_dead(_92); storage_live(_95); storage_live(_96); storage_live(_97); storage_live(_98); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. _98 = copy sp; _99 = sub_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _98, const 8usize) -> bb30 (unwind: bb36);"⟩,
-  ⟨"Assert", [31, 44], "assert assert(move _99._1 == false) (overflow) -> bb31 (unwind: bb44);"⟩,
-  ⟨"Assert", [32, 44], "_97 = move _99._0; storage_dead(_98); _96 = cast_with_exposed<*mut usize>(move _97); storage_dead(_97); storage_live(_100); storage_live(_101); _101 = const 0usize; fake_read(sf); _102 = copy _101 < const 2usize; assert assert(move _102 == true) (bounds_check) -> bb32 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::write", [33, 44], "_100 = copy sf[copy _101]; _95 = core::ptr::mut_ptr::{*mut T}::write<usize>[{built_in impl Sized for usize}](move _96, move _100) -> bb33 (unwind: bb44);"⟩,
-  ⟨"verihook::engine::abi::select", [34, 44], "storage_dead(_100); storage_dead(_96); storage_dead(_101); storage_dead(_95); storage_live(m); m = copy (*s).plan.mode; fake_read(m); storage_live(_104); _104 = copy m; storage_live(_105); storage_live(_106); storage_live(_107); _107 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _106 = cast<*const ()>(move _107); storage_dead(_107); _105 = cast_expose<usize>(move _106); storage_dead(_106); storage_live(_108); storage_live(_109); storage_live(_110); _110 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _109 = cast<*const ()>(move _110); storage_dead(_110); _108 = cast_expose<usize>(move _109); storage_dead(_109); storage_live(_111); storage_live(_112); storage_live(_113); _113 = fn_def_to_fn_ptr(const ih_stack_int_enter); _112 = cast<*const ()>(move _113); storage_dead(_113); _111 = cast_expose<usize>(move _112); storage_dead(_112); dest_90 = select(move _104, move _105, move _108, move _111) -> bb34 (unwind: bb44);"⟩,
-  ⟨"Goto", [35], "storage_dead(_111); storage_dead(_108); storage_dead(_105); storage_dead(_104); storage_dead(m); goto bb35;"⟩,
-  ⟨"Return", [], "// SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. storage_dead(_91); fake_read(dest_90); storage_live(_114); _114 = copy dest_90; storage_live(_115); _115 = copy v; _0 = Transfer { dest: move _114, carrier: move _115 }; storage_dead(_115); storage_dead(_114); storage_dead(dest_90); storage_dead(dest_78); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(raw); storage_dead(c); storage_dead(storage); return;"⟩,
+  ⟨"verihook::engine::abi::fast_frame", [9, 44], "storage_dead(_22); storage_dead(_21); fake_read(vector); storage_live(_26); storage_live(_27); _27 = copy entry; storage_live(_28); _28 = copy vector; _26 = fast_frame(read verihook::ARM, move _27, move _28) -> bb9 (unwind: bb44);"⟩,
+  ⟨"verihook::engine::abi::fast_sp_offset", [10, 44], "storage_dead(_28); storage_dead(_27); storage_live(n); n = copy _26._0; storage_live(index); index = copy _26._1; storage_dead(_26); storage_live(sp); storage_live(_30); storage_live(_31); _31 = copy r; _30 = cast_expose<usize>(move _31); storage_dead(_31); storage_live(_32); storage_live(_33); _33 = copy entry; storage_live(_34); _34 = copy vector; storage_live(_35); _35 = copy stack_ret; _32 = fast_sp_offset(read verihook::ARM, move _33, move _34, move _35) -> bb10 (unwind: bb44);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [11, 43], "storage_dead(_35); storage_dead(_34); storage_dead(_33); _36 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _30, copy _32) -> bb11 (unwind: bb43);"⟩,
+  ⟨"Assert", [12, 44], "assert assert(move _36._1 == false) (overflow) -> bb12 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::wrapping_add", [13, 44], "sp = move _36._0; storage_dead(_32); storage_dead(_30); fake_read(sp); storage_live(ret); storage_live(_38); storage_live(_39); _39 = copy r; _38 = core::ptr::mut_ptr::{*mut T}::wrapping_add<u64>[{built_in impl Sized for u64}](move _39, read FAST_LINK) -> bb13 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::cast", [14, 44], "storage_dead(_39); ret = core::ptr::mut_ptr::{*mut T}::cast<u64, usize>[{built_in impl Sized for usize}](move _38) -> bb14 (unwind: bb44);"⟩,
+  ⟨"core::iter::traits::collect::into_iter", [15, 44], "storage_dead(_38); fake_read(ret); storage_live(_40); storage_live(_41); storage_live(_42); _42 = copy n; _41 = Range { start: const 0usize, end: move _42 }; storage_dead(_42); _40 = impl_IntoIterator_for_T::into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize]](move _41) -> bb15 (unwind: bb44);"⟩,
+  ⟨"Goto", [16], "storage_dead(_41); storage_live(iter); iter = move _40; goto bb16;"⟩,
+  ⟨"core::iter::range::next", [17, 44], "storage_live(_44); storage_live(_45); storage_live(_46); _46 = &mut iter; _45 = &two-phase-mut (*_46); _44 = impl_Iterator_for_Range::next<'37, usize>[{built_in impl Sized for usize}, impl_Step_for_usize](move _45) -> bb17 (unwind: bb44);"⟩,
+  ⟨"Switch", [18, 37, 42], "storage_dead(_45); _47 = @discriminant(_44); switch move _47 -> 0isize: bb18, 1isize: bb37, otherwise: bb42;"⟩,
+  ⟨"verihook::engine::abi::fast_gpr", [19, 44], "storage_dead(_46); storage_dead(_44); storage_dead(iter); storage_dead(_40); storage_live(_62); storage_live(_63); _63 = fast_gpr(read verihook::ARM) -> bb19 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [20, 44], "storage_live(_64); storage_live(_65); _65 = copy r; storage_live(_66); _66 = copy index; _64 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _65, move _66) -> bb20 (unwind: bb44);"⟩,
+  ⟨"Assert", [21, 44], "storage_dead(_66); storage_dead(_65); _62 = (move _63, move _64); storage_dead(_64); storage_dead(_63); storage_live(fp_reg); fp_reg = copy _62._0._0; storage_live(sp_reg); sp_reg = copy _62._0._1; storage_live(result); result = copy _62._1; storage_dead(_62); storage_live(_69); storage_live(_70); storage_live(_71); _71 = copy sp; _70 = cast<u64>(move _71); storage_dead(_71); storage_live(_72); _72 = copy (*result); _69 = (move _70, move _72); storage_dead(_72); storage_dead(_70); storage_live(_67); _67 = copy _69._0; storage_live(_68); _68 = copy _69._1; storage_dead(_69); storage_live(_73); _73 = copy _67; (*c).sp = move _73; storage_dead(_73); storage_live(_74); _74 = copy _68; (*c).retval = move _74; storage_dead(_74); storage_dead(_68); storage_dead(_67); storage_live(_75); storage_live(_76); storage_live(_77); storage_live(_78); _78 = copy fp_reg; fake_read((*c).gpr); _79 = copy _78 < const 32usize; assert assert(move _79 == true) (bounds_check) -> bb21 (unwind: bb44);"⟩,
+  ⟨"core::ptr::write_volatile", [22, 44], "_77 = &mut (*c).gpr[copy _78]; _76 = &raw mut (*_77); storage_live(_80); _80 = copy fp; _75 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _76, move _80) -> bb22 (unwind: bb44);"⟩,
+  ⟨"Assert", [23, 44], "storage_dead(_80); storage_dead(_76); storage_dead(_78); storage_dead(_77); storage_dead(_75); storage_live(_81); storage_live(_82); storage_live(_83); storage_live(_84); _84 = copy sp_reg; fake_read((*c).gpr); _85 = copy _84 < const 32usize; assert assert(move _85 == true) (bounds_check) -> bb23 (unwind: bb44);"⟩,
+  ⟨"core::ptr::write_volatile", [24, 44], "_83 = &mut (*c).gpr[copy _84]; _82 = &raw mut (*_83); storage_live(_86); storage_live(_87); _87 = copy sp; _86 = cast<u64>(move _87); storage_dead(_87); _81 = core::ptr::write_volatile<u64>[{built_in impl Sized for u64}](move _82, move _86) -> bb24 (unwind: bb44);"⟩,
+  ⟨"verihook::route", [25, 44], "storage_dead(_86); storage_dead(_82); storage_dead(_84); storage_dead(_83); storage_dead(_81); storage_live(sf); sf = [const 0usize; 2usize]; fake_read(sf); storage_live(dest_89); storage_live(_90); storage_live(_91); _91 = copy s; storage_live(_92); _92 = &two-phase-mut (*c); storage_live(_93); _93 = copy ret; storage_live(_94); storage_live(_95); _95 = &mut v; _94 = &two-phase-mut (*_95); storage_live(_96); storage_live(_97); _97 = &mut sf; _96 = &two-phase-mut (*_97); _90 = route<'52, '53, '54>(move _91, move _92, move _93, move _94, move _96) -> bb25 (unwind: bb44);"⟩,
+  ⟨"core::option::unwrap_or_else", [26, 44], "storage_dead(_96); storage_dead(_94); storage_dead(_93); storage_dead(_92); storage_dead(_91); storage_live(_98); storage_live(_99); _99 = &result; storage_live(_100); _100 = &(*c).override_value; _98 = verihook::ih_dispatch_fast::{closure} { _0: move _99, _1: move _100 }; storage_dead(_100); storage_dead(_99); dest_89 = core::option::{Option<T>[TraitClause0]}::unwrap_or_else<usize, verihook::ih_dispatch_fast::{closure}<'83, '84>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::ih_dispatch_fast::{closure}<'83, '84>}, {impl FnOnce<()> for verihook::ih_dispatch_fast::{closure}<'_0, '_1>}<'83, '84>, {built_in impl Destruct for verihook::ih_dispatch_fast::{closure}<'83, '84>}](move _90, move _98) -> bb26 (unwind: bb44);"⟩,
+  ⟨"Assert", [27, 44], "storage_dead(_98); storage_dead(_90); fake_read(dest_89); storage_dead(_97); storage_dead(_95); storage_live(dest_101); storage_live(_102); storage_live(_103); storage_live(_104); _104 = const 0usize; fake_read(sf); _105 = copy _104 < const 2usize; assert assert(move _105 == true) (bounds_check) -> bb27 (unwind: bb44);"⟩,
+  ⟨"Switch", [28, 29], "_103 = copy sf[copy _104]; _102 = move _103 == const 0usize; if move _102 -> bb28 else -> bb29;"⟩,
+  ⟨"Goto", [35], "storage_dead(_104); storage_dead(_103); dest_101 = copy dest_89; goto bb35;"⟩,
+  ⟨"core::intrinsics::sub_with_overflow", [30, 36], "storage_dead(_104); storage_dead(_103); storage_live(_106); storage_live(_107); storage_live(_108); storage_live(_109); // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`. _109 = copy sp; _110 = sub_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _109, const 8usize) -> bb30 (unwind: bb36);"⟩,
+  ⟨"Assert", [31, 44], "assert assert(move _110._1 == false) (overflow) -> bb31 (unwind: bb44);"⟩,
+  ⟨"Assert", [32, 44], "_108 = move _110._0; storage_dead(_109); _107 = cast_with_exposed<*mut usize>(move _108); storage_dead(_108); storage_live(_111); storage_live(_112); _112 = const 0usize; fake_read(sf); _113 = copy _112 < const 2usize; assert assert(move _113 == true) (bounds_check) -> bb32 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::write", [33, 44], "_111 = copy sf[copy _112]; _106 = core::ptr::mut_ptr::{*mut T}::write<usize>[{built_in impl Sized for usize}](move _107, move _111) -> bb33 (unwind: bb44);"⟩,
+  ⟨"verihook::engine::abi::select", [34, 44], "storage_dead(_111); storage_dead(_107); storage_dead(_112); storage_dead(_106); storage_live(m); m = copy (*s).plan.mode; fake_read(m); storage_live(_115); _115 = copy m; storage_live(_116); storage_live(_117); storage_live(_118); _118 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _117 = cast<*const ()>(move _118); storage_dead(_118); _116 = cast_expose<usize>(move _117); storage_dead(_117); storage_live(_119); storage_live(_120); storage_live(_121); _121 = fn_def_to_fn_ptr(const ih_stack_fast_enter); _120 = cast<*const ()>(move _121); storage_dead(_121); _119 = cast_expose<usize>(move _120); storage_dead(_120); storage_live(_122); storage_live(_123); storage_live(_124); _124 = fn_def_to_fn_ptr(const ih_stack_int_enter); _123 = cast<*const ()>(move _124); storage_dead(_124); _122 = cast_expose<usize>(move _123); storage_dead(_123); dest_101 = select(move _115, move _116, move _119, move _122) -> bb34 (unwind: bb44);"⟩,
+  ⟨"Goto", [35], "storage_dead(_122); storage_dead(_119); storage_dead(_116); storage_dead(_115); storage_dead(m); goto bb35;"⟩,
+  ⟨"Return", [], "// SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`. storage_dead(_102); fake_read(dest_101); storage_live(_125); _125 = copy dest_101; storage_live(_126); _126 = copy v; _0 = Transfer { dest: move _125, carrier: move _126 }; storage_dead(_126); storage_dead(_125); storage_dead(dest_101); storage_dead(dest_89); storage_dead(sf); storage_dead(result); storage_dead(sp_reg); storage_dead(fp_reg); storage_dead(ret); storage_dead(sp); storage_dead(index); storage_dead(n); storage_dead(vector); storage_dead(stack_ret); storage_dead(entry); storage_dead(c); storage_dead(storage); return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::slice::as_mut_ptr", [38, 44], "storage_live(i); i = copy (_41 as variant Option::Some)._0; storage_live(_46); storage_live(_47); storage_live(_48); storage_live(_49); storage_live(_50); _50 = &two-phase-mut (*c).args; _49 = unsize_cast<&'38 mut [u64], 8usize>(move _50); storage_dead(_50); _48 = core::slice::{[T]}::as_mut_ptr<'42, u64>[{built_in impl Sized for u64}](move _49) -> bb38 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [39, 44], "storage_dead(_49); storage_live(_51); _51 = copy i; _47 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _48, move _51) -> bb39 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::add", [40, 44], "storage_dead(_51); storage_dead(_48); storage_live(_52); storage_live(_53); storage_live(_54); _54 = copy r; storage_live(_55); _55 = copy i; _53 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _54, move _55) -> bb40 (unwind: bb44);"⟩,
-  ⟨"core::ptr::mut_ptr::write_volatile", [41, 44], "storage_dead(_55); storage_dead(_54); _52 = copy (*_53); _46 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _47, move _52) -> bb41 (unwind: bb44);"⟩,
-  ⟨"Goto", [16], "storage_dead(_52); storage_dead(_47); storage_dead(_53); storage_dead(_46); storage_dead(i); storage_dead(_43); storage_dead(_41); goto bb16;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_41); undefined_behavior;"⟩,
+  ⟨"core::slice::as_mut_ptr", [38, 44], "storage_live(i); i = copy (_44 as variant Option::Some)._0; storage_live(_49); storage_live(_50); storage_live(_51); storage_live(_52); storage_live(_53); _53 = &two-phase-mut (*c).args; _52 = unsize_cast<&'38 mut [u64], 8usize>(move _53); storage_dead(_53); _51 = core::slice::{[T]}::as_mut_ptr<'42, u64>[{built_in impl Sized for u64}](move _52) -> bb38 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [39, 44], "storage_dead(_52); storage_live(_54); _54 = copy i; _50 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _51, move _54) -> bb39 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::add", [40, 44], "storage_dead(_54); storage_dead(_51); storage_live(_55); storage_live(_56); storage_live(_57); _57 = copy r; storage_live(_58); _58 = copy i; _56 = core::ptr::mut_ptr::{*mut T}::add<u64>[{built_in impl Sized for u64}](move _57, move _58) -> bb40 (unwind: bb44);"⟩,
+  ⟨"core::ptr::mut_ptr::write_volatile", [41, 44], "storage_dead(_58); storage_dead(_57); _55 = copy (*_56); _49 = core::ptr::mut_ptr::{*mut T}::write_volatile<u64>[{built_in impl Sized for u64}](move _50, move _55) -> bb41 (unwind: bb44);"⟩,
+  ⟨"Goto", [16], "storage_dead(_55); storage_dead(_50); storage_dead(_56); storage_dead(_49); storage_dead(i); storage_dead(_46); storage_dead(_44); goto bb16;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_44); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:670 verihook::ih_dispatch_fast::call_once (LinuxX86, DarwinX86)
+-- src/lib.rs:661 verihook::ih_dispatch_fast::call_once (LinuxX86, DarwinX86)
 def «ih_dispatch_fast_call_once» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_3); _3 = copy (*_1._1); (*(*_1._0)) = move _3; storage_dead(_3); storage_live(_4); storage_live(_5); _5 = fn_def_to_fn_ptr(const ih_fast_override); _4 = cast<*const ()>(move _5); storage_dead(_5); _0 = cast_expose<usize>(move _4); storage_dead(_4); return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:670 verihook::ih_dispatch_fast::call_once (LinuxArm, DarwinArm)
+-- src/lib.rs:661 verihook::ih_dispatch_fast::call_once (LinuxArm, DarwinArm)
 def «ih_dispatch_fast_call_once_2» : Body := ⟨[
   ⟨"Switch", [1, 4], "storage_live(_0); storage_live(_3); _3 = copy (*_1._1); (*(*_1._0)) = move _3; storage_dead(_3); storage_live(_4); _4 = copy (*(*_1._2)).pac; if move _4 -> bb1 else -> bb4;"⟩,
   ⟨"verihook::authenticate", [2, 3], "storage_live(_5); storage_live(_6); _6 = copy (*(*_1._3)); storage_live(_7); _7 = copy (*_1._4); _5 = authenticate(move _6, move _7) -> bb2 (unwind: bb3);"⟩,
@@ -6901,18 +6947,18 @@ def «ih_dispatch_fast_call_once_2» : Body := ⟨[
   ⟨"UnwindResume", [], "unwind_continue;"⟩,
   ⟨"Return", [], "storage_dead(_4); storage_live(_8); storage_live(_9); _9 = fn_def_to_fn_ptr(const ih_fast_override); _8 = cast<*const ()>(move _9); storage_dead(_9); _0 = cast_expose<usize>(move _8); storage_dead(_8); return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:241 verihook::ih_enable (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:242 verihook::ih_enable (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_enable» : Body := ⟨[
   ⟨"verihook::toggle", [1, 3], "storage_live(_0); storage_live(_2); storage_live(_3); _3 = copy handle; storage_live(_4); storage_live(_5); _5 = Event::Enable {  }; _4 = Option::Some { _0: move _5 }; storage_dead(_5); _2 = verihook::toggle(move _3, move _4) -> bb1 (unwind: bb3);"⟩,
   ⟨"core::result::unwrap_or_else", [2, 3], "storage_dead(_4); storage_dead(_3); storage_live(_6); _6 = verihook::ih_enable::{closure} {  }; _0 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::unwrap_or_else<i32, i32, verihook::ih_enable::{closure}>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_enable::{closure}}, {impl FnOnce<(i32,)> for verihook::ih_enable::{closure}}, {built_in impl Destruct for verihook::ih_enable::{closure}}](move _2, move _6) -> bb2 (unwind: bb3);"⟩,
   ⟨"Return", [], "storage_dead(_6); storage_dead(_2); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:242 verihook::ih_enable::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:243 verihook::ih_enable::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_enable_call_once» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; _0 = copy e; return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:886 verihook::ih_got_attach (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:877 verihook::ih_got_attach (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_got_attach» : Body := ⟨[
   ⟨"core::ptr::const_ptr::is_null", [1, 13], "storage_live(_0); storage_live(_4); storage_live(_5); _5 = copy opts; _4 = core::ptr::const_ptr::{*const T}::is_null<Options>(move _5) -> bb1 (unwind: bb13);"⟩,
   ⟨"Switch", [2, 3], "if move _4 -> bb2 else -> bb3;"⟩,
@@ -6929,7 +6975,7 @@ def «ih_got_attach» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:891 verihook::ih_got_attach::call (DarwinX86, DarwinArm)
+-- src/lib.rs:882 verihook::ih_got_attach::call (DarwinX86, DarwinArm)
 def «ih_got_attach_call» : Body := ⟨[
   ⟨"core::ptr::mut_ptr::cast", [1, 4], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(target); storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); _8 = copy (*(*_1)._0); _7 = cast<*mut c_void, Atomic<*mut c_void>[{built_in impl Sized for *mut c_void}, {impl AtomicPrimitive for *mut T}<c_void>[{built_in impl Sized for c_void}]]>[{built_in impl Sized for Atomic<*mut c_void>[{built_in impl Sized for *mut c_void}, {impl AtomicPrimitive for *mut T}<c_void>[{built_in impl Sized for c_void}]]}](move _8) -> bb1 (unwind: bb4);"⟩,
   ⟨"core::sync::atomic::load", [2, 4], "storage_dead(_8); _6 = &(*_7); storage_live(_9); _9 = core::sync::atomic::Ordering::Acquire {  }; _5 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::load<'12, c_void>[{built_in impl Sized for c_void}](move _6, move _9) -> bb2 (unwind: bb4);"⟩,
@@ -6937,7 +6983,7 @@ def «ih_got_attach_call» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_14); storage_dead(_13); storage_dead(_11); storage_dead(_10); storage_dead(target); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:891 verihook::ih_got_attach::call (LinuxX86, LinuxArm)
+-- src/lib.rs:882 verihook::ih_got_attach::call (LinuxX86, LinuxArm)
 def «ih_got_attach_call_2» : Body := ⟨[
   ⟨"core::ptr::mut_ptr::cast", [1, 4], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(target); storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); _8 = copy (*(*_1)._0); _7 = core::ptr::mut_ptr::{*mut T}::cast<*mut c_void, Atomic<*mut c_void>[{built_in impl Sized for *mut c_void}, {impl AtomicPrimitive for *mut T}<c_void>[{built_in impl Sized for c_void}]]>[{built_in impl Sized for Atomic<*mut c_void>[{built_in impl Sized for *mut c_void}, {impl AtomicPrimitive for *mut T}<c_void>[{built_in impl Sized for c_void}]]}](move _8) -> bb1 (unwind: bb4);"⟩,
   ⟨"core::sync::atomic::load", [2, 4], "storage_dead(_8); _6 = &(*_7); storage_live(_9); _9 = core::sync::atomic::Ordering::Acquire {  }; _5 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::load<'12, c_void>[{built_in impl Sized for c_void}](move _6, move _9) -> bb2 (unwind: bb4);"⟩,
@@ -6945,23 +6991,23 @@ def «ih_got_attach_call_2» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_14); storage_dead(_13); storage_dead(_11); storage_dead(_10); storage_dead(target); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:891 verihook::ih_got_attach::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:882 verihook::ih_got_attach::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_got_attach_call_mut» : Body := ⟨[
   ⟨"verihook::ih_got_attach::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(bool,)> for verihook::ih_got_attach::{closure}<'_0, '_1, '_2>}::call<'_0, '_1, '_2, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:891 verihook::ih_got_attach::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:882 verihook::ih_got_attach::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_got_attach_call_once» : Body := ⟨[
   ⟨"verihook::ih_got_attach::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(bool,)> for verihook::ih_got_attach::{closure}<'_0, '_1, '_2>}::call_mut<'_0, '_1, '_2, '18>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:897 verihook::ih_got_attach::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:888 verihook::ih_got_attach::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_got_attach_call_once_2» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; _0 = copy e; return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:874 verihook::ih_got_find (DarwinX86, DarwinArm)
+-- src/lib.rs:865 verihook::ih_got_find (DarwinX86, DarwinArm)
 def «ih_got_find» : Body := ⟨[
   ⟨"core::ptr::const_ptr::is_null", [1, 13], "storage_live(_0); storage_live(_4); storage_live(_5); _5 = copy m; _4 = core::ptr::const_ptr::{*const T}::is_null<i8>(move _5) -> bb1 (unwind: bb13);"⟩,
   ⟨"Switch", [2, 3], "if move _4 -> bb2 else -> bb3;"⟩,
@@ -6978,7 +7024,7 @@ def «ih_got_find» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:874 verihook::ih_got_find (LinuxX86)
+-- src/lib.rs:865 verihook::ih_got_find (LinuxX86)
 def «ih_got_find_2» : Body := ⟨[
   ⟨"core::ptr::const_ptr::is_null", [1, 14], "storage_live(_0); storage_live(_4); storage_live(_5); _5 = copy m; _4 = core::ptr::const_ptr::{*const T}::is_null<i8>(move _5) -> bb1 (unwind: bb14);"⟩,
   ⟨"Switch", [2, 3], "if move _4 -> bb2 else -> bb3;"⟩,
@@ -6996,7 +7042,7 @@ def «ih_got_find_2» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:874 verihook::ih_got_find (LinuxArm)
+-- src/lib.rs:865 verihook::ih_got_find (LinuxArm)
 def «ih_got_find_3» : Body := ⟨[
   ⟨"core::ptr::const_ptr::is_null", [1, 14], "storage_live(_0); storage_live(_4); storage_live(_5); _5 = copy m; _4 = core::ptr::const_ptr::{*const T}::is_null<u8>(move _5) -> bb1 (unwind: bb14);"⟩,
   ⟨"Switch", [2, 3], "if move _4 -> bb2 else -> bb3;"⟩,
@@ -7014,21 +7060,33 @@ def «ih_got_find_3» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:903 verihook::ih_pointer_replace (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:894 verihook::ih_pointer_replace (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_pointer_replace» : Body := ⟨[
-  ⟨"verihook::pointer_perms", [1, 4], "storage_live(_0); storage_live(at); storage_live(_5); _5 = copy slot; at = cast_expose<usize>(move _5); storage_dead(_5); fake_read(at); storage_live(_6); storage_live(_7); storage_live(_8); _8 = copy at; _7 = pointer_perms(move _8) -> bb1 (unwind: bb4);"⟩,
-  ⟨"core::result::and_then", [2, 4], "storage_dead(_8); storage_live(_9); storage_live(_10); _10 = &at; storage_live(_11); _11 = &from; storage_live(_12); _12 = &to; _9 = verihook::ih_pointer_replace::{closure} { _0: move _10, _1: move _11, _2: move _12 }; storage_dead(_12); storage_dead(_11); storage_dead(_10); _6 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<bool, i32, i32, verihook::ih_pointer_replace::{closure}<'53, '54, '55>>[{built_in impl Sized for bool}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_pointer_replace::{closure}<'53, '54, '55>}, {impl FnOnce<(bool,)> for verihook::ih_pointer_replace::{closure}<'_0, '_1, '_2>}<'53, '54, '55>, {built_in impl Destruct for verihook::ih_pointer_replace::{closure}<'53, '54, '55>}](move _7, move _9) -> bb2 (unwind: bb4);"⟩,
-  ⟨"core::result::unwrap_or_else", [3, 4], "storage_dead(_9); storage_dead(_7); storage_live(_13); _13 = verihook::ih_pointer_replace::{closure#1} {  }; _0 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::unwrap_or_else<i32, i32, verihook::ih_pointer_replace::{closure#1}>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_pointer_replace::{closure#1}}, {impl FnOnce<(i32,)> for verihook::ih_pointer_replace::{closure#1}}, {built_in impl Destruct for verihook::ih_pointer_replace::{closure#1}}](move _6, move _13) -> bb3 (unwind: bb4);"⟩,
-  ⟨"Return", [], "storage_dead(_13); storage_dead(_6); storage_dead(at); return;"⟩,
+  ⟨"verihook::pointer_perms", [1, 4], "storage_live(_0); storage_live(go); storage_live(_5); _5 = &slot; storage_live(_6); _6 = &from; storage_live(_7); _7 = &to; go = verihook::ih_pointer_replace::{closure} { _0: move _5, _1: move _6, _2: move _7 }; storage_dead(_7); storage_dead(_6); storage_dead(_5); fake_read(go); storage_live(_8); storage_live(_9); storage_live(_10); storage_live(_11); _11 = copy slot; _10 = cast_expose<usize>(move _11); storage_dead(_11); _9 = pointer_perms(move _10) -> bb1 (unwind: bb4);"⟩,
+  ⟨"core::result::and_then", [2, 4], "storage_dead(_10); storage_live(_12); _12 = copy go; _8 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<bool, i32, i32, verihook::ih_pointer_replace::{closure}<'98, '99, '100>>[{built_in impl Sized for bool}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_pointer_replace::{closure}<'98, '99, '100>}, {impl FnOnce<(bool,)> for verihook::ih_pointer_replace::{closure}<'_0, '_1, '_2>}<'98, '99, '100>, {built_in impl Destruct for verihook::ih_pointer_replace::{closure}<'98, '99, '100>}](move _9, move _12) -> bb2 (unwind: bb4);"⟩,
+  ⟨"core::result::unwrap_or_else", [3, 4], "storage_dead(_12); storage_dead(_9); storage_live(_13); _13 = verihook::ih_pointer_replace::{closure#1} {  }; _0 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::unwrap_or_else<i32, i32, verihook::ih_pointer_replace::{closure#1}>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_pointer_replace::{closure#1}}, {impl FnOnce<(i32,)> for verihook::ih_pointer_replace::{closure#1}}, {built_in impl Destruct for verihook::ih_pointer_replace::{closure#1}}](move _8, move _13) -> bb3 (unwind: bb4);"⟩,
+  ⟨"Return", [], "storage_dead(_13); storage_dead(_8); storage_dead(go); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:906 verihook::ih_pointer_replace::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:895 verihook::ih_pointer_replace::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «ih_pointer_replace_call» : Body := ⟨[
+  ⟨"verihook::replace", [1, 2], "storage_live(_0); storage_live(ro); ro = noretag move tupled_args._0; storage_live(_4); storage_live(_5); _5 = copy (*(*_1)._0); _4 = cast_expose<usize>(move _5); storage_dead(_5); storage_live(_6); storage_live(_7); _7 = copy (*(*_1)._1); _6 = cast_expose<usize>(move _7); storage_dead(_7); storage_live(_8); storage_live(_9); _9 = copy (*(*_1)._2); _8 = cast_expose<usize>(move _9); storage_dead(_9); storage_live(_10); _10 = copy ro; _0 = replace(move _4, move _6, move _8, move _10, const false) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "storage_dead(_10); storage_dead(_8); storage_dead(_6); storage_dead(_4); return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:895 verihook::ih_pointer_replace::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «ih_pointer_replace_call_mut» : Body := ⟨[
+  ⟨"verihook::ih_pointer_replace::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(bool,)> for verihook::ih_pointer_replace::{closure}<'_0, '_1, '_2>}::call<'_0, '_1, '_2, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:895 verihook::ih_pointer_replace::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_pointer_replace_call_once» : Body := ⟨[
-  ⟨"verihook::replace", [1, 2], "storage_live(_0); storage_live(ro); ro = noretag move tupled_args._0; storage_live(_4); _4 = copy (*_1._0); storage_live(_5); storage_live(_6); _6 = copy (*_1._1); _5 = cast_expose<usize>(move _6); storage_dead(_6); storage_live(_7); storage_live(_8); _8 = copy (*_1._2); _7 = cast_expose<usize>(move _8); storage_dead(_8); storage_live(_9); _9 = copy ro; _0 = replace(move _4, move _5, move _7, move _9, const false) -> bb1 (unwind: bb2);"⟩,
-  ⟨"Return", [], "storage_dead(_9); storage_dead(_7); storage_dead(_5); storage_dead(_4); return;"⟩,
-  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+  ⟨"verihook::ih_pointer_replace::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(bool,)> for verihook::ih_pointer_replace::{closure}<'_0, '_1, '_2>}::call_mut<'_0, '_1, '_2, '18>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:907 verihook::ih_pointer_replace::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:898 verihook::ih_pointer_replace::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_pointer_replace_call_once_2» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; _0 = copy e; return;"⟩], by decide +kernel⟩
 
@@ -7068,19 +7126,19 @@ def «ih_saved_return_pc» : Body := ⟨[
 
 -- src/lib.rs:447 verihook::ih_set_leave (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_set_leave» : Body := ⟨[
-  ⟨"verihook::find", [1, 4], "storage_live(_0); storage_live(_3); storage_live(_4); storage_live(_5); _5 = copy handle; _4 = verihook::find(move _5) -> bb1 (unwind: bb4);"⟩,
-  ⟨"core::result::and_then", [2, 4], "storage_dead(_5); storage_live(_6); storage_live(_7); _7 = &leave; _6 = verihook::ih_set_leave::{closure} { _0: move _7 }; storage_dead(_7); _3 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<&'57 Site, i32, i32, verihook::ih_set_leave::{closure}<'57, '59>>[{built_in impl Sized for &'57 Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_set_leave::{closure}<'57, '59>}, {impl FnOnce<(&'_0 Site,)> for verihook::ih_set_leave::{closure}<'_0, '_1>}<'57, '59>, {built_in impl Destruct for verihook::ih_set_leave::{closure}<'57, '59>}](move _4, move _6) -> bb2 (unwind: bb4);"⟩,
-  ⟨"core::result::unwrap_or_else", [3, 4], "storage_dead(_6); storage_dead(_4); storage_live(_8); _8 = verihook::ih_set_leave::{closure#1} {  }; _0 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::unwrap_or_else<i32, i32, verihook::ih_set_leave::{closure#1}>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_set_leave::{closure#1}}, {impl FnOnce<(i32,)> for verihook::ih_set_leave::{closure#1}}, {built_in impl Destruct for verihook::ih_set_leave::{closure#1}}](move _3, move _8) -> bb3 (unwind: bb4);"⟩,
-  ⟨"Return", [], "storage_dead(_8); storage_dead(_3); return;"⟩,
+  ⟨"verihook::find", [1, 4], "storage_live(_0); storage_live(set); storage_live(_4); _4 = &leave; set = verihook::ih_set_leave::{closure} { _0: move _4 }; storage_dead(_4); fake_read(set); storage_live(_5); storage_live(_6); storage_live(_7); _7 = copy handle; _6 = verihook::find(move _7) -> bb1 (unwind: bb4);"⟩,
+  ⟨"core::result::and_then", [2, 4], "storage_dead(_7); storage_live(_8); _8 = copy set; _5 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<&'57 Site, i32, i32, verihook::ih_set_leave::{closure}<'58>>[{built_in impl Sized for &'57 Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_set_leave::{closure}<'58>}, {impl FnOnce<(&'_1 Site,)> for verihook::ih_set_leave::{closure}<'_0>}<'58, '57>, {built_in impl Destruct for verihook::ih_set_leave::{closure}<'58>}](move _6, move _8) -> bb2 (unwind: bb4);"⟩,
+  ⟨"core::result::unwrap_or_else", [3, 4], "storage_dead(_8); storage_dead(_6); storage_live(_9); _9 = verihook::ih_set_leave::{closure#1} {  }; _0 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::unwrap_or_else<i32, i32, verihook::ih_set_leave::{closure#1}>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::ih_set_leave::{closure#1}}, {impl FnOnce<(i32,)> for verihook::ih_set_leave::{closure#1}}, {built_in impl Destruct for verihook::ih_set_leave::{closure#1}}](move _5, move _9) -> bb3 (unwind: bb4);"⟩,
+  ⟨"Return", [], "storage_dead(_9); storage_dead(_5); storage_dead(set); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:449 verihook::ih_set_leave::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
-def «ih_set_leave_call_once» : Body := ⟨[
-  ⟨"verihook::check_leave", [1, 10], "storage_live(_0); storage_live(s); storage_live(_7); s = noretag move tupled_args._0; storage_live(_4); storage_live(_5); storage_live(_6); _6 = copy (*_1._0); _5 = verihook::check_leave(move _6) -> bb1 (unwind: bb10);"⟩,
+-- src/lib.rs:448 verihook::ih_set_leave::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «ih_set_leave_call» : Body := ⟨[
+  ⟨"verihook::check_leave", [1, 10], "storage_live(_0); storage_live(s); storage_live(_7); s = noretag move tupled_args._0; storage_live(_4); storage_live(_5); storage_live(_6); _6 = copy (*(*_1)._0); _5 = verihook::check_leave(move _6) -> bb1 (unwind: bb10);"⟩,
   ⟨"core::result::branch", [2, 10], "storage_dead(_6); _4 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _5) -> bb2 (unwind: bb10);"⟩,
   ⟨"Switch", [3, 6, 9], "storage_dead(_5); _7 = @discriminant(_4); switch move _7 -> 0isize: bb3, 1isize: bb6, otherwise: bb9;"⟩,
-  ⟨"verihook::callback_ptr", [4, 10], "storage_live(val); val = copy (_4 as variant ControlFlow::Continue)._0; storage_dead(val); storage_dead(_4); storage_live(_11); storage_live(_12); _12 = &(*s).leave; storage_live(_13); storage_live(_14); _14 = copy (*_1._0); _13 = callback_ptr(move _14) -> bb4 (unwind: bb10);"⟩,
-  ⟨"core::sync::atomic::store", [5, 10], "storage_dead(_14); storage_live(_15); _15 = core::sync::atomic::Ordering::Release {  }; _11 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::store<'12, ()>[{built_in impl Sized for ()}](move _12, move _13, move _15) -> bb5 (unwind: bb10);"⟩,
+  ⟨"verihook::callback_ptr", [4, 10], "storage_live(val); val = copy (_4 as variant ControlFlow::Continue)._0; storage_dead(val); storage_dead(_4); storage_live(_11); storage_live(_12); _12 = &(*s).leave; storage_live(_13); storage_live(_14); _14 = copy (*(*_1)._0); _13 = callback_ptr(move _14) -> bb4 (unwind: bb10);"⟩,
+  ⟨"core::sync::atomic::store", [5, 10], "storage_dead(_14); storage_live(_15); _15 = core::sync::atomic::Ordering::Release {  }; _11 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::store<'13, ()>[{built_in impl Sized for ()}](move _12, move _13, move _15) -> bb5 (unwind: bb10);"⟩,
   ⟨"Goto", [8], "storage_dead(_15); storage_dead(_13); storage_dead(_12); storage_dead(_11); _0 = core::result::Result::Ok { _0: const 0i32 }; goto bb8;"⟩,
   ⟨"core::result::from_residual", [7, 10], "storage_live(residual); residual = copy (_4 as variant ControlFlow::Break)._0; storage_live(_9); _9 = copy residual; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _9) -> bb7 (unwind: bb10);"⟩,
   ⟨"Goto", [8], "storage_dead(_9); storage_dead(residual); storage_dead(_4); goto bb8;"⟩,
@@ -7088,7 +7146,19 @@ def «ih_set_leave_call_once» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_4); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:454 verihook::ih_set_leave::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:448 verihook::ih_set_leave::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «ih_set_leave_call_mut» : Body := ⟨[
+  ⟨"verihook::ih_set_leave::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(&'_1 Site,)> for verihook::ih_set_leave::{closure}<'_0>}::call<'_0, '_1, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:448 verihook::ih_set_leave::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+def «ih_set_leave_call_once» : Body := ⟨[
+  ⟨"verihook::ih_set_leave::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(&'_1 Site,)> for verihook::ih_set_leave::{closure}<'_0>}::call_mut<'_0, '_1, '20>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
+
+-- src/lib.rs:453 verihook::ih_set_leave::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «ih_set_leave_call_once_2» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; _0 = copy e; return;"⟩], by decide +kernel⟩
 
@@ -7099,7 +7169,7 @@ def «os_NR» : Body := ⟨[
   ⟨"Goto", [3], "_0 = read INTEL_NR; goto bb3;"⟩,
   ⟨"Return", [], "storage_dead(_1); return;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:97 verihook::os::apply (DarwinX86, DarwinArm)
+-- src/darwin.rs:101 verihook::os::apply (DarwinX86, DarwinArm)
 def «os_apply» : Body := ⟨[
   ⟨"verihook::engine::abi::flags", [1, 6], "storage_live(_0); storage_live(mask); storage_live(_5); storage_live(_6); _6 = &(*p); _5 = flags<'10>(move _6) -> bb1 (unwind: bb6);"⟩,
   ⟨"verihook::engine::abi::mach_protection", [2, 6], "storage_dead(_6); storage_live(_7); _7 = copy copy; mask = mach_protection(move _5, move _7) -> bb2 (unwind: bb6);"⟩,
@@ -7109,7 +7179,7 @@ def «os_apply» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_14); storage_dead(_12); storage_dead(_10); storage_dead(_9); storage_dead(_8); storage_dead(mask); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/linux.rs:251 verihook::os::aux_value (LinuxX86, LinuxArm)
+-- src/linux.rs:249 verihook::os::aux_value (LinuxX86, LinuxArm)
 def «os_aux_value» : Body := ⟨[
   ⟨"core::mem::size_of_val", [1, 20], "storage_live(_0); storage_live(_14); storage_live(_30); storage_live(_31); storage_live(data); data = [const 0usize; 128usize]; fake_read(data); storage_live(bytes); storage_live(_4); storage_live(_5); _5 = &data; _4 = &(*_5); bytes = size_of_val<'56, [usize; 128usize]>[{built_in impl MetaSized for [usize; 128usize]}](move _4) -> bb1 (unwind: bb20);"⟩,
   ⟨"verihook::os::with_proc", [2, 20], "storage_dead(_4); fake_read(bytes); storage_dead(_5); storage_live(n); storage_live(_7); storage_live(_8); storage_live(_9); storage_live(_10); _10 = &verihook::os::aux_value::{promoted_const} with_metadata(const 16usize); _9 = &(*_10) with_metadata(read _10.metadata); storage_live(_11); storage_live(_12); _12 = &mut data; storage_live(_13); _13 = &bytes; _11 = verihook::os::aux_value::{closure} { _0: move _12, _1: move _13 }; storage_dead(_13); storage_dead(_12); _8 = with_proc<'119, usize, verihook::os::aux_value::{closure}<'83, '84>>[{built_in impl Sized for usize}, {built_in impl Sized for verihook::os::aux_value::{closure}<'83, '84>}, {impl FnOnce<(usize,)> for verihook::os::aux_value::{closure}<'_0, '_1>}<'83, '84>](move _9, move _11) -> bb2 (unwind: bb20);"⟩,
@@ -7133,7 +7203,7 @@ def «os_aux_value» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_7); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/linux.rs:254 verihook::os::aux_value::call_once (LinuxX86, LinuxArm)
+-- src/linux.rs:252 verihook::os::aux_value::call_once (LinuxX86, LinuxArm)
 def «os_aux_value_call_once» : Body := ⟨[
   ⟨"Goto", [1], "storage_live(_0); storage_live(fd); storage_live(_18); fd = noretag move tupled_args._0; goto bb1;"⟩,
   ⟨"core::slice::as_mut_ptr", [2, 12], "storage_live(rc); storage_live(_5); _5 = Sys::Read {  }; storage_live(_6); storage_live(_7); _7 = copy fd; storage_live(_8); storage_live(_9); storage_live(_10); storage_live(_11); _11 = &two-phase-mut (*_1._0); _10 = unsize_cast<&'7 mut [usize], 128usize>(move _11); storage_dead(_11); _9 = core::slice::{[T]}::as_mut_ptr<'11, usize>[{built_in impl Sized for usize}](move _10) -> bb2 (unwind: bb12);"⟩,
@@ -7190,7 +7260,7 @@ def «os_bti_call_once» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:140 verihook::os::candidates (DarwinX86, DarwinArm)
+-- src/darwin.rs:144 verihook::os::candidates (DarwinX86, DarwinArm)
 def «os_candidates» : Body := ⟨[
   ⟨"verihook::os::vm", [1, 32], "storage_live(_0); storage_live(_7); storage_live(_18); storage_live(_40); storage_live(vm); storage_live(_5); storage_live(_6); _6 = vm() -> bb1 (unwind: bb32);"⟩,
   ⟨"core::result::branch", [2, 32], "_5 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _6) -> bb2 (unwind: bb32);"⟩,
@@ -7228,43 +7298,37 @@ def «os_candidates» : Body := ⟨[
 
 -- src/linux.rs:234 verihook::os::candidates (LinuxX86, LinuxArm)
 def «os_candidates_2» : Body := ⟨[
-  ⟨"core::num::checked_add", [1, 19], "storage_live(_0); storage_live(_17); storage_live(_33); storage_live(_43); storage_live(_8); storage_live(_9); _9 = [const 0usize; 64usize]; storage_live(_10); _10 = Option::None {  }; _8 = (move _9, const 0usize, const 0usize, move _10); storage_dead(_10); storage_dead(_9); storage_live(out); out = copy _8._0; storage_live(n); n = copy _8._1; storage_live(low); low = copy _8._2; storage_live(flags); flags = copy _8._3; storage_dead(_8); storage_live(end); storage_live(_12); storage_live(_13); storage_live(_14); storage_live(_15); _15 = copy target; storage_live(_16); _16 = copy len; _14 = core::num::{usize}::checked_add(move _15, move _16) -> bb1 (unwind: bb19);"⟩,
-  ⟨"core::option::ok_or", [2, 19], "storage_dead(_16); storage_dead(_15); _13 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _14, read EOPNOTSUPP) -> bb2 (unwind: bb19);"⟩,
-  ⟨"core::result::branch", [3, 19], "storage_dead(_14); _12 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _13) -> bb3 (unwind: bb19);"⟩,
-  ⟨"Switch", [4, 14, 18], "storage_dead(_13); _17 = @discriminant(_12); switch move _17 -> 0isize: bb4, 1isize: bb14, otherwise: bb18;"⟩,
-  ⟨"verihook::os::each_line", [5, 19], "storage_live(val_20); val_20 = copy (_12 as variant ControlFlow::Continue)._0; end = copy val_20; storage_dead(val_20); fake_read(end); storage_dead(_12); storage_live(_21); storage_live(_22); storage_live(_23); storage_live(_24); _24 = &verihook::os::candidates::{promoted_const#2} with_metadata(const 16usize); _23 = &(*_24) with_metadata(read _24.metadata); storage_live(_25); storage_live(_26); _26 = &target; storage_live(_27); _27 = &end; storage_live(_28); _28 = &mut flags; storage_live(_29); _29 = &mut n; storage_live(_30); _30 = &mut out; storage_live(_31); _31 = &page; storage_live(_32); _32 = &mut low; _25 = verihook::os::candidates::{closure} { _0: move _26, _1: move _27, _2: move _28, _3: move _29, _4: move _30, _5: move _31, _6: move _32 }; storage_dead(_32); storage_dead(_31); storage_dead(_30); storage_dead(_29); storage_dead(_28); storage_dead(_27); storage_dead(_26); _22 = each_line<'242, verihook::os::candidates::{closure}<'119, '120, '121, '122, '123, '124, '125>>[{built_in impl Sized for verihook::os::candidates::{closure}<'119, '120, '121, '122, '123, '124, '125>}, for<'_0_1> {impl FnMut<(&'_7 [u8], bool)> for verihook::os::candidates::{closure}<'_0, '_1, '_2, '_3, '_4, '_5, '_6>}<'119, '120, '121, '122, '123, '124, '125, '154>](move _23, move _25) -> bb5 (unwind: bb19);"⟩,
-  ⟨"core::result::branch", [6, 19], "storage_dead(_25); storage_dead(_23); _21 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _22) -> bb6 (unwind: bb19);"⟩,
-  ⟨"Switch", [7, 11, 13], "storage_dead(_22); _33 = @discriminant(_21); switch move _33 -> 0isize: bb7, 1isize: bb11, otherwise: bb13;"⟩,
-  ⟨"core::option::eq", [8, 19], "storage_live(val_36); val_36 = copy (_21 as variant ControlFlow::Continue)._0; storage_dead(val_36); storage_dead(_24); storage_dead(_21); storage_live(_37); storage_live(_38); _38 = &flags; storage_live(_39); _43 = read verihook::os::candidates::{promoted_const}; _39 = &(*_43); _37 = impl_PartialEq_Option_for_Option::eq<'250, '251, usize>[{built_in impl Sized for usize}, impl_PartialEq_usize_for_usize](move _38, move _39) -> bb8 (unwind: bb19);"⟩,
-  ⟨"Switch", [9, 10], "if move _37 -> bb9 else -> bb10;"⟩,
-  ⟨"Goto", [17], "storage_dead(_39); storage_dead(_38); storage_dead(_37); storage_live(_40); storage_live(_41); _41 = copy out; storage_live(_42); _42 = copy n; _40 = (move _41, move _42); storage_dead(_42); storage_dead(_41); _0 = core::result::Result::Ok { _0: move _40 }; storage_dead(_40); storage_dead(end); storage_dead(flags); storage_dead(low); storage_dead(n); storage_dead(out); goto bb17;"⟩,
-  ⟨"Goto", [16], "storage_dead(_39); storage_dead(_38); _0 = core::result::Result::Err { _0: read EOPNOTSUPP }; storage_dead(_37); goto bb16;"⟩,
-  ⟨"core::result::from_residual", [12, 19], "storage_live(residual_34); residual_34 = copy (_21 as variant ControlFlow::Break)._0; storage_live(_35); _35 = copy residual_34; _0 = impl_FromResidual_Result_for_Result::from_residual<([usize; 64usize], usize), i32, i32>[{built_in impl Sized for ([usize; 64usize], usize)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _35) -> bb12 (unwind: bb19);"⟩,
-  ⟨"Goto", [16], "storage_dead(_35); storage_dead(residual_34); storage_dead(_24); storage_dead(_21); goto bb16;"⟩,
+  ⟨"core::num::checked_add", [1, 21], "storage_live(_0); storage_live(_17); storage_live(_33); storage_live(_8); storage_live(_9); _9 = [const 0usize; 64usize]; storage_live(_10); _10 = copy target; _8 = (move _9, const 0usize, const 0usize, move _10); storage_dead(_10); storage_dead(_9); storage_live(out); out = copy _8._0; storage_live(n); n = copy _8._1; storage_live(low); low = copy _8._2; storage_live(cov); cov = copy _8._3; storage_dead(_8); storage_live(end); storage_live(_12); storage_live(_13); storage_live(_14); storage_live(_15); _15 = copy target; storage_live(_16); _16 = copy len; _14 = core::num::{usize}::checked_add(move _15, move _16) -> bb1 (unwind: bb21);"⟩,
+  ⟨"core::option::ok_or", [2, 21], "storage_dead(_16); storage_dead(_15); _13 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _14, read EOPNOTSUPP) -> bb2 (unwind: bb21);"⟩,
+  ⟨"core::result::branch", [3, 21], "storage_dead(_14); _12 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _13) -> bb3 (unwind: bb21);"⟩,
+  ⟨"Switch", [4, 16, 20], "storage_dead(_13); _17 = @discriminant(_12); switch move _17 -> 0isize: bb4, 1isize: bb16, otherwise: bb20;"⟩,
+  ⟨"verihook::os::each_line", [5, 21], "storage_live(val_20); val_20 = copy (_12 as variant ControlFlow::Continue)._0; end = copy val_20; storage_dead(val_20); fake_read(end); storage_dead(_12); storage_live(_21); storage_live(_22); storage_live(_23); storage_live(_24); _24 = &verihook::os::candidates::{promoted_const} with_metadata(const 16usize); _23 = &(*_24) with_metadata(read _24.metadata); storage_live(_25); storage_live(_26); _26 = &mut cov; storage_live(_27); _27 = &end; storage_live(_28); _28 = &mut n; storage_live(_29); _29 = &mut out; storage_live(_30); _30 = &target; storage_live(_31); _31 = &page; storage_live(_32); _32 = &mut low; _25 = verihook::os::candidates::{closure} { _0: move _26, _1: move _27, _2: move _28, _3: move _29, _4: move _30, _5: move _31, _6: move _32 }; storage_dead(_32); storage_dead(_31); storage_dead(_30); storage_dead(_29); storage_dead(_28); storage_dead(_27); storage_dead(_26); _22 = each_line<'237, verihook::os::candidates::{closure}<'114, '115, '116, '117, '118, '119, '120>>[{built_in impl Sized for verihook::os::candidates::{closure}<'114, '115, '116, '117, '118, '119, '120>}, for<'_0_1> {impl FnMut<(&'_7 [u8], bool)> for verihook::os::candidates::{closure}<'_0, '_1, '_2, '_3, '_4, '_5, '_6>}<'114, '115, '116, '117, '118, '119, '120, '149>](move _23, move _25) -> bb5 (unwind: bb21);"⟩,
+  ⟨"core::result::branch", [6, 21], "storage_dead(_25); storage_dead(_23); _21 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _22) -> bb6 (unwind: bb21);"⟩,
+  ⟨"Switch", [7, 13, 15], "storage_dead(_22); _33 = @discriminant(_21); switch move _33 -> 0isize: bb7, 1isize: bb13, otherwise: bb15;"⟩,
+  ⟨"Switch", [8, 11], "storage_live(val_36); val_36 = copy (_21 as variant ControlFlow::Continue)._0; storage_dead(val_36); storage_dead(_24); storage_dead(_21); storage_live(_37); storage_live(_38); _38 = copy target; storage_live(_39); _39 = copy end; _37 = move _38 < move _39; if move _37 -> bb8 else -> bb11;"⟩,
+  ⟨"Switch", [9, 10], "storage_dead(_39); storage_dead(_38); storage_live(_40); storage_live(_41); _41 = copy cov; storage_live(_42); _42 = copy end; _40 = move _41 == move _42; if move _40 -> bb9 else -> bb10;"⟩,
+  ⟨"Goto", [19], "storage_dead(_42); storage_dead(_41); storage_dead(_40); storage_dead(_37); storage_live(_43); storage_live(_44); _44 = copy out; storage_live(_45); _45 = copy n; _43 = (move _44, move _45); storage_dead(_45); storage_dead(_44); _0 = core::result::Result::Ok { _0: move _43 }; storage_dead(_43); storage_dead(end); storage_dead(cov); storage_dead(low); storage_dead(n); storage_dead(out); goto bb19;"⟩,
+  ⟨"Goto", [12], "storage_dead(_42); storage_dead(_41); goto bb12;"⟩,
+  ⟨"Goto", [12], "storage_dead(_39); storage_dead(_38); goto bb12;"⟩,
+  ⟨"Goto", [18], "_0 = core::result::Result::Err { _0: read EOPNOTSUPP }; storage_dead(_40); storage_dead(_37); goto bb18;"⟩,
+  ⟨"core::result::from_residual", [14, 21], "storage_live(residual_34); residual_34 = copy (_21 as variant ControlFlow::Break)._0; storage_live(_35); _35 = copy residual_34; _0 = impl_FromResidual_Result_for_Result::from_residual<([usize; 64usize], usize), i32, i32>[{built_in impl Sized for ([usize; 64usize], usize)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _35) -> bb14 (unwind: bb21);"⟩,
+  ⟨"Goto", [18], "storage_dead(_35); storage_dead(residual_34); storage_dead(_24); storage_dead(_21); goto bb18;"⟩,
   ⟨"UndefinedBehavior", [], "fake_read(_21); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [15, 19], "storage_live(residual_18); residual_18 = copy (_12 as variant ControlFlow::Break)._0; storage_live(_19); _19 = copy residual_18; _0 = impl_FromResidual_Result_for_Result::from_residual<([usize; 64usize], usize), i32, i32>[{built_in impl Sized for ([usize; 64usize], usize)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _19) -> bb15 (unwind: bb19);"⟩,
-  ⟨"Goto", [16], "storage_dead(_19); storage_dead(residual_18); storage_dead(_12); goto bb16;"⟩,
-  ⟨"Goto", [17], "storage_dead(end); storage_dead(flags); storage_dead(low); storage_dead(n); storage_dead(out); goto bb17;"⟩,
+  ⟨"core::result::from_residual", [17, 21], "storage_live(residual_18); residual_18 = copy (_12 as variant ControlFlow::Break)._0; storage_live(_19); _19 = copy residual_18; _0 = impl_FromResidual_Result_for_Result::from_residual<([usize; 64usize], usize), i32, i32>[{built_in impl Sized for ([usize; 64usize], usize)}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _19) -> bb17 (unwind: bb21);"⟩,
+  ⟨"Goto", [18], "storage_dead(_19); storage_dead(residual_18); storage_dead(_12); goto bb18;"⟩,
+  ⟨"Goto", [19], "storage_dead(end); storage_dead(cov); storage_dead(low); storage_dead(n); storage_dead(out); goto bb19;"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "fake_read(_12); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/linux.rs:247 verihook::os::candidates::PromotedConst (LinuxX86, LinuxArm)
-def «os_candidates_PromotedConst» : Body := ⟨[
-  ⟨"Return", [], "storage_live(_0); storage_live(_1); _1 = Option::Some { _0: read RX }; _0 = &_1; return;"⟩], by decide +kernel⟩
-
 -- src/linux.rs:237 verihook::os::candidates::call_mut (LinuxX86, LinuxArm)
 def «os_candidates_call_mut» : Body := ⟨[
-  ⟨"verihook::engine::maps::parse_line", [1, 11], "storage_live(_0); storage_live(line); storage_live(_4); storage_live(_7); line = noretag move tupled_args._0; _4 = noretag move tupled_args._1; storage_live(_5); storage_live(_6); _6 = &(*line) with_metadata(read line.metadata); _5 = parse_line<'18>(move _6) -> bb1 (unwind: bb11);"⟩,
-  ⟨"Switch", [2, 10], "storage_dead(_6); _7 = @discriminant(_5); switch move _7 -> 1isize: bb2, otherwise: bb10;"⟩,
-  ⟨"Switch", [3, 6], "storage_live(a); a = copy (_5 as variant Option::Some)._0._0; storage_live(z); z = copy (_5 as variant Option::Some)._0._1; storage_live(p); p = copy (_5 as variant Option::Some)._0._2; storage_live(_11); storage_live(_12); _12 = copy a; storage_live(_13); _13 = copy (*(*_1)._0); _11 = move _12 <= move _13; if move _11 -> bb3 else -> bb6;"⟩,
-  ⟨"Switch", [4, 5], "storage_dead(_13); storage_dead(_12); storage_live(_14); storage_live(_15); _15 = copy (*(*_1)._1); storage_live(_16); _16 = copy z; _14 = move _15 <= move _16; if move _14 -> bb4 else -> bb5;"⟩,
-  ⟨"Goto", [7], "storage_dead(_16); storage_dead(_15); storage_live(_17); storage_live(_18); _18 = copy p; _17 = Option::Some { _0: move _18 }; storage_dead(_18); (*(*_1)._2) = move _17; storage_dead(_17); goto bb7;"⟩,
-  ⟨"Goto", [7], "storage_dead(_16); storage_dead(_15); goto bb7;"⟩,
-  ⟨"Goto", [7], "storage_dead(_13); storage_dead(_12); goto bb7;"⟩,
-  ⟨"verihook::engine::layout::candidate", [8, 11], "storage_dead(_14); storage_dead(_11); storage_live(_19); storage_live(_20); storage_live(_21); _21 = &mut (*(*_1)._4); _20 = &two-phase-mut (*_21); storage_live(_22); _22 = copy (*(*_1)._3); storage_live(_23); _23 = copy (*(*_1)._0); storage_live(_24); _24 = copy (*(*_1)._5); storage_live(_25); _25 = copy (*(*_1)._6); storage_live(_26); _26 = copy a; _19 = candidate<'33>(move _20, move _22, move _23, move _24, read verihook::ARM, move _25, move _26) -> bb8 (unwind: bb11);"⟩,
-  ⟨"verihook::engine::layout::larger", [9, 11], "storage_dead(_26); storage_dead(_25); storage_dead(_24); storage_dead(_23); storage_dead(_22); storage_dead(_20); (*(*_1)._3) = move _19; storage_dead(_19); storage_dead(_21); storage_live(_27); storage_live(_28); _28 = copy (*(*_1)._6); storage_live(_29); _29 = copy z; _27 = larger(move _28, move _29) -> bb9 (unwind: bb11);"⟩,
-  ⟨"Goto", [10], "storage_dead(_29); storage_dead(_28); (*(*_1)._6) = move _27; storage_dead(_27); storage_dead(p); storage_dead(z); storage_dead(a); goto bb10;"⟩,
+  ⟨"verihook::engine::maps::parse_line", [1, 7], "storage_live(_0); storage_live(line); storage_live(_4); storage_live(_7); line = noretag move tupled_args._0; _4 = noretag move tupled_args._1; storage_live(_5); storage_live(_6); _6 = &(*line) with_metadata(read line.metadata); _5 = parse_line<'18>(move _6) -> bb1 (unwind: bb7);"⟩,
+  ⟨"Switch", [2, 6], "storage_dead(_6); _7 = @discriminant(_5); switch move _7 -> 1isize: bb2, otherwise: bb6;"⟩,
+  ⟨"verihook::engine::maps::cover", [3, 7], "storage_live(a); a = copy (_5 as variant Option::Some)._0._0; storage_live(z); z = copy (_5 as variant Option::Some)._0._1; storage_live(p); p = copy (_5 as variant Option::Some)._0._2; storage_live(_11); storage_live(_12); _12 = copy (*(*_1)._0); storage_live(_13); _13 = copy (*(*_1)._1); storage_live(_14); _14 = copy a; storage_live(_15); _15 = copy z; storage_live(_16); _16 = copy p; _11 = cover(move _12, move _13, move _14, move _15, move _16, read RX) -> bb3 (unwind: bb7);"⟩,
+  ⟨"verihook::engine::layout::candidate", [4, 7], "storage_dead(_16); storage_dead(_15); storage_dead(_14); storage_dead(_13); storage_dead(_12); (*(*_1)._0) = move _11; storage_dead(_11); storage_live(_17); storage_live(_18); storage_live(_19); _19 = &mut (*(*_1)._3); _18 = &two-phase-mut (*_19); storage_live(_20); _20 = copy (*(*_1)._2); storage_live(_21); _21 = copy (*(*_1)._4); storage_live(_22); _22 = copy (*(*_1)._5); storage_live(_23); _23 = copy (*(*_1)._6); storage_live(_24); _24 = copy a; _17 = candidate<'32>(move _18, move _20, move _21, move _22, read verihook::ARM, move _23, move _24) -> bb4 (unwind: bb7);"⟩,
+  ⟨"verihook::engine::layout::larger", [5, 7], "storage_dead(_24); storage_dead(_23); storage_dead(_22); storage_dead(_21); storage_dead(_20); storage_dead(_18); (*(*_1)._2) = move _17; storage_dead(_17); storage_dead(_19); storage_live(_25); storage_live(_26); _26 = copy (*(*_1)._6); storage_live(_27); _27 = copy z; _25 = larger(move _26, move _27) -> bb5 (unwind: bb7);"⟩,
+  ⟨"Goto", [6], "storage_dead(_27); storage_dead(_26); (*(*_1)._6) = move _25; storage_dead(_25); storage_dead(p); storage_dead(z); storage_dead(a); goto bb6;"⟩,
   ⟨"Return", [], "storage_dead(_5); _0 = core::result::Result::Ok { _0: const false }; return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
@@ -7541,11 +7605,11 @@ def «os_map_2» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:158 verihook::os::mask_signals (DarwinX86, DarwinArm)
+-- src/darwin.rs:162 verihook::os::mask_signals (DarwinX86, DarwinArm)
 def «os_mask_signals» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); _0 = core::result::Result::Err { _0: read EOPNOTSUPP }; return;"⟩], by decide +kernel⟩
 
--- src/linux.rs:288 verihook::os::mask_signals (LinuxX86, LinuxArm)
+-- src/linux.rs:286 verihook::os::mask_signals (LinuxX86, LinuxArm)
 def «os_mask_signals_2» : Body := ⟨[
   ⟨"verihook::engine::abi::signal_args", [1, 4], "storage_live(_0); storage_live(_13); storage_live(all); storage_live(_3); storage_live(_4); _13 = read verihook::os::mask_signals::{promoted_const}<'5>; _4 = &(*_13); _3 = &raw const (*_4); all = cast_expose<usize>(move _3); storage_dead(_3); fake_read(all); storage_dead(_4); storage_live(args); storage_live(_6); _6 = copy all; storage_live(_7); storage_live(_8); _8 = &raw mut (*old_mask); _7 = cast_expose<usize>(move _8); storage_dead(_8); args = signal_args(read SIG_BLOCK, move _6, move _7) -> bb1 (unwind: bb4);"⟩,
   ⟨"verihook::os::sys", [2, 4], "storage_dead(_7); storage_dead(_6); fake_read(args); storage_live(_9); storage_live(_10); storage_live(_11); _11 = Sys::Mask {  }; storage_live(_12); _12 = copy args; _10 = sys(move _11, move _12) -> bb2 (unwind: bb4);"⟩,
@@ -7553,7 +7617,7 @@ def «os_mask_signals_2» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_9); storage_dead(args); storage_dead(all); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/linux.rs:289 verihook::os::mask_signals::PromotedConst (LinuxX86, LinuxArm)
+-- src/linux.rs:287 verihook::os::mask_signals::PromotedConst (LinuxX86, LinuxArm)
 def «os_mask_signals_PromotedConst» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_1); _1 = read ALL_SIGNALS; _0 = &_1; return;"⟩], by decide +kernel⟩
 
@@ -7561,7 +7625,7 @@ def «os_mask_signals_PromotedConst» : Body := ⟨[
 def «os_pac» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); _0 = core::result::Result::Ok { _0: const true }; return;"⟩], by decide +kernel⟩
 
--- src/linux.rs:272 verihook::os::pac (LinuxArm)
+-- src/linux.rs:270 verihook::os::pac (LinuxArm)
 def «os_pac_2» : Body := ⟨[
   ⟨"verihook::os::aux_value", [1, 8], "storage_live(_0); storage_live(_6); storage_live(_1); storage_live(_2); storage_live(_3); storage_live(_4); storage_live(_5); _5 = aux_value(read AT_HWCAP) -> bb1 (unwind: bb8);"⟩,
   ⟨"core::result::branch", [2, 8], "_4 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _5) -> bb2 (unwind: bb8);"⟩,
@@ -7579,7 +7643,7 @@ def «os_page_size» : Body := ⟨[
   ⟨"Return", [], "_1 = cast<usize>(move _2); storage_dead(_2); _0 = core::result::Result::Ok { _0: move _1 }; storage_dead(_1); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/linux.rs:267 verihook::os::page_size (LinuxX86, LinuxArm)
+-- src/linux.rs:265 verihook::os::page_size (LinuxX86, LinuxArm)
 def «os_page_size_2» : Body := ⟨[
   ⟨"verihook::os::aux_value", [1, 2], "storage_live(_0); _0 = aux_value(read AT_PAGESZ) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
@@ -7587,30 +7651,33 @@ def «os_page_size_2» : Body := ⟨[
 
 -- src/darwin.rs:90 verihook::os::perms (DarwinX86, DarwinArm)
 def «os_perms» : Body := ⟨[
-  ⟨"verihook::os::region", [1, 21], "storage_live(_0); storage_live(_12); storage_live(_22); storage_live(_7); storage_live(_8); storage_live(_9); storage_live(_10); _10 = &(*self); storage_live(_11); _11 = copy addr; _9 = verihook::os::{Vm}::region<'6>(move _10, move _11) -> bb1 (unwind: bb21);"⟩,
-  ⟨"core::result::branch", [2, 21], "storage_dead(_11); storage_dead(_10); _8 = impl_Try_for_Result::branch<(usize, usize, usize), i32>[{built_in impl Sized for (usize, usize, usize)}, {built_in impl Sized for i32}](move _9) -> bb2 (unwind: bb21);"⟩,
-  ⟨"Switch", [3, 17, 20], "storage_dead(_9); _12 = @discriminant(_8); switch move _12 -> 0isize: bb3, 1isize: bb17, otherwise: bb20;"⟩,
-  ⟨"core::num::checked_add", [4, 21], "storage_live(val_15); val_15 = copy (_8 as variant ControlFlow::Continue)._0; _7 = copy val_15; storage_dead(val_15); storage_live(lo); lo = copy _7._0; storage_live(hi); hi = copy _7._1; storage_live(flags); flags = copy _7._2; storage_dead(_8); storage_dead(_7); storage_live(end); storage_live(_17); storage_live(_18); storage_live(_19); storage_live(_20); _20 = copy addr; storage_live(_21); _21 = copy len; _19 = core::num::{usize}::checked_add(move _20, move _21) -> bb4 (unwind: bb21);"⟩,
-  ⟨"core::option::ok_or", [5, 21], "storage_dead(_21); storage_dead(_20); _18 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _19, read ERANGE) -> bb5 (unwind: bb21);"⟩,
-  ⟨"core::result::branch", [6, 21], "storage_dead(_19); _17 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _18) -> bb6 (unwind: bb21);"⟩,
-  ⟨"Switch", [7, 13, 16], "storage_dead(_18); _22 = @discriminant(_17); switch move _22 -> 0isize: bb7, 1isize: bb13, otherwise: bb16;"⟩,
-  ⟨"Switch", [8, 11], "storage_live(val_25); val_25 = copy (_17 as variant ControlFlow::Continue)._0; end = copy val_25; storage_dead(val_25); fake_read(end); storage_dead(_17); storage_live(_26); storage_live(_27); _27 = copy lo; storage_live(_28); _28 = copy addr; _26 = move _27 <= move _28; if move _26 -> bb8 else -> bb11;"⟩,
-  ⟨"Switch", [9, 10], "storage_dead(_28); storage_dead(_27); storage_live(_29); storage_live(_30); _30 = copy end; storage_live(_31); _31 = copy hi; _29 = move _30 <= move _31; if move _29 -> bb9 else -> bb10;"⟩,
-  ⟨"Goto", [19], "storage_dead(_31); storage_dead(_30); storage_dead(_29); storage_dead(_26); storage_live(_32); _32 = copy flags; _0 = core::result::Result::Ok { _0: move _32 }; storage_dead(_32); storage_dead(end); storage_dead(flags); storage_dead(hi); storage_dead(lo); goto bb19;"⟩,
-  ⟨"Goto", [12], "storage_dead(_31); storage_dead(_30); goto bb12;"⟩,
-  ⟨"Goto", [12], "storage_dead(_28); storage_dead(_27); goto bb12;"⟩,
-  ⟨"Goto", [15], "_0 = core::result::Result::Err { _0: read EOPNOTSUPP }; storage_dead(_29); storage_dead(_26); goto bb15;"⟩,
-  ⟨"core::result::from_residual", [14, 21], "storage_live(residual_23); residual_23 = copy (_17 as variant ControlFlow::Break)._0; storage_live(_24); _24 = copy residual_23; _0 = impl_FromResidual_Result_for_Result::from_residual<usize, i32, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _24) -> bb14 (unwind: bb21);"⟩,
-  ⟨"Goto", [15], "storage_dead(_24); storage_dead(residual_23); storage_dead(_17); goto bb15;"⟩,
-  ⟨"Goto", [19], "storage_dead(end); storage_dead(flags); storage_dead(hi); storage_dead(lo); goto bb19;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_17); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [18, 21], "storage_live(residual_13); residual_13 = copy (_8 as variant ControlFlow::Break)._0; storage_live(_14); _14 = copy residual_13; _0 = impl_FromResidual_Result_for_Result::from_residual<usize, i32, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _14) -> bb18 (unwind: bb21);"⟩,
-  ⟨"Goto", [19], "storage_dead(_14); storage_dead(residual_13); storage_dead(_8); storage_dead(_7); goto bb19;"⟩,
+  ⟨"core::num::checked_add", [1, 24], "storage_live(_0); storage_live(_14); storage_live(_31); storage_live(_7); storage_live(_8); storage_live(_9); storage_live(_10); storage_live(_11); storage_live(_12); _12 = copy addr; storage_live(_13); _13 = copy len; _11 = core::num::{usize}::checked_add(move _12, move _13) -> bb1 (unwind: bb24);"⟩,
+  ⟨"core::option::ok_or", [2, 24], "storage_dead(_13); storage_dead(_12); _10 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _11, read ERANGE) -> bb2 (unwind: bb24);"⟩,
+  ⟨"core::result::branch", [3, 24], "storage_dead(_11); _9 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _10) -> bb3 (unwind: bb24);"⟩,
+  ⟨"Switch", [4, 20, 23], "storage_dead(_10); _14 = @discriminant(_9); switch move _14 -> 0isize: bb4, 1isize: bb20, otherwise: bb23;"⟩,
+  ⟨"Goto", [5], "storage_live(val_17); val_17 = copy (_9 as variant ControlFlow::Continue)._0; _8 = copy val_17; storage_dead(val_17); storage_live(_18); _18 = copy addr; storage_live(_19); _19 = Option::None {  }; _7 = (move _8, move _18, move _19); storage_dead(_19); storage_dead(_18); storage_dead(_8); storage_live(end); end = copy _7._0; storage_live(at); at = copy _7._1; storage_live(want); want = copy _7._2; storage_dead(_9); storage_dead(_7); goto bb5;"⟩,
+  ⟨"Switch", [6, 18], "storage_live(_20); storage_live(_21); _21 = copy at; storage_live(_22); _22 = copy end; _20 = move _21 < move _22; if move _20 -> bb6 else -> bb18;"⟩,
+  ⟨"verihook::os::region", [7, 24], "storage_dead(_22); storage_dead(_21); storage_live(_26); storage_live(_27); storage_live(_28); storage_live(_29); _29 = &(*self); storage_live(_30); _30 = copy at; _28 = verihook::os::{Vm}::region<'10>(move _29, move _30) -> bb7 (unwind: bb24);"⟩,
+  ⟨"core::result::branch", [8, 24], "storage_dead(_30); storage_dead(_29); _27 = impl_Try_for_Result::branch<(usize, usize, usize), i32>[{built_in impl Sized for (usize, usize, usize)}, {built_in impl Sized for i32}](move _28) -> bb8 (unwind: bb24);"⟩,
+  ⟨"Switch", [9, 14, 17], "storage_dead(_28); _31 = @discriminant(_27); switch move _31 -> 0isize: bb9, 1isize: bb14, otherwise: bb17;"⟩,
+  ⟨"core::option::get_or_insert", [10, 24], "storage_live(val_34); val_34 = copy (_27 as variant ControlFlow::Continue)._0; _26 = copy val_34; storage_dead(val_34); storage_live(lo); lo = copy _26._0; storage_live(hi); hi = copy _26._1; storage_live(f); f = copy _26._2; storage_dead(_27); storage_dead(_26); storage_live(next); storage_live(_36); _36 = copy at; storage_live(_37); _37 = copy end; storage_live(_38); _38 = copy lo; storage_live(_39); _39 = copy hi; storage_live(_40); _40 = copy f; storage_live(_41); storage_live(_42); storage_live(_43); _43 = &two-phase-mut want; storage_live(_44); _44 = copy f; _42 = get_or_insert<'14, usize>[{built_in impl Sized for usize}, {built_in impl Destruct for usize}](move _43, move _44) -> bb10 (unwind: bb24);"⟩,
+  ⟨"verihook::engine::maps::cover", [11, 24], "storage_dead(_44); storage_dead(_43); _41 = copy (*_42); next = cover(move _36, move _37, move _38, move _39, move _40, move _41) -> bb11 (unwind: bb24);"⟩,
+  ⟨"Switch", [12, 13], "storage_dead(_41); storage_dead(_40); storage_dead(_39); storage_dead(_38); storage_dead(_37); storage_dead(_36); fake_read(next); storage_dead(_42); storage_live(_45); storage_live(_46); _46 = copy next; storage_live(_47); _47 = copy at; _45 = move _46 > move _47; if move _45 -> bb12 else -> bb13;"⟩,
+  ⟨"Goto", [5], "storage_dead(_47); storage_dead(_46); storage_dead(_45); storage_live(_48); _48 = copy next; at = move _48; storage_dead(_48); storage_dead(next); storage_dead(f); storage_dead(hi); storage_dead(lo); storage_dead(_20); goto bb5;"⟩,
+  ⟨"Goto", [16], "storage_dead(_47); storage_dead(_46); _0 = core::result::Result::Err { _0: read EOPNOTSUPP }; storage_dead(_45); storage_dead(next); storage_dead(f); storage_dead(hi); storage_dead(lo); goto bb16;"⟩,
+  ⟨"core::result::from_residual", [15, 24], "storage_live(residual_32); residual_32 = copy (_27 as variant ControlFlow::Break)._0; storage_live(_33); _33 = copy residual_32; _0 = impl_FromResidual_Result_for_Result::from_residual<usize, i32, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _33) -> bb15 (unwind: bb24);"⟩,
+  ⟨"Goto", [16], "storage_dead(_33); storage_dead(residual_32); storage_dead(_27); storage_dead(_26); goto bb16;"⟩,
+  ⟨"Goto", [22], "storage_dead(_20); storage_dead(want); storage_dead(at); storage_dead(end); goto bb22;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_27); undefined_behavior;"⟩,
+  ⟨"core::option::ok_or", [19, 24], "storage_dead(_22); storage_dead(_21); storage_dead(_20); storage_live(_49); _49 = copy want; _0 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _49, read EOPNOTSUPP) -> bb19 (unwind: bb24);"⟩,
+  ⟨"Goto", [22], "storage_dead(_49); storage_dead(want); storage_dead(at); storage_dead(end); goto bb22;"⟩,
+  ⟨"core::result::from_residual", [21, 24], "storage_live(residual_15); residual_15 = copy (_9 as variant ControlFlow::Break)._0; storage_live(_16); _16 = copy residual_15; _0 = impl_FromResidual_Result_for_Result::from_residual<usize, i32, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _16) -> bb21 (unwind: bb24);"⟩,
+  ⟨"Goto", [22], "storage_dead(_16); storage_dead(residual_15); storage_dead(_8); storage_dead(_9); storage_dead(_7); goto bb22;"⟩,
   ⟨"Return", [], "return;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_8); undefined_behavior;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_9); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:136 verihook::os::perms (DarwinX86, DarwinArm)
+-- src/darwin.rs:140 verihook::os::perms (DarwinX86, DarwinArm)
 def «os_perms_2» : Body := ⟨[
   ⟨"verihook::os::vm", [1, 9], "storage_live(_0); storage_live(_7); storage_live(_3); storage_live(_4); storage_live(_5); storage_live(_6); _6 = vm() -> bb1 (unwind: bb9);"⟩,
   ⟨"core::result::branch", [2, 9], "_5 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _6) -> bb2 (unwind: bb9);"⟩,
@@ -7650,7 +7717,7 @@ def «os_perms_call_once» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:117 verihook::os::protect (DarwinX86, DarwinArm)
+-- src/darwin.rs:121 verihook::os::protect (DarwinX86, DarwinArm)
 def «os_protect» : Body := ⟨[
   ⟨"verihook::engine::abi::addr", [1, 31], "storage_live(_0); storage_live(_41); storage_live(_48); storage_live(_6); storage_live(_7); storage_live(_8); _8 = &p; _7 = addr<'22>(move _8) -> bb1 (unwind: bb31);"⟩,
   ⟨"verihook::engine::abi::size", [2, 31], "storage_dead(_8); storage_live(_9); storage_live(_10); _10 = &p; _9 = verihook::engine::abi::{VerifiedProtect}::size<'26>(move _10) -> bb2 (unwind: bb31);"⟩,
@@ -8521,7 +8588,7 @@ def «os_quiesce_status_call_once_3» : Body := ⟨[
 
 -- src/quiesce.rs:289 verihook::os::quiesce::with_quiesced_threads (LinuxX86, LinuxArm)
 def «os_quiesce_with_quiesced_threads» : Body := ⟨[
-  ⟨"verihook::os::quiesce::now", [1, 61], "storage_live(_0); storage_live(_8); storage_live(_51); storage_live(_86); storage_live(_87); storage_live(deadline); storage_live(_5); storage_live(_6); storage_live(_7); _7 = now() -> bb1 (unwind: bb61);"⟩,
+  ⟨"verihook::os::quiesce::now", [1, 61], "storage_live(_0); storage_live(_8); storage_live(_52); storage_live(_87); storage_live(_88); storage_live(deadline); storage_live(_5); storage_live(_6); storage_live(_7); _7 = now() -> bb1 (unwind: bb61);"⟩,
   ⟨"core::result::branch", [2, 61], "_6 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _7) -> bb2 (unwind: bb61);"⟩,
   ⟨"Switch", [3, 56, 60], "storage_dead(_7); _8 = @discriminant(_6); switch move _8 -> 0isize: bb3, 1isize: bb56, otherwise: bb60;"⟩,
   ⟨"core::num::saturating_add", [4, 61], "storage_live(val_11); val_11 = copy (_6 as variant ControlFlow::Continue)._0; _5 = copy val_11; storage_dead(val_11); deadline = core::num::{usize}::saturating_add(move _5, const 90000000usize) -> bb4 (unwind: bb61);"⟩,
@@ -8529,49 +8596,49 @@ def «os_quiesce_with_quiesced_threads» : Body := ⟨[
   ⟨"verihook::os::sys", [6, 61], "storage_dead(_17); storage_dead(_16); storage_live(_18); storage_live(_19); _19 = Sys::Tid {  }; storage_live(_20); _20 = [const 0usize; 6usize]; _18 = sys(move _19, move _20) -> bb6 (unwind: bb61);"⟩,
   ⟨"Switch", [7, 53], "storage_dead(_20); storage_dead(_19); _14 = (move _15, move _18); storage_dead(_18); storage_dead(_15); storage_live(pid); pid = copy _14._0; storage_live(me); me = copy _14._1; storage_dead(_14); storage_live(_21); storage_live(_22); _22 = copy pid; _21 = move _22 > const 0isize; if move _21 -> bb7 else -> bb53;"⟩,
   ⟨"Switch", [8, 52], "storage_dead(_22); storage_live(_23); storage_live(_24); _24 = copy me; _23 = move _24 > const 0isize; if move _23 -> bb8 else -> bb52;"⟩,
-  ⟨"core::sync::atomic::swap", [9, 61], "storage_dead(_24); storage_dead(_23); storage_dead(_21); storage_live(_25); storage_live(_26); storage_live(_27); _27 = &QUIESCE_LOCK; _26 = &(*_27); storage_live(_28); _28 = core::sync::atomic::Ordering::Acquire {  }; _25 = core::sync::atomic::{Atomic<bool>[{built_in impl Sized for bool}, impl_AtomicPrimitive_for_bool]}::swap<'27>(move _26, const true, move _28) -> bb9 (unwind: bb61);"⟩,
+  ⟨"core::sync::atomic::swap", [9, 61], "storage_dead(_24); storage_dead(_23); storage_dead(_21); storage_live(_25); storage_live(_26); storage_live(_27); _27 = &QUIESCE_LOCK; _26 = &(*_27); storage_live(_28); _28 = core::sync::atomic::Ordering::Acquire {  }; _25 = core::sync::atomic::{Atomic<bool>[{built_in impl Sized for bool}, impl_AtomicPrimitive_for_bool]}::swap<'28>(move _26, const true, move _28) -> bb9 (unwind: bb61);"⟩,
   ⟨"Switch", [10, 11], "if move _25 -> bb10 else -> bb11;"⟩,
   ⟨"Goto", [55], "storage_dead(_28); storage_dead(_26); storage_dead(_27); _0 = core::result::Result::Err { _0: read EBUSY }; storage_dead(_25); goto bb55;"⟩,
-  ⟨"Drop", [12, 50], "storage_dead(_28); storage_dead(_26); storage_dead(_27); storage_dead(_25); storage_live(_31); storage_live(_32); storage_live(_33); _33 = move commit_3; _32 = Option::Some { _0: move _33 }; conditional_drop[{built_in impl Destruct for T0}::drop_glue<'28>] _33 -> bb12 (unwind: bb50);"⟩,
-  ⟨"Drop", [13, 48], "storage_dead(_33); _31 = (const 64usize, move _32); conditional_drop[impl_Destruct_for_Option::drop_glue<'29, T0>[TraitClause0]] _32 -> bb13 (unwind: bb48);"⟩,
-  ⟨"Drop", [14, 46], "storage_dead(_32); storage_live(top); top = copy _31._0; storage_live(commit_30); commit_30 = move _31._1; conditional_drop[impl_Destruct_for_tuple::drop_glue<'31, usize, Option<T0>[TraitClause0]>[{built_in impl Sized for usize}]] _31 -> bb14 (unwind: bb46);"⟩,
+  ⟨"Drop", [12, 50], "storage_dead(_28); storage_dead(_26); storage_dead(_27); storage_dead(_25); storage_live(_31); storage_live(_32); storage_live(_33); _33 = move commit_3; _32 = Option::Some { _0: move _33 }; conditional_drop[{built_in impl Destruct for T0}::drop_glue<'29>] _33 -> bb12 (unwind: bb50);"⟩,
+  ⟨"Drop", [13, 48], "storage_dead(_33); _31 = (const 64usize, move _32); conditional_drop[impl_Destruct_for_Option::drop_glue<'30, T0>[TraitClause0]] _32 -> bb13 (unwind: bb48);"⟩,
+  ⟨"Drop", [14, 46], "storage_dead(_32); storage_live(top); top = copy _31._0; storage_live(commit_30); commit_30 = move _31._1; conditional_drop[impl_Destruct_for_tuple::drop_glue<'32, usize, Option<T0>[TraitClause0]>[{built_in impl Sized for usize}]] _31 -> bb14 (unwind: bb46);"⟩,
   ⟨"Goto", [15], "storage_dead(_31); storage_live(round); storage_live(_35); storage_live(_36); _36 = copy pid; _35 = cast<usize>(move _36); storage_dead(_36); storage_live(_37); storage_live(_38); _38 = copy me; _37 = cast<usize>(move _38); storage_dead(_38); storage_live(_39); _39 = copy deadline; round = Round { pid: move _35, me: move _37, sig: const 0usize, deadline: move _39, used: const 0usize, masked: const false }; storage_dead(_39); storage_dead(_37); storage_dead(_35); fake_read(round); goto bb15;"⟩,
-  ⟨"verihook::os::quiesce::install", [16, 46], "storage_live(_42); storage_live(_43); storage_live(_44); storage_live(_45); storage_live(_46); storage_live(_47); _47 = copy top; _46 = install(move _47) -> bb16 (unwind: bb46);"⟩,
-  ⟨"core::result::inspect_err", [17, 46], "storage_dead(_47); storage_live(_48); _48 = verihook::os::quiesce::with_quiesced_threads::{closure} {  }; _45 = inspect_err<(usize, [usize; 4usize]), i32, verihook::os::quiesce::with_quiesced_threads::{closure}<T0>[TraitClause0, TraitClause1]>[{built_in impl Sized for (usize, [usize; 4usize])}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::os::quiesce::with_quiesced_threads::{closure}<T0>[TraitClause0, TraitClause1]}, for<'_0_1> {impl FnOnce<(&'_0 i32,)> for verihook::os::quiesce::with_quiesced_threads::{closure}<T0>[TraitClause0, TraitClause1]}<'35, T0>[TraitClause0, TraitClause1], {built_in impl Destruct for verihook::os::quiesce::with_quiesced_threads::{closure}<T0>[TraitClause0, TraitClause1]}](move _46, move _48) -> bb17 (unwind: bb46);"⟩,
-  ⟨"core::result::map_err", [18, 46], "storage_dead(_48); storage_dead(_46); storage_live(_49); storage_live(_50); _50 = &top; _49 = verihook::os::quiesce::with_quiesced_threads::{closure#1} { _0: move _50 }; storage_dead(_50); _44 = map_err<(usize, [usize; 4usize]), i32, i32, verihook::os::quiesce::with_quiesced_threads::{closure#1}<'51, T0>[TraitClause0, TraitClause1]>[{built_in impl Sized for (usize, [usize; 4usize])}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::os::quiesce::with_quiesced_threads::{closure#1}<'51, T0>[TraitClause0, TraitClause1]}, {impl FnOnce<(i32,)> for verihook::os::quiesce::with_quiesced_threads::{closure#1}<'_0, T0>[TraitClause0, TraitClause1]}<'51, T0>[TraitClause0, TraitClause1], {built_in impl Destruct for verihook::os::quiesce::with_quiesced_threads::{closure#1}<'51, T0>[TraitClause0, TraitClause1]}](move _45, move _49) -> bb18 (unwind: bb46);"⟩,
-  ⟨"core::result::branch", [19, 46], "storage_dead(_49); storage_dead(_45); _43 = impl_Try_for_Result::branch<(usize, [usize; 4usize]), i32>[{built_in impl Sized for (usize, [usize; 4usize])}, {built_in impl Sized for i32}](move _44) -> bb19 (unwind: bb46);"⟩,
-  ⟨"Switch", [20, 41, 45], "storage_dead(_44); _51 = @discriminant(_43); switch move _51 -> 0isize: bb20, 1isize: bb41, otherwise: bb45;"⟩,
-  ⟨"verihook::os::quiesce::settle", [21, 46], "storage_live(val_54); val_54 = copy (_43 as variant ControlFlow::Continue)._0; _42 = copy val_54; storage_dead(val_54); storage_live(sig); sig = copy _42._0; storage_live(old); old = copy _42._1; storage_dead(_43); storage_dead(_42); storage_live(_57); storage_live(_58); _58 = copy sig; _57 = (move _58, const false); storage_dead(_58); storage_live(_55); _55 = copy _57._0; storage_live(_56); _56 = copy _57._1; storage_dead(_57); storage_live(_59); _59 = copy _55; round.sig = move _59; storage_dead(_59); storage_live(_60); _60 = copy _56; round.masked = move _60; storage_dead(_60); storage_dead(_56); storage_dead(_55); storage_live(res); storage_live(_62); _62 = &two-phase-mut round; storage_live(_63); _63 = copy start; storage_live(_64); _64 = copy end; storage_live(_65); storage_live(_66); _66 = &mut commit_30; _65 = &two-phase-mut (*_66); res = settle<'77, '78, T0>[TraitClause0, TraitClause1](move _62, move _63, move _64, move _65) -> bb21 (unwind: bb46);"⟩,
-  ⟨"Switch", [22, 30], "storage_dead(_65); storage_dead(_64); storage_dead(_63); storage_dead(_62); fake_read(res); storage_dead(_66); storage_live(retry); storage_live(_68); _68 = copy round.masked; if move _68 -> bb22 else -> bb30;"⟩,
-  ⟨"core::result::is_err", [23, 46], "storage_live(_69); storage_live(_70); _70 = &res; _69 = is_err<'82, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}](move _70) -> bb23 (unwind: bb46);"⟩,
-  ⟨"Switch", [24, 29], "if move _69 -> bb24 else -> bb29;"⟩,
-  ⟨"Switch", [25, 28], "storage_dead(_70); storage_live(_71); storage_live(_72); _72 = copy sig; _71 = move _72 > const 37usize; if move _71 -> bb25 else -> bb28;"⟩,
-  ⟨"verihook::os::quiesce::now", [26, 46], "storage_dead(_72); storage_live(_73); _73 = now() -> bb26 (unwind: bb46);"⟩,
-  ⟨"core::result::is_ok_and", [27, 46], "storage_live(_74); storage_live(_75); _75 = &deadline; _74 = verihook::os::quiesce::with_quiesced_threads::{closure#2} { _0: move _75 }; storage_dead(_75); retry = is_ok_and<usize, i32, verihook::os::quiesce::with_quiesced_threads::{closure#2}<'111, T0>[TraitClause0, TraitClause1]>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::os::quiesce::with_quiesced_threads::{closure#2}<'111, T0>[TraitClause0, TraitClause1]}, {impl FnOnce<(usize,)> for verihook::os::quiesce::with_quiesced_threads::{closure#2}<'_0, T0>[TraitClause0, TraitClause1]}<'111, T0>[TraitClause0, TraitClause1], {built_in impl Destruct for verihook::os::quiesce::with_quiesced_threads::{closure#2}<'111, T0>[TraitClause0, TraitClause1]}, {built_in impl Destruct for usize}, {built_in impl Destruct for i32}](move _73, move _74) -> bb27 (unwind: bb46);"⟩,
-  ⟨"Goto", [31], "storage_dead(_74); storage_dead(_73); goto bb31;"⟩,
-  ⟨"Goto", [30], "storage_dead(_72); goto bb30;"⟩,
-  ⟨"Goto", [30], "storage_dead(_70); goto bb30;"⟩,
+  ⟨"verihook::os::quiesce::install", [16, 46], "storage_live(err); storage_live(_41); _41 = &top; err = verihook::os::quiesce::with_quiesced_threads::{closure} { _0: move _41 }; storage_dead(_41); fake_read(err); storage_live(_44); storage_live(_45); storage_live(_46); storage_live(_47); storage_live(_48); storage_live(_49); _49 = copy top; _48 = install(move _49) -> bb16 (unwind: bb46);"⟩,
+  ⟨"core::result::inspect_err", [17, 46], "storage_dead(_49); storage_live(_50); _50 = verihook::os::quiesce::with_quiesced_threads::{closure#1} {  }; _47 = inspect_err<(usize, [usize; 4usize]), i32, verihook::os::quiesce::with_quiesced_threads::{closure#1}<T0>[TraitClause0, TraitClause1]>[{built_in impl Sized for (usize, [usize; 4usize])}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::os::quiesce::with_quiesced_threads::{closure#1}<T0>[TraitClause0, TraitClause1]}, for<'_0_1> {impl FnOnce<(&'_0 i32,)> for verihook::os::quiesce::with_quiesced_threads::{closure#1}<T0>[TraitClause0, TraitClause1]}<'37, T0>[TraitClause0, TraitClause1], {built_in impl Destruct for verihook::os::quiesce::with_quiesced_threads::{closure#1}<T0>[TraitClause0, TraitClause1]}](move _48, move _50) -> bb17 (unwind: bb46);"⟩,
+  ⟨"core::result::map_err", [18, 46], "storage_dead(_50); storage_dead(_48); storage_live(_51); _51 = copy err; _46 = map_err<(usize, [usize; 4usize]), i32, i32, verihook::os::quiesce::with_quiesced_threads::{closure}<'66, T0>[TraitClause0, TraitClause1]>[{built_in impl Sized for (usize, [usize; 4usize])}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::os::quiesce::with_quiesced_threads::{closure}<'66, T0>[TraitClause0, TraitClause1]}, {impl FnOnce<(i32,)> for verihook::os::quiesce::with_quiesced_threads::{closure}<'_0, T0>[TraitClause0, TraitClause1]}<'66, T0>[TraitClause0, TraitClause1], {built_in impl Destruct for verihook::os::quiesce::with_quiesced_threads::{closure}<'66, T0>[TraitClause0, TraitClause1]}](move _47, move _51) -> bb18 (unwind: bb46);"⟩,
+  ⟨"core::result::branch", [19, 46], "storage_dead(_51); storage_dead(_47); _45 = impl_Try_for_Result::branch<(usize, [usize; 4usize]), i32>[{built_in impl Sized for (usize, [usize; 4usize])}, {built_in impl Sized for i32}](move _46) -> bb19 (unwind: bb46);"⟩,
+  ⟨"Switch", [20, 41, 45], "storage_dead(_46); _52 = @discriminant(_45); switch move _52 -> 0isize: bb20, 1isize: bb41, otherwise: bb45;"⟩,
+  ⟨"verihook::os::quiesce::settle", [21, 46], "storage_live(val_55); val_55 = copy (_45 as variant ControlFlow::Continue)._0; _44 = copy val_55; storage_dead(val_55); storage_live(sig); sig = copy _44._0; storage_live(old); old = copy _44._1; storage_dead(_45); storage_dead(_44); storage_live(_58); storage_live(_59); _59 = copy sig; _58 = (move _59, const false); storage_dead(_59); storage_live(_56); _56 = copy _58._0; storage_live(_57); _57 = copy _58._1; storage_dead(_58); storage_live(_60); _60 = copy _56; round.sig = move _60; storage_dead(_60); storage_live(_61); _61 = copy _57; round.masked = move _61; storage_dead(_61); storage_dead(_57); storage_dead(_56); storage_live(res); storage_live(_63); _63 = &two-phase-mut round; storage_live(_64); _64 = copy start; storage_live(_65); _65 = copy end; storage_live(_66); storage_live(_67); _67 = &mut commit_30; _66 = &two-phase-mut (*_67); res = settle<'92, '93, T0>[TraitClause0, TraitClause1](move _63, move _64, move _65, move _66) -> bb21 (unwind: bb46);"⟩,
+  ⟨"Switch", [22, 30], "storage_dead(_66); storage_dead(_65); storage_dead(_64); storage_dead(_63); fake_read(res); storage_dead(_67); storage_live(retry); storage_live(_69); _69 = copy round.masked; if move _69 -> bb22 else -> bb30;"⟩,
+  ⟨"core::result::is_err", [23, 46], "storage_live(_70); storage_live(_71); _71 = &res; _70 = is_err<'97, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}](move _71) -> bb23 (unwind: bb46);"⟩,
+  ⟨"Switch", [24, 29], "if move _70 -> bb24 else -> bb29;"⟩,
+  ⟨"Switch", [25, 28], "storage_dead(_71); storage_live(_72); storage_live(_73); _73 = copy sig; _72 = move _73 > const 37usize; if move _72 -> bb25 else -> bb28;"⟩,
+  ⟨"verihook::os::quiesce::now", [26, 46], "storage_dead(_73); storage_live(_74); _74 = now() -> bb26 (unwind: bb46);"⟩,
+  ⟨"core::result::is_ok_and", [27, 46], "storage_live(_75); storage_live(_76); _76 = &deadline; _75 = verihook::os::quiesce::with_quiesced_threads::{closure#2} { _0: move _76 }; storage_dead(_76); retry = is_ok_and<usize, i32, verihook::os::quiesce::with_quiesced_threads::{closure#2}<'126, T0>[TraitClause0, TraitClause1]>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::os::quiesce::with_quiesced_threads::{closure#2}<'126, T0>[TraitClause0, TraitClause1]}, {impl FnOnce<(usize,)> for verihook::os::quiesce::with_quiesced_threads::{closure#2}<'_0, T0>[TraitClause0, TraitClause1]}<'126, T0>[TraitClause0, TraitClause1], {built_in impl Destruct for verihook::os::quiesce::with_quiesced_threads::{closure#2}<'126, T0>[TraitClause0, TraitClause1]}, {built_in impl Destruct for usize}, {built_in impl Destruct for i32}](move _74, move _75) -> bb27 (unwind: bb46);"⟩,
+  ⟨"Goto", [31], "storage_dead(_75); storage_dead(_74); goto bb31;"⟩,
+  ⟨"Goto", [30], "storage_dead(_73); goto bb30;"⟩,
+  ⟨"Goto", [30], "storage_dead(_71); goto bb30;"⟩,
   ⟨"Goto", [31], "retry = const false; goto bb31;"⟩,
-  ⟨"verihook::os::quiesce::finish", [32, 46], "storage_dead(_71); storage_dead(_69); storage_dead(_68); fake_read(retry); storage_live(status); storage_live(_77); _77 = &two-phase-mut round; storage_live(_78); _78 = copy old; storage_live(_79); _79 = copy res; storage_live(_80); _80 = copy retry; status = verihook::os::quiesce::{Round}::finish<'86>(move _77, move _78, move _79, move _80) -> bb32 (unwind: bb46);"⟩,
-  ⟨"Switch", [33, 40], "storage_dead(_80); storage_dead(_79); storage_dead(_78); storage_dead(_77); fake_read(status); storage_live(_81); _81 = copy retry; if move _81 -> bb33 else -> bb40;"⟩,
-  ⟨"core::result::eq", [34, 46], "storage_live(_82); storage_live(_83); _83 = &status; storage_live(_84); _87 = read verihook::os::quiesce::with_quiesced_threads::{promoted_const}<T0>[TraitClause0, TraitClause1]; _84 = &(*_87); _82 = impl_PartialEq_Result_for_Result::eq<'95, '96, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_PartialEq_i32_for_i32, impl_PartialEq_i32_for_i32](move _83, move _84) -> bb34 (unwind: bb46);"⟩,
-  ⟨"Switch", [35, 36], "if move _82 -> bb35 else -> bb36;"⟩,
-  ⟨"Goto", [40], "storage_dead(_84); storage_dead(_83); goto bb40;"⟩,
-  ⟨"core::intrinsics::sub_with_overflow", [37, 39], "storage_dead(_84); storage_dead(_83); storage_dead(_82); storage_dead(_81); storage_live(_85); _85 = copy sig; _86 = sub_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _85, const 1usize) -> bb37 (unwind: bb39);"⟩,
-  ⟨"Assert", [38, 46], "assert assert(move _86._1 == false) (overflow) -> bb38 (unwind: bb46);"⟩,
-  ⟨"Goto", [15], "top = move _86._0; storage_dead(_85); storage_dead(status); storage_dead(retry); storage_dead(res); storage_dead(old); storage_dead(sig); goto bb15;"⟩,
+  ⟨"verihook::os::quiesce::finish", [32, 46], "storage_dead(_72); storage_dead(_70); storage_dead(_69); fake_read(retry); storage_live(status); storage_live(_78); _78 = &two-phase-mut round; storage_live(_79); _79 = copy old; storage_live(_80); _80 = copy res; storage_live(_81); _81 = copy retry; status = verihook::os::quiesce::{Round}::finish<'101>(move _78, move _79, move _80, move _81) -> bb32 (unwind: bb46);"⟩,
+  ⟨"Switch", [33, 40], "storage_dead(_81); storage_dead(_80); storage_dead(_79); storage_dead(_78); fake_read(status); storage_live(_82); _82 = copy retry; if move _82 -> bb33 else -> bb40;"⟩,
+  ⟨"core::result::eq", [34, 46], "storage_live(_83); storage_live(_84); _84 = &status; storage_live(_85); _88 = read verihook::os::quiesce::with_quiesced_threads::{promoted_const}<T0>[TraitClause0, TraitClause1]; _85 = &(*_88); _83 = impl_PartialEq_Result_for_Result::eq<'110, '111, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_PartialEq_i32_for_i32, impl_PartialEq_i32_for_i32](move _84, move _85) -> bb34 (unwind: bb46);"⟩,
+  ⟨"Switch", [35, 36], "if move _83 -> bb35 else -> bb36;"⟩,
+  ⟨"Goto", [40], "storage_dead(_85); storage_dead(_84); goto bb40;"⟩,
+  ⟨"core::intrinsics::sub_with_overflow", [37, 39], "storage_dead(_85); storage_dead(_84); storage_dead(_83); storage_dead(_82); storage_live(_86); _86 = copy sig; _87 = sub_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _86, const 1usize) -> bb37 (unwind: bb39);"⟩,
+  ⟨"Assert", [38, 46], "assert assert(move _87._1 == false) (overflow) -> bb38 (unwind: bb46);"⟩,
+  ⟨"Goto", [15], "top = move _87._0; storage_dead(_86); storage_dead(status); storage_dead(retry); storage_dead(res); storage_dead(old); storage_dead(sig); storage_dead(err); goto bb15;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"Goto", [43], "_0 = copy status; storage_dead(_82); storage_dead(_81); storage_dead(status); storage_dead(retry); storage_dead(res); storage_dead(old); storage_dead(sig); goto bb43;"⟩,
-  ⟨"core::result::from_residual", [42, 46], "storage_live(residual_52); residual_52 = copy (_43 as variant ControlFlow::Break)._0; storage_live(_53); _53 = copy residual_52; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _53) -> bb42 (unwind: bb46);"⟩,
-  ⟨"Goto", [43], "storage_dead(_53); storage_dead(residual_52); storage_dead(_43); storage_dead(_42); goto bb43;"⟩,
-  ⟨"Drop", [44, 61], "storage_dead(round); conditional_drop[impl_Destruct_for_Option::drop_glue<'87, T0>[TraitClause0]] commit_30 -> bb44 (unwind: bb61);"⟩,
+  ⟨"Goto", [43], "_0 = copy status; storage_dead(_83); storage_dead(_82); storage_dead(status); storage_dead(retry); storage_dead(res); storage_dead(old); storage_dead(sig); goto bb43;"⟩,
+  ⟨"core::result::from_residual", [42, 46], "storage_live(residual_53); residual_53 = copy (_45 as variant ControlFlow::Break)._0; storage_live(_54); _54 = copy residual_53; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _54) -> bb42 (unwind: bb46);"⟩,
+  ⟨"Goto", [43], "storage_dead(_54); storage_dead(residual_53); storage_dead(_45); storage_dead(_44); goto bb43;"⟩,
+  ⟨"Drop", [44, 61], "storage_dead(err); storage_dead(round); conditional_drop[impl_Destruct_for_Option::drop_glue<'102, T0>[TraitClause0]] commit_30 -> bb44 (unwind: bb61);"⟩,
   ⟨"Goto", [55], "storage_dead(commit_30); storage_dead(top); goto bb55;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_43); undefined_behavior;"⟩,
-  ⟨"Drop", [61, 47], "conditional_drop[impl_Destruct_for_Option::drop_glue<'33, T0>[TraitClause0]] commit_30 -> bb61 (unwind: bb47);"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_45); undefined_behavior;"⟩,
+  ⟨"Drop", [61, 47], "conditional_drop[impl_Destruct_for_Option::drop_glue<'34, T0>[TraitClause0]] commit_30 -> bb61 (unwind: bb47);"⟩,
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
-  ⟨"Drop", [61, 49], "conditional_drop[impl_Destruct_for_tuple::drop_glue<'32, usize, Option<T0>[TraitClause0]>[{built_in impl Sized for usize}]] _31 -> bb61 (unwind: bb49);"⟩,
+  ⟨"Drop", [61, 49], "conditional_drop[impl_Destruct_for_tuple::drop_glue<'33, usize, Option<T0>[TraitClause0]>[{built_in impl Sized for usize}]] _31 -> bb61 (unwind: bb49);"⟩,
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
-  ⟨"Drop", [61, 51], "conditional_drop[impl_Destruct_for_Option::drop_glue<'30, T0>[TraitClause0]] _32 -> bb61 (unwind: bb51);"⟩,
+  ⟨"Drop", [61, 51], "conditional_drop[impl_Destruct_for_Option::drop_glue<'31, T0>[TraitClause0]] _32 -> bb61 (unwind: bb51);"⟩,
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
   ⟨"Goto", [54], "storage_dead(_24); goto bb54;"⟩,
   ⟨"Goto", [54], "storage_dead(_22); goto bb54;"⟩,
@@ -8579,26 +8646,20 @@ def «os_quiesce_with_quiesced_threads» : Body := ⟨[
   ⟨"Goto", [58], "storage_dead(me); storage_dead(pid); goto bb58;"⟩,
   ⟨"core::result::from_residual", [57, 61], "storage_live(residual_9); residual_9 = copy (_6 as variant ControlFlow::Break)._0; storage_live(_10); _10 = copy residual_9; _0 = impl_FromResidual_Result_for_Result::from_residual<i32, i32, i32>[{built_in impl Sized for i32}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _10) -> bb57 (unwind: bb61);"⟩,
   ⟨"Goto", [58], "storage_dead(_10); storage_dead(residual_9); storage_dead(_5); storage_dead(_6); goto bb58;"⟩,
-  ⟨"Drop", [59, 62], "storage_dead(deadline); conditional_drop[{built_in impl Destruct for T0}::drop_glue<'22>] commit_3 -> bb59 (unwind: bb62);"⟩,
+  ⟨"Drop", [59, 62], "storage_dead(deadline); conditional_drop[{built_in impl Destruct for T0}::drop_glue<'23>] commit_3 -> bb59 (unwind: bb62);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "fake_read(_6); undefined_behavior;"⟩,
-  ⟨"Drop", [62, 63], "conditional_drop[{built_in impl Destruct for T0}::drop_glue<'21>] commit_3 -> bb62 (unwind: bb63);"⟩,
+  ⟨"Drop", [62, 63], "conditional_drop[{built_in impl Destruct for T0}::drop_glue<'22>] commit_3 -> bb62 (unwind: bb63);"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩,
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩], by decide +kernel⟩
 
--- src/quiesce.rs:321 verihook::os::quiesce::with_quiesced_threads::PromotedConst (LinuxX86, LinuxArm)
+-- src/quiesce.rs:322 verihook::os::quiesce::with_quiesced_threads::PromotedConst (LinuxX86, LinuxArm)
 def «os_quiesce_with_quiesced_threads_PromotedConst» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_1); _1 = core::result::Result::Err { _0: read EIO }; _0 = &_1; return;"⟩], by decide +kernel⟩
 
--- src/quiesce.rs:309 verihook::os::quiesce::with_quiesced_threads::call_once (LinuxX86, LinuxArm)
-def «os_quiesce_with_quiesced_threads_call_once» : Body := ⟨[
-  ⟨"core::sync::atomic::store", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(e); e = copy (*_3); storage_live(_5); storage_live(_6); _6 = &QUIESCE_LOCK; _5 = &(*_6); storage_live(_7); storage_live(_8); _8 = copy e; _7 = move _8 == read EIO; storage_dead(_8); storage_live(_9); _9 = core::sync::atomic::Ordering::Release {  }; _0 = core::sync::atomic::{Atomic<bool>[{built_in impl Sized for bool}, impl_AtomicPrimitive_for_bool]}::store<'9>(move _5, move _7, move _9) -> bb1 (unwind: bb2);"⟩,
-  ⟨"Return", [], "storage_dead(_9); storage_dead(_7); storage_dead(_6); storage_dead(_5); storage_dead(e); return;"⟩,
-  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
-
--- src/quiesce.rs:310 verihook::os::quiesce::with_quiesced_threads::call_once (LinuxX86, LinuxArm)
-def «os_quiesce_with_quiesced_threads_call_once_2» : Body := ⟨[
-  ⟨"Switch", [1, 4], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; storage_live(_4); storage_live(_5); _5 = copy (*_1._0); _4 = move _5 < const 64usize; if move _4 -> bb1 else -> bb4;"⟩,
+-- src/quiesce.rs:308 verihook::os::quiesce::with_quiesced_threads::call (LinuxX86, LinuxArm)
+def «os_quiesce_with_quiesced_threads_call» : Body := ⟨[
+  ⟨"Switch", [1, 4], "storage_live(_0); storage_live(e); e = noretag move tupled_args._0; storage_live(_4); storage_live(_5); _5 = copy (*(*_1)._0); _4 = move _5 < const 64usize; if move _4 -> bb1 else -> bb4;"⟩,
   ⟨"Switch", [2, 3], "storage_dead(_5); storage_live(_6); storage_live(_7); _7 = copy e; _6 = move _7 != read EIO; if move _6 -> bb2 else -> bb3;"⟩,
   ⟨"Goto", [6], "storage_dead(_7); _0 = read EBUSY; goto bb6;"⟩,
   ⟨"Goto", [5], "storage_dead(_7); goto bb5;"⟩,
@@ -8606,7 +8667,25 @@ def «os_quiesce_with_quiesced_threads_call_once_2» : Body := ⟨[
   ⟨"Goto", [6], "_0 = copy e; goto bb6;"⟩,
   ⟨"Return", [], "storage_dead(_6); storage_dead(_4); return;"⟩], by decide +kernel⟩
 
--- src/quiesce.rs:319 verihook::os::quiesce::with_quiesced_threads::call_once (LinuxX86, LinuxArm)
+-- src/quiesce.rs:308 verihook::os::quiesce::with_quiesced_threads::call_mut (LinuxX86, LinuxArm)
+def «os_quiesce_with_quiesced_threads_call_mut» : Body := ⟨[
+  ⟨"verihook::os::quiesce::with_quiesced_threads::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(i32,)> for verihook::os::quiesce::with_quiesced_threads::{closure}<'_0, T0>[TraitClause0, TraitClause1]}::call<'_0, '2, T0>[TraitClause0, TraitClause1](move _3, move args) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/quiesce.rs:308 verihook::os::quiesce::with_quiesced_threads::call_once (LinuxX86, LinuxArm)
+def «os_quiesce_with_quiesced_threads_call_once» : Body := ⟨[
+  ⟨"verihook::os::quiesce::with_quiesced_threads::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(i32,)> for verihook::os::quiesce::with_quiesced_threads::{closure}<'_0, T0>[TraitClause0, TraitClause1]}::call_mut<'_0, '8, T0>[TraitClause0, TraitClause1](move _3, move _2) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "return;"⟩,
+  ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
+
+-- src/quiesce.rs:316 verihook::os::quiesce::with_quiesced_threads::call_once (LinuxX86, LinuxArm)
+def «os_quiesce_with_quiesced_threads_call_once_2» : Body := ⟨[
+  ⟨"core::sync::atomic::store", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(e); e = copy (*_3); storage_live(_5); storage_live(_6); _6 = &QUIESCE_LOCK; _5 = &(*_6); storage_live(_7); storage_live(_8); _8 = copy e; _7 = move _8 == read EIO; storage_dead(_8); storage_live(_9); _9 = core::sync::atomic::Ordering::Release {  }; _0 = core::sync::atomic::{Atomic<bool>[{built_in impl Sized for bool}, impl_AtomicPrimitive_for_bool]}::store<'9>(move _5, move _7, move _9) -> bb1 (unwind: bb2);"⟩,
+  ⟨"Return", [], "storage_dead(_9); storage_dead(_7); storage_dead(_6); storage_dead(_5); storage_dead(e); return;"⟩,
+  ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
+
+-- src/quiesce.rs:320 verihook::os::quiesce::with_quiesced_threads::call_once (LinuxX86, LinuxArm)
 def «os_quiesce_with_quiesced_threads_call_once_3» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(t); t = noretag move tupled_args._0; storage_live(_4); _4 = copy t; storage_live(_5); _5 = copy (*_1._0); _0 = move _4 < move _5; storage_dead(_5); storage_dead(_4); return;"⟩], by decide +kernel⟩
 
@@ -8637,22 +8716,22 @@ def «os_region» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:162 verihook::os::restore_signals (DarwinX86, DarwinArm)
+-- src/darwin.rs:166 verihook::os::restore_signals (DarwinX86, DarwinArm)
 def «os_restore_signals» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); _0 = (); return;"⟩], by decide +kernel⟩
 
--- src/linux.rs:294 verihook::os::restore_signals (LinuxX86, LinuxArm)
+-- src/linux.rs:292 verihook::os::restore_signals (LinuxX86, LinuxArm)
 def «os_restore_signals_2» : Body := ⟨[
   ⟨"verihook::engine::abi::signal_args", [1, 3], "storage_live(_0); storage_live(args); storage_live(_3); storage_live(_4); storage_live(_5); _5 = &old_mask; _4 = &raw const (*_5); _3 = cast_expose<usize>(move _4); storage_dead(_4); args = signal_args(read SIG_SETMASK, move _3, const 0usize) -> bb1 (unwind: bb3);"⟩,
   ⟨"verihook::os::sys", [2, 3], "storage_dead(_3); fake_read(args); storage_dead(_5); storage_live(_6); storage_live(_7); _7 = Sys::Mask {  }; storage_live(_8); _8 = copy args; _6 = sys(move _7, move _8) -> bb2 (unwind: bb3);"⟩,
   ⟨"Return", [], "storage_dead(_8); storage_dead(_7); storage_dead(_6); _0 = (); storage_dead(args); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:154 verihook::os::single_threaded (DarwinX86, DarwinArm)
+-- src/darwin.rs:158 verihook::os::single_threaded (DarwinX86, DarwinArm)
 def «os_single_threaded» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); _0 = const false; return;"⟩], by decide +kernel⟩
 
--- src/linux.rs:276 verihook::os::single_threaded (LinuxX86, LinuxArm)
+-- src/linux.rs:274 verihook::os::single_threaded (LinuxX86, LinuxArm)
 def «os_single_threaded_2» : Body := ⟨[
   ⟨"verihook::os::each_line", [1, 8], "storage_live(_0); storage_live(_3); _3 = (const false, const true); storage_live(found); found = copy _3._0; storage_live(ok); ok = copy _3._1; storage_dead(_3); storage_live(res); storage_live(_5); storage_live(_6); _6 = &verihook::os::single_threaded::{promoted_const} with_metadata(const 18usize); _5 = &(*_6) with_metadata(read _6.metadata); storage_live(_7); storage_live(_8); _8 = &mut ok; storage_live(_9); _9 = &mut found; _7 = verihook::os::single_threaded::{closure} { _0: move _8, _1: move _9 }; storage_dead(_9); storage_dead(_8); res = each_line<'77, verihook::os::single_threaded::{closure}<'39, '40>>[{built_in impl Sized for verihook::os::single_threaded::{closure}<'39, '40>}, for<'_0_1> {impl FnMut<(&'_2 [u8], bool)> for verihook::os::single_threaded::{closure}<'_0, '_1>}<'39, '40, '49>](move _5, move _7) -> bb1 (unwind: bb8);"⟩,
   ⟨"core::result::is_ok", [2, 8], "storage_dead(_7); storage_dead(_5); fake_read(res); storage_dead(_6); storage_live(_10); storage_live(_11); _11 = &res; _10 = is_ok<'81, (), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _11) -> bb2 (unwind: bb8);"⟩,
@@ -8664,7 +8743,7 @@ def «os_single_threaded_2» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_12); storage_dead(_10); storage_dead(res); storage_dead(ok); storage_dead(found); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/linux.rs:278 verihook::os::single_threaded::call_mut (LinuxX86, LinuxArm)
+-- src/linux.rs:276 verihook::os::single_threaded::call_mut (LinuxX86, LinuxArm)
 def «os_single_threaded_call_mut» : Body := ⟨[
   ⟨"core::slice::starts_with", [1, 10], "storage_live(_0); storage_live(line); storage_live(trunc); line = noretag move tupled_args._0; trunc = noretag move tupled_args._1; storage_live(_5); storage_live(_6); _6 = &(*line) with_metadata(read line.metadata); storage_live(_7); storage_live(_8); storage_live(_9); storage_live(_16); _16 = [const 84u8, const 104u8, const 114u8, const 101u8, const 97u8, const 100u8, const 115u8, const 58u8]; _9 = &_16; _8 = &(*_9); _7 = unsize_cast<&'13 [u8], 8usize>(move _8); storage_dead(_8); _5 = starts_with<'20, '21, u8>[{built_in impl Sized for u8}, impl_PartialEq_u8_for_u8](move _6, move _7) -> bb1 (unwind: bb10);"⟩,
   ⟨"Switch", [2, 8], "if move _5 -> bb2 else -> bb8;"⟩,
@@ -8678,13 +8757,13 @@ def «os_single_threaded_call_mut» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_5); storage_live(_14); storage_live(_15); _15 = copy (*(*_1)._0); _14 = ~(move _15); storage_dead(_15); _0 = core::result::Result::Ok { _0: move _14 }; storage_dead(_14); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/linux.rs:278 verihook::os::single_threaded::call_once (LinuxX86, LinuxArm)
+-- src/linux.rs:276 verihook::os::single_threaded::call_once (LinuxX86, LinuxArm)
 def «os_single_threaded_call_once» : Body := ⟨[
   ⟨"verihook::os::single_threaded::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(&'_2 [u8], bool)> for verihook::os::single_threaded::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '_2, '55>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:104 verihook::os::spares_callees (DarwinX86, DarwinArm)
+-- src/darwin.rs:108 verihook::os::spares_callees (DarwinX86, DarwinArm)
 def «os_spares_callees» : Body := ⟨[
   ⟨"core::array::iter::into_iter", [1, 6], "storage_live(_0); storage_live(code); storage_live(_4); storage_live(_5); _5 = copy (*self).protect_fn; _4 = cast<*const ()>(move _5); storage_dead(_5); storage_live(_6); storage_live(_7); _7 = copy (*self).query; _6 = cast<*const ()>(move _7); storage_dead(_7); storage_live(_8); storage_live(_9); _9 = copy (*self).invalidate; _8 = cast<*const ()>(move _9); storage_dead(_9); code = [move _4, move _6, move _8]; storage_dead(_8); storage_dead(_6); storage_dead(_4); fake_read(code); storage_live(_10); storage_live(_11); storage_live(_12); _12 = copy code; _11 = impl_IntoIterator_for_array::into_iter<*const (), 3usize>[{built_in impl Sized for *const ()}](move _12) -> bb1 (unwind: bb6);"⟩,
   ⟨"core::iter::traits::iterator::Iterator::all", [2, 4], "_10 = &two-phase-mut _11; storage_dead(_12); storage_live(_13); storage_live(_14); _14 = &(*self); storage_live(_15); _15 = &(*p); _13 = verihook::os::{Vm}::spares_callees::{closure} { _0: move _14, _1: move _15 }; storage_dead(_15); storage_dead(_14); _0 = core::iter::traits::iterator::Iterator::all<'155, core::array::iter::IntoIter<*const (), 3usize>[{built_in impl Sized for *const ()}], verihook::os::{Vm}::spares_callees::{closure}<'73, '74, '75, '76>>[{impl Iterator for core::array::iter::IntoIter<T, N>[TraitClause0]}<*const (), 3usize>[{built_in impl Sized for *const ()}], {built_in impl Sized for verihook::os::{Vm}::spares_callees::{closure}<'73, '74, '75, '76>}, {built_in impl Sized for core::array::iter::IntoIter<*const (), 3usize>[{built_in impl Sized for *const ()}]}, {impl FnMut<(*const (),)> for verihook::os::{Vm}::spares_callees::{closure}<'_0, '_1, '_2, '_3>}<'73, '74, '75, '76>, {built_in impl Destruct for verihook::os::{Vm}::spares_callees::{closure}<'73, '74, '75, '76>}](move _10, move _13) -> bb2 (unwind: bb4);"⟩,
@@ -8694,7 +8773,7 @@ def «os_spares_callees» : Body := ⟨[
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:111 verihook::os::spares_callees::Closure::call_once (DarwinX86, DarwinArm)
+-- src/darwin.rs:115 verihook::os::spares_callees::Closure::call_once (DarwinX86, DarwinArm)
 def «os_spares_callees_Closure_call_once» : Body := ⟨[
   ⟨"Switch", [1, 6], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(lo); lo = copy _3._0; storage_live(hi); hi = copy _3._1; storage_live(_6); storage_live(_7); _7 = copy lo; storage_live(_8); storage_live(_9); _9 = copy (*_1._0); _8 = cast_expose<usize>(move _9); storage_dead(_9); _6 = move _7 <= move _8; if move _6 -> bb1 else -> bb6;"⟩,
   ⟨"verihook::engine::abi::addr", [2, 5], "storage_dead(_8); storage_dead(_7); storage_live(_10); storage_live(_11); _11 = &(*_1._1); _10 = addr<'16>(move _11) -> bb2 (unwind: bb5);"⟩,
@@ -8705,14 +8784,14 @@ def «os_spares_callees_Closure_call_once» : Body := ⟨[
   ⟨"Goto", [7], "storage_dead(_8); storage_dead(_7); _0 = const false; goto bb7;"⟩,
   ⟨"Return", [], "storage_dead(_6); storage_dead(hi); storage_dead(lo); return;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:110 verihook::os::spares_callees::call_mut (DarwinX86, DarwinArm)
+-- src/darwin.rs:114 verihook::os::spares_callees::call_mut (DarwinX86, DarwinArm)
 def «os_spares_callees_call_mut» : Body := ⟨[
   ⟨"verihook::os::region", [1, 3], "storage_live(_0); storage_live(pc); pc = noretag move tupled_args._0; storage_live(_4); storage_live(_5); _5 = &(*(*_1)._0); storage_live(_6); storage_live(_7); _7 = copy pc; _6 = cast_expose<usize>(move _7); storage_dead(_7); _4 = verihook::os::{Vm}::region<'31>(move _5, move _6) -> bb1 (unwind: bb3);"⟩,
   ⟨"core::result::is_ok_and", [2, 3], "storage_dead(_6); storage_dead(_5); storage_live(_8); storage_live(_9); _9 = &pc; storage_live(_10); _10 = &(*(*_1)._1); storage_live(_11); _11 = &(*(*_1)._0); _8 = verihook::os::{Vm}::spares_callees::{closure}::{closure} { _0: move _9, _1: move _10, _2: move _11 }; storage_dead(_11); storage_dead(_10); storage_dead(_9); _0 = is_ok_and<(usize, usize, usize), i32, verihook::os::{Vm}::spares_callees::{closure}::{closure}<'132, '133, '134, '135, '136, '137, '138>>[{built_in impl Sized for (usize, usize, usize)}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::os::{Vm}::spares_callees::{closure}::{closure}<'132, '133, '134, '135, '136, '137, '138>}, {impl FnOnce<((usize, usize, usize),)> for verihook::os::{Vm}::spares_callees::{closure}::{closure}<'_0, '_1, '_2, '_3, '_4, '_5, '_6>}<'132, '133, '134, '135, '136, '137, '138>, {built_in impl Destruct for verihook::os::{Vm}::spares_callees::{closure}::{closure}<'132, '133, '134, '135, '136, '137, '138>}, {built_in impl Destruct for (usize, usize, usize)}, {built_in impl Destruct for i32}](move _4, move _8) -> bb2 (unwind: bb3);"⟩,
   ⟨"Return", [], "storage_dead(_8); storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/darwin.rs:110 verihook::os::spares_callees::call_once (DarwinX86, DarwinArm)
+-- src/darwin.rs:114 verihook::os::spares_callees::call_once (DarwinX86, DarwinArm)
 def «os_spares_callees_call_once» : Body := ⟨[
   ⟨"verihook::os::spares_callees::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(*const (),)> for verihook::os::{Vm}::spares_callees::{closure}<'_0, '_1, '_2, '_3>}::call_mut<'_0, '_1, '_2, '_3, '23>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
@@ -8869,17 +8948,17 @@ def «os_with_proc» : Body := ⟨[
   ⟨"UnwindResume", [], "unwind_continue;"⟩,
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩], by decide +kernel⟩
 
--- src/lib.rs:465 verihook::page_size (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:464 verihook::page_size (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «page_size» : Body := ⟨[
-  ⟨"verihook::os::page_size", [1, 11], "storage_live(_0); storage_live(_4); storage_live(page); storage_live(_2); storage_live(_3); _3 = verihook::os::page_size() -> bb1 (unwind: bb11);"⟩,
+  ⟨"verihook::os::page_size", [1, 11], "storage_live(_0); storage_live(_4); storage_live(p); storage_live(_2); storage_live(_3); _3 = verihook::os::page_size() -> bb1 (unwind: bb11);"⟩,
   ⟨"core::result::branch", [2, 11], "_2 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _3) -> bb2 (unwind: bb11);"⟩,
   ⟨"Switch", [3, 7, 10], "storage_dead(_3); _4 = @discriminant(_2); switch move _4 -> 0isize: bb3, 1isize: bb7, otherwise: bb10;"⟩,
-  ⟨"verihook::engine::layout::valid_page", [4, 11], "storage_live(val); val = copy (_2 as variant ControlFlow::Continue)._0; page = copy val; storage_dead(val); fake_read(page); storage_dead(_2); storage_live(_8); storage_live(_9); storage_live(_10); _10 = copy page; _9 = valid_page(move _10) -> bb4 (unwind: bb11);"⟩,
-  ⟨"core::bool::then_some", [5, 11], "storage_dead(_10); storage_live(_11); _11 = copy page; _8 = then_some<usize>[{built_in impl Sized for usize}, {built_in impl Destruct for usize}](move _9, move _11) -> bb5 (unwind: bb11);"⟩,
+  ⟨"verihook::engine::layout::valid_page", [4, 11], "storage_live(val); val = copy (_2 as variant ControlFlow::Continue)._0; p = copy val; storage_dead(val); fake_read(p); storage_dead(_2); storage_live(_8); storage_live(_9); storage_live(_10); _10 = copy p; _9 = valid_page(move _10) -> bb4 (unwind: bb11);"⟩,
+  ⟨"core::bool::then_some", [5, 11], "storage_dead(_10); storage_live(_11); _11 = copy p; _8 = then_some<usize>[{built_in impl Sized for usize}, {built_in impl Destruct for usize}](move _9, move _11) -> bb5 (unwind: bb11);"⟩,
   ⟨"core::option::ok_or", [6, 11], "storage_dead(_11); storage_dead(_9); _0 = ok_or<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _8, read EOPNOTSUPP) -> bb6 (unwind: bb11);"⟩,
-  ⟨"Goto", [9], "storage_dead(_8); storage_dead(page); goto bb9;"⟩,
+  ⟨"Goto", [9], "storage_dead(_8); storage_dead(p); goto bb9;"⟩,
   ⟨"core::result::from_residual", [8, 11], "storage_live(residual); residual = copy (_2 as variant ControlFlow::Break)._0; storage_live(_6); _6 = copy residual; _0 = impl_FromResidual_Result_for_Result::from_residual<usize, i32, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _6) -> bb8 (unwind: bb11);"⟩,
-  ⟨"Goto", [9], "storage_dead(_6); storage_dead(residual); storage_dead(_2); storage_dead(page); goto bb9;"⟩,
+  ⟨"Goto", [9], "storage_dead(_6); storage_dead(residual); storage_dead(_2); storage_dead(p); goto bb9;"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "fake_read(_2); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
@@ -8890,7 +8969,7 @@ def «panic» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:292 verihook::patch_text (DarwinX86, DarwinArm)
+-- src/lib.rs:293 verihook::patch_text (DarwinX86, DarwinArm)
 def «patch_text» : Body := ⟨[
   ⟨"verihook::protection", [1, 47], "storage_live(_0); storage_live(_10); storage_live(_29); storage_live(_42); storage_live(_61); storage_live(_4); storage_live(_5); storage_live(_6); storage_live(_7); _7 = copy (*p).at; storage_live(_8); _8 = copy (*p).len; storage_live(_9); _9 = copy (*s).page; _6 = protection(move _7, move _8, read RW, move _9) -> bb1 (unwind: bb47);"⟩,
   ⟨"core::result::branch", [2, 47], "storage_dead(_9); storage_dead(_8); storage_dead(_7); _5 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _6) -> bb2 (unwind: bb47);"⟩,
@@ -8941,7 +9020,7 @@ def «patch_text» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_5); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:292 verihook::patch_text (LinuxX86, LinuxArm)
+-- src/lib.rs:293 verihook::patch_text (LinuxX86, LinuxArm)
 def «patch_text_2» : Body := ⟨[
   ⟨"verihook::protection", [1, 47], "storage_live(_0); storage_live(_10); storage_live(_29); storage_live(_42); storage_live(_61); storage_live(_4); storage_live(_5); storage_live(_6); storage_live(_7); _7 = copy (*p).at; storage_live(_8); _8 = copy (*p).len; storage_live(_9); _9 = copy (*s).page; _6 = protection(move _7, move _8, read RW, move _9) -> bb1 (unwind: bb47);"⟩,
   ⟨"core::result::branch", [2, 47], "storage_dead(_9); storage_dead(_8); storage_dead(_7); _5 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _6) -> bb2 (unwind: bb47);"⟩,
@@ -8992,37 +9071,37 @@ def «patch_text_2» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_5); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:305 verihook::patch_text::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:306 verihook::patch_text::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «patch_text_call» : Body := ⟨[
   ⟨"verihook::commit_text", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*(*_1)._0); storage_live(_4); _4 = &(*(*_1)._1); storage_live(_5); _5 = &(*(*_1)._2) with_metadata(read (*_1)._2.metadata); storage_live(_6); _6 = copy (*(*_1)._3); storage_live(_7); _7 = copy (*(*_1)._4); _0 = commit_text<'31, '32, '33>(move _3, move _4, move _5, move _6, move _7) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "storage_dead(_7); storage_dead(_6); storage_dead(_5); storage_dead(_4); storage_dead(_3); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:305 verihook::patch_text::call_mut (DarwinX86, DarwinArm)
+-- src/lib.rs:306 verihook::patch_text::call_mut (DarwinX86, DarwinArm)
 def «patch_text_call_mut» : Body := ⟨[
   ⟨"verihook::patch_text::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = impl_Fn_unit_for_closure::call<'_0, '_1, '_2, '_3, '_4, '_5, '_6, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:305 verihook::patch_text::call_mut (LinuxX86, LinuxArm)
+-- src/lib.rs:306 verihook::patch_text::call_mut (LinuxX86, LinuxArm)
 def «patch_text_call_mut_2» : Body := ⟨[
   ⟨"verihook::patch_text::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<()> for verihook::patch_text::{closure}<'_0, '_1, '_2, '_3, '_4, '_5, '_6>}::call<'_0, '_1, '_2, '_3, '_4, '_5, '_6, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:305 verihook::patch_text::call_once (DarwinX86, DarwinArm)
+-- src/lib.rs:306 verihook::patch_text::call_once (DarwinX86, DarwinArm)
 def «patch_text_call_once» : Body := ⟨[
   ⟨"verihook::patch_text::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = impl_FnMut_unit_for_closure::call_mut<'_0, '_1, '_2, '_3, '_4, '_5, '_6, '38>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:305 verihook::patch_text::call_once (LinuxX86, LinuxArm)
+-- src/lib.rs:306 verihook::patch_text::call_once (LinuxX86, LinuxArm)
 def «patch_text_call_once_2» : Body := ⟨[
   ⟨"verihook::patch_text::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<()> for verihook::patch_text::{closure}<'_0, '_1, '_2, '_3, '_4, '_5, '_6>}::call_mut<'_0, '_1, '_2, '_3, '_4, '_5, '_6, '38>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:308 verihook::patch_text::call_once (DarwinX86, DarwinArm)
+-- src/lib.rs:309 verihook::patch_text::call_once (DarwinX86, DarwinArm)
 def «patch_text_call_once_3» : Body := ⟨[
   ⟨"Switch", [1, 6], "storage_live(_0); storage_live(_3); _3 = copy (*_1._0); if move _3 -> bb1 else -> bb6;"⟩,
   ⟨"verihook::os::single_threaded", [2, 9], "storage_live(_4); storage_live(_5); _5 = copy (*_1._1).plan.live; storage_live(_6); _6 = verihook::os::single_threaded() -> bb2 (unwind: bb9);"⟩,
@@ -9035,7 +9114,7 @@ def «patch_text_call_once_3» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:308 verihook::patch_text::call_once (LinuxX86, LinuxArm)
+-- src/lib.rs:309 verihook::patch_text::call_once (LinuxX86, LinuxArm)
 def «patch_text_call_once_4» : Body := ⟨[
   ⟨"Switch", [1, 10], "storage_live(_0); storage_live(_13); storage_live(_3); _3 = copy (*_1._0); if move _3 -> bb1 else -> bb10;"⟩,
   ⟨"verihook::os::single_threaded", [2, 13], "storage_live(_4); storage_live(_5); _5 = copy (*_1._1).plan.live; storage_live(_6); _6 = verihook::os::single_threaded() -> bb2 (unwind: bb13);"⟩,
@@ -9052,7 +9131,7 @@ def «patch_text_call_once_4» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:910 verihook::pointer_perms (LinuxX86, LinuxArm)
+-- src/lib.rs:901 verihook::pointer_perms (LinuxX86, LinuxArm)
 def «pointer_perms» : Body := ⟨[
   ⟨"verihook::engine::got::valid_slot", [1, 13], "storage_live(_0); storage_live(_9); storage_live(_2); storage_live(_3); _3 = copy addr; _2 = valid_slot(move _3) -> bb1 (unwind: bb13);"⟩,
   ⟨"Switch", [2, 11], "if move _2 -> bb2 else -> bb11;"⟩,
@@ -9069,7 +9148,7 @@ def «pointer_perms» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:910 verihook::pointer_perms (DarwinX86, DarwinArm)
+-- src/lib.rs:901 verihook::pointer_perms (DarwinX86, DarwinArm)
 def «pointer_perms_2» : Body := ⟨[
   ⟨"verihook::engine::got::valid_slot", [1, 13], "storage_live(_0); storage_live(_9); storage_live(_2); storage_live(_3); _3 = copy addr; _2 = valid_slot(move _3) -> bb1 (unwind: bb13);"⟩,
   ⟨"Switch", [2, 11], "if move _2 -> bb2 else -> bb11;"⟩,
@@ -9086,7 +9165,7 @@ def «pointer_perms_2» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:707 verihook::pop_frames (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:698 verihook::pop_frames (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «pop_frames» : Body := ⟨[
   ⟨"core::cell::get", [1, 39], "storage_live(_0); storage_live(_17); storage_live(_36); storage_live(_53); storage_live(_66); storage_live(_89); storage_live(frames); storage_live(_8); storage_live(_9); // SAFETY: `tls.guard` is held exclusively on the current thread during `pop_frames`. _9 = &(*tls).frames; _8 = core::cell::{UnsafeCell<T>[TraitClause0]}::get<'38, Frames>[{built_in impl MetaSized for Frames}](move _9) -> bb1 (unwind: bb39);"⟩,
   ⟨"core::slice::as_ptr", [2, 39], "storage_dead(_9); frames = &(*_8); fake_read(frames); storage_live(base); storage_live(_11); storage_live(_12); storage_live(_13); _13 = &(*frames).returns; _12 = unsize_cast<&'39 [usize], 22usize>(move _13); storage_dead(_13); _11 = core::slice::{[T]}::as_ptr<'43, usize>[{built_in impl Sized for usize}](move _12) -> bb2 (unwind: bb39);"⟩,
@@ -9129,9 +9208,9 @@ def «pop_frames» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:484 verihook::prepare (DarwinX86)
+-- src/lib.rs:478 verihook::prepare (DarwinX86)
 def «prepare» : Body := ⟨[
-  ⟨"core::core_arch::x86::cpuid::__cpuid", [1, 85], "storage_live(_0); storage_live(_21); storage_live(_43); storage_live(_58); storage_live(_67); storage_live(_74); storage_live(_85); storage_live(_92); storage_live(_104); storage_live(_119); storage_live(_144); storage_live(_154); storage_live(c); c = __cpuid(const 1u32) -> bb1 (unwind: bb85);"⟩,
+  ⟨"core::core_arch::x86::cpuid::__cpuid", [1, 85], "storage_live(_0); storage_live(_21); storage_live(_43); storage_live(_59); storage_live(_68); storage_live(_75); storage_live(_86); storage_live(_93); storage_live(_105); storage_live(_120); storage_live(_145); storage_live(_155); storage_live(c); c = __cpuid(const 1u32) -> bb1 (unwind: bb85);"⟩,
   ⟨"verihook::engine::abi::osxsave", [2, 85], "fake_read(c); storage_live(xcr0); storage_live(_7); storage_live(_8); _8 = copy c.ecx; _7 = osxsave(move _8) -> bb2 (unwind: bb85);"⟩,
   ⟨"core::bool::then", [3, 85], "storage_dead(_8); storage_live(_9); _9 = verihook::prepare::{closure} {  }; xcr0 = then<u32, verihook::prepare::{closure}<'47>>[{built_in impl Sized for u32}, {built_in impl Sized for verihook::prepare::{closure}<'47>}, {impl FnOnce<()> for verihook::prepare::{closure}<'_0>}<'47>, {built_in impl Destruct for verihook::prepare::{closure}<'47>}](move _7, move _9) -> bb3 (unwind: bb85);"⟩,
   ⟨"core::option::unwrap_or", [4, 85], "storage_dead(_9); storage_dead(_7); fake_read(xcr0); storage_live(_10); storage_live(_11); storage_live(_12); _12 = &IH_XSAVE_MASK; _11 = &(*_12); storage_live(_13); storage_live(_14); _14 = copy c.ecx; storage_live(_15); storage_live(_16); _16 = copy xcr0; _15 = core::option::{Option<T>[TraitClause0]}::unwrap_or<u32>[{built_in impl Sized for u32}, {built_in impl Destruct for u32}](move _16, const 0u32) -> bb4 (unwind: bb85);"⟩,
@@ -9146,71 +9225,71 @@ def «prepare» : Body := ⟨[
   ⟨"Assert", [13, 85], "assert assert(move _43._1 == false) (overflow) -> bb13 (unwind: bb85);"⟩,
   ⟨"Goto", [20], "_41 = move _43._0; storage_dead(_42); _28 = (move _41, const 0usize); storage_dead(_41); storage_dead(s_30); goto bb20;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"verihook::engine::abi::select", [16, 85], "storage_live(off); off = read RETURN_PC; fake_read(off); storage_live(_45); storage_live(_46); storage_live(_47); _47 = copy mode; storage_live(_48); storage_live(_49); storage_live(_50); _50 = fn_def_to_fn_ptr(const ih_return); _49 = cast<*const ()>(move _50); storage_dead(_50); _48 = cast_expose<usize>(move _49); storage_dead(_49); storage_live(_51); storage_live(_52); storage_live(_53); _53 = fn_def_to_fn_ptr(const ih_fast_return); _52 = cast<*const ()>(move _53); storage_dead(_53); _51 = cast_expose<usize>(move _52); storage_dead(_52); storage_live(_54); storage_live(_55); storage_live(_56); _56 = fn_def_to_fn_ptr(const ih_int_return); _55 = cast<*const ()>(move _56); storage_dead(_56); _54 = cast_expose<usize>(move _55); storage_dead(_55); _46 = select(move _47, move _48, move _51, move _54) -> bb16 (unwind: bb85);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [17, 80], "storage_dead(_54); storage_dead(_51); storage_dead(_48); storage_dead(_47); storage_live(_57); _57 = copy off; _58 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _46, copy _57) -> bb17 (unwind: bb80);"⟩,
-  ⟨"Assert", [18, 85], "assert assert(move _58._1 == false) (overflow) -> bb18 (unwind: bb85);"⟩,
-  ⟨"verihook::engine::return_stack::bias", [19, 85], "_45 = move _58._0; storage_dead(_57); storage_dead(_46); storage_live(_59); storage_live(_60); _60 = copy off; _59 = bias(move _60) -> bb19 (unwind: bb85);"⟩,
-  ⟨"Goto", [20], "storage_dead(_60); _28 = (move _45, move _59); storage_dead(_59); storage_dead(_45); storage_dead(off); goto bb20;"⟩,
-  ⟨"Switch", [21, 28], "storage_dead(_29); storage_live(stub); stub = copy _28._0; storage_live(bias); bias = copy _28._1; storage_dead(_28); storage_live(relro); storage_live(_62); storage_live(_63); _63 = copy got_slot; _62 = move _63 != const 0usize; if move _62 -> bb21 else -> bb28;"⟩,
-  ⟨"verihook::pointer_perms", [22, 85], "storage_dead(_63); storage_live(_64); storage_live(_65); storage_live(_66); _66 = copy got_slot; _65 = pointer_perms(move _66) -> bb22 (unwind: bb85);"⟩,
-  ⟨"core::result::branch", [23, 85], "storage_dead(_66); _64 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _65) -> bb23 (unwind: bb85);"⟩,
-  ⟨"Switch", [24, 25, 27], "storage_dead(_65); _67 = @discriminant(_64); switch move _67 -> 0isize: bb24, 1isize: bb25, otherwise: bb27;"⟩,
-  ⟨"Goto", [29], "storage_live(val_70); val_70 = copy (_64 as variant ControlFlow::Continue)._0; relro = copy val_70; storage_dead(val_70); storage_dead(_64); goto bb29;"⟩,
-  ⟨"core::result::from_residual", [26, 85], "storage_live(residual_68); residual_68 = copy (_64 as variant ControlFlow::Break)._0; storage_live(_69); _69 = copy residual_68; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _69) -> bb26 (unwind: bb85);"⟩,
-  ⟨"Goto", [78], "storage_dead(_69); storage_dead(residual_68); storage_dead(_64); storage_dead(_62); goto bb78;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_64); undefined_behavior;"⟩,
-  ⟨"Goto", [29], "storage_dead(_63); relro = const false; goto bb29;"⟩,
-  ⟨"verihook::page_size", [30, 85], "storage_dead(_62); fake_read(relro); storage_live(page); storage_live(_72); storage_live(_73); _73 = verihook::page_size() -> bb30 (unwind: bb85);"⟩,
-  ⟨"core::result::branch", [31, 85], "_72 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _73) -> bb31 (unwind: bb85);"⟩,
-  ⟨"Switch", [32, 75, 79], "storage_dead(_73); _74 = @discriminant(_72); switch move _74 -> 0isize: bb32, 1isize: bb75, otherwise: bb79;"⟩,
-  ⟨"Switch", [33, 40], "storage_live(val_77); val_77 = copy (_72 as variant ControlFlow::Continue)._0; page = copy val_77; storage_dead(val_77); fake_read(page); storage_dead(_72); storage_live(_78); storage_live(_79); _79 = copy got_slot; _78 = move _79 == const 0usize; if move _78 -> bb33 else -> bb40;"⟩,
-  ⟨"verihook::protection", [34, 85], "storage_dead(_79); storage_live(_80); storage_live(_81); storage_live(_82); storage_live(_83); _83 = copy target; storage_live(_84); _84 = copy page; _82 = protection(move _83, const 1usize, read RW, move _84) -> bb34 (unwind: bb85);"⟩,
-  ⟨"core::result::branch", [35, 85], "storage_dead(_84); storage_dead(_83); _81 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _82) -> bb35 (unwind: bb85);"⟩,
-  ⟨"Switch", [36, 37, 39], "storage_dead(_82); _85 = @discriminant(_81); switch move _85 -> 0isize: bb36, 1isize: bb37, otherwise: bb39;"⟩,
-  ⟨"Goto", [41], "storage_live(val_88); val_88 = move (_81 as variant ControlFlow::Continue)._0; _80 = move val_88; storage_dead(val_88); storage_dead(_81); storage_dead(_80); goto bb41;"⟩,
-  ⟨"core::result::from_residual", [38, 85], "storage_live(residual_86); residual_86 = copy (_81 as variant ControlFlow::Break)._0; storage_live(_87); _87 = copy residual_86; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _87) -> bb38 (unwind: bb85);"⟩,
-  ⟨"Goto", [77], "storage_dead(_87); storage_dead(residual_86); storage_dead(_81); storage_dead(_80); storage_dead(_78); goto bb77;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_81); undefined_behavior;"⟩,
-  ⟨"Goto", [41], "storage_dead(_79); goto bb41;"⟩,
-  ⟨"verihook::os::vm", [42, 85], "storage_dead(_78); storage_live(vm); storage_live(_90); storage_live(_91); _91 = vm() -> bb42 (unwind: bb85);"⟩,
-  ⟨"core::result::branch", [43, 85], "_90 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _91) -> bb43 (unwind: bb85);"⟩,
-  ⟨"Switch", [44, 71, 74], "storage_dead(_91); _92 = @discriminant(_90); switch move _92 -> 0isize: bb44, 1isize: bb71, otherwise: bb74;"⟩,
-  ⟨"verihook::alloc_site_pages", [45, 85], "storage_live(val_95); val_95 = move (_90 as variant ControlFlow::Continue)._0; vm = move val_95; storage_dead(val_95); fake_read(vm); storage_dead(_90); storage_live(_98); storage_live(_99); storage_live(_100); storage_live(_101); storage_live(_102); _102 = &plan; _101 = &(*_102); storage_live(_103); _103 = copy page; _100 = alloc_site_pages<'75>(move _101, move _103) -> bb45 (unwind: bb85);"⟩,
-  ⟨"core::result::branch", [46, 85], "storage_dead(_103); storage_dead(_101); _99 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _100) -> bb46 (unwind: bb85);"⟩,
-  ⟨"Switch", [47, 68, 70], "storage_dead(_100); _104 = @discriminant(_99); switch move _104 -> 0isize: bb47, 1isize: bb68, otherwise: bb70;"⟩,
-  ⟨"core::sync::atomic::new", [48, 85], "storage_live(val_107); val_107 = copy (_99 as variant ControlFlow::Continue)._0; _98 = copy val_107; storage_dead(val_107); storage_live(code); code = copy _98._0; storage_live(s_97); s_97 = copy _98._1; storage_dead(_102); storage_dead(_99); storage_dead(_98); storage_live(_108); storage_live(_109); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _109 = copy s_97; storage_live(_110); storage_live(_111); _111 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb48 (unwind: bb85);"⟩,
-  ⟨"core::sync::atomic::new", [49, 85], "storage_live(_112); _112 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb49 (unwind: bb85);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [50, 67], "storage_live(_113); _113 = copy target; storage_live(_114); _114 = Option::None {  }; storage_live(_115); _115 = copy code; storage_live(_116); storage_live(_117); _117 = copy code; storage_live(_118); _118 = copy plan.continuation; _119 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _117, copy _118) -> bb50 (unwind: bb67);"⟩,
-  ⟨"Assert", [51, 85], "assert assert(move _119._1 == false) (overflow) -> bb51 (unwind: bb85);"⟩,
-  ⟨"verihook::callback_ptr", [52, 85], "_116 = move _119._0; storage_dead(_118); storage_dead(_117); storage_live(_120); _120 = copy page; storage_live(_121); _121 = copy (*o).entry; storage_live(_122); storage_live(_123); storage_live(_124); _124 = copy (*o).leave; _123 = callback_ptr(move _124) -> bb52 (unwind: bb85);"⟩,
-  ⟨"core::sync::atomic::new", [53, 85], "storage_dead(_124); _122 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _123) -> bb53 (unwind: bb85);"⟩,
-  ⟨"core::ptr::mut_ptr::write", [54, 85], "storage_dead(_123); storage_live(_125); _125 = copy (*o).replace; storage_live(_126); _126 = copy (*o).user; storage_live(_127); _127 = copy relro; storage_live(_128); _128 = copy stub; storage_live(_129); _129 = copy bias; storage_live(_130); _130 = copy plan; storage_live(_131); _131 = copy got_slot; _110 = Site { enabled: move _111, active: move _112, target: move _113, code: move _115, page: move _120, original: move _116, got_slot: move _131, relro: move _127, stub: move _128, bias: move _129, pac: const false, plan: move _130, entry: move _121, leave: move _122, index: const 0u16, replace: move _125, user: move _126, patch: move _114 }; storage_dead(_131); storage_dead(_130); storage_dead(_129); storage_dead(_128); storage_dead(_127); storage_dead(_126); storage_dead(_125); storage_dead(_122); storage_dead(_121); storage_dead(_120); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_112); storage_dead(_111); _108 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _109, move _110) -> bb54 (unwind: bb85);"⟩,
-  ⟨"verihook::build_trampoline", [55, 85], "storage_dead(_110); storage_dead(_109); storage_dead(_108); storage_live(_132); storage_live(_133); storage_live(_134); storage_live(_135); storage_live(_136); storage_live(_137); _137 = &mut (*s_97); _136 = &two-phase-mut (*_137); _135 = build_trampoline<'79>(move _136) -> bb55 (unwind: bb85);"⟩,
-  ⟨"core::result::and_then", [56, 85], "storage_dead(_136); storage_live(_138); storage_live(_139); _139 = &vm; storage_live(_140); _140 = &code; storage_live(_141); _141 = &page; _138 = verihook::prepare::{closure#1} { _0: move _139, _1: move _140, _2: move _141 }; storage_dead(_141); storage_dead(_140); storage_dead(_139); _134 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure#1}<'136, '137, '138, '139>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure#1}<'136, '137, '138, '139>}, {impl FnOnce<((),)> for verihook::prepare::{closure#1}<'_0, '_1, '_2, '_3>}<'136, '137, '138, '139>, {built_in impl Destruct for verihook::prepare::{closure#1}<'136, '137, '138, '139>}](move _135, move _138) -> bb56 (unwind: bb85);"⟩,
-  ⟨"core::result::inspect_err", [57, 85], "storage_dead(_138); storage_dead(_135); storage_live(_142); storage_live(_143); _143 = &s_97; _142 = verihook::prepare::{closure#2} { _0: move _143 }; storage_dead(_143); _133 = inspect_err<(), i32, verihook::prepare::{closure#2}<'245, '246>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#2}<'245, '246>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#2}<'_0, '_1>}<'245, '246, '255>, {built_in impl Destruct for verihook::prepare::{closure#2}<'245, '246>}](move _134, move _142) -> bb57 (unwind: bb85);"⟩,
-  ⟨"core::result::branch", [58, 85], "storage_dead(_142); storage_dead(_134); _132 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _133) -> bb58 (unwind: bb85);"⟩,
-  ⟨"Switch", [59, 64, 66], "storage_dead(_133); _144 = @discriminant(_132); switch move _144 -> 0isize: bb59, 1isize: bb64, otherwise: bb66;"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [60, 63], "storage_live(val_147); val_147 = copy (_132 as variant ControlFlow::Continue)._0; storage_dead(val_147); storage_dead(_137); storage_dead(_132); storage_live(_148); storage_live(_149); _149 = &vm; storage_live(_150); _150 = copy code; storage_live(_151); storage_live(_152); _152 = copy code; storage_live(_153); _153 = copy page; _154 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _152, copy _153) -> bb60 (unwind: bb63);"⟩,
-  ⟨"Assert", [61, 85], "assert assert(move _154._1 == false) (overflow) -> bb61 (unwind: bb85);"⟩,
-  ⟨"verihook::os::flush", [62, 85], "_151 = move _154._0; storage_dead(_153); storage_dead(_152); _148 = flush<'290>(move _149, move _150, move _151) -> bb62 (unwind: bb85);"⟩,
-  ⟨"Goto", [83], "storage_dead(_151); storage_dead(_150); storage_dead(_149); storage_dead(_148); storage_live(_155); _155 = copy s_97; _0 = core::result::Result::Ok { _0: move _155 }; storage_dead(_155); storage_dead(s_97); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb83;"⟩,
+  ⟨"verihook::engine::abi::select", [16, 85], "storage_live(off); off = read RETURN_PC; fake_read(off); storage_live(s_45); storage_live(_46); _46 = copy mode; storage_live(_47); storage_live(_48); storage_live(_49); _49 = fn_def_to_fn_ptr(const ih_return); _48 = cast<*const ()>(move _49); storage_dead(_49); _47 = cast_expose<usize>(move _48); storage_dead(_48); storage_live(_50); storage_live(_51); storage_live(_52); _52 = fn_def_to_fn_ptr(const ih_fast_return); _51 = cast<*const ()>(move _52); storage_dead(_52); _50 = cast_expose<usize>(move _51); storage_dead(_51); storage_live(_53); storage_live(_54); storage_live(_55); _55 = fn_def_to_fn_ptr(const ih_int_return); _54 = cast<*const ()>(move _55); storage_dead(_55); _53 = cast_expose<usize>(move _54); storage_dead(_54); s_45 = select(move _46, move _47, move _50, move _53) -> bb16 (unwind: bb85);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [17, 80], "storage_dead(_53); storage_dead(_50); storage_dead(_47); storage_dead(_46); fake_read(s_45); storage_live(_56); storage_live(_57); _57 = copy s_45; storage_live(_58); _58 = copy off; _59 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _57, copy _58) -> bb17 (unwind: bb80);"⟩,
+  ⟨"Assert", [18, 85], "assert assert(move _59._1 == false) (overflow) -> bb18 (unwind: bb85);"⟩,
+  ⟨"verihook::engine::return_stack::bias", [19, 85], "_56 = move _59._0; storage_dead(_58); storage_dead(_57); storage_live(_60); storage_live(_61); _61 = copy off; _60 = bias(move _61) -> bb19 (unwind: bb85);"⟩,
+  ⟨"Goto", [20], "storage_dead(_61); _28 = (move _56, move _60); storage_dead(_60); storage_dead(_56); storage_dead(s_45); storage_dead(off); goto bb20;"⟩,
+  ⟨"Switch", [21, 28], "storage_dead(_29); storage_live(stub); stub = copy _28._0; storage_live(bias); bias = copy _28._1; storage_dead(_28); storage_live(relro); storage_live(_63); storage_live(_64); _64 = copy got_slot; _63 = move _64 != const 0usize; if move _63 -> bb21 else -> bb28;"⟩,
+  ⟨"verihook::pointer_perms", [22, 85], "storage_dead(_64); storage_live(_65); storage_live(_66); storage_live(_67); _67 = copy got_slot; _66 = pointer_perms(move _67) -> bb22 (unwind: bb85);"⟩,
+  ⟨"core::result::branch", [23, 85], "storage_dead(_67); _65 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _66) -> bb23 (unwind: bb85);"⟩,
+  ⟨"Switch", [24, 25, 27], "storage_dead(_66); _68 = @discriminant(_65); switch move _68 -> 0isize: bb24, 1isize: bb25, otherwise: bb27;"⟩,
+  ⟨"Goto", [29], "storage_live(val_71); val_71 = copy (_65 as variant ControlFlow::Continue)._0; relro = copy val_71; storage_dead(val_71); storage_dead(_65); goto bb29;"⟩,
+  ⟨"core::result::from_residual", [26, 85], "storage_live(residual_69); residual_69 = copy (_65 as variant ControlFlow::Break)._0; storage_live(_70); _70 = copy residual_69; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _70) -> bb26 (unwind: bb85);"⟩,
+  ⟨"Goto", [78], "storage_dead(_70); storage_dead(residual_69); storage_dead(_65); storage_dead(_63); goto bb78;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_65); undefined_behavior;"⟩,
+  ⟨"Goto", [29], "storage_dead(_64); relro = const false; goto bb29;"⟩,
+  ⟨"verihook::page_size", [30, 85], "storage_dead(_63); fake_read(relro); storage_live(page); storage_live(_73); storage_live(_74); _74 = verihook::page_size() -> bb30 (unwind: bb85);"⟩,
+  ⟨"core::result::branch", [31, 85], "_73 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _74) -> bb31 (unwind: bb85);"⟩,
+  ⟨"Switch", [32, 75, 79], "storage_dead(_74); _75 = @discriminant(_73); switch move _75 -> 0isize: bb32, 1isize: bb75, otherwise: bb79;"⟩,
+  ⟨"Switch", [33, 40], "storage_live(val_78); val_78 = copy (_73 as variant ControlFlow::Continue)._0; page = copy val_78; storage_dead(val_78); fake_read(page); storage_dead(_73); storage_live(_79); storage_live(_80); _80 = copy got_slot; _79 = move _80 == const 0usize; if move _79 -> bb33 else -> bb40;"⟩,
+  ⟨"verihook::protection", [34, 85], "storage_dead(_80); storage_live(_81); storage_live(_82); storage_live(_83); storage_live(_84); _84 = copy target; storage_live(_85); _85 = copy page; _83 = protection(move _84, const 1usize, read RW, move _85) -> bb34 (unwind: bb85);"⟩,
+  ⟨"core::result::branch", [35, 85], "storage_dead(_85); storage_dead(_84); _82 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _83) -> bb35 (unwind: bb85);"⟩,
+  ⟨"Switch", [36, 37, 39], "storage_dead(_83); _86 = @discriminant(_82); switch move _86 -> 0isize: bb36, 1isize: bb37, otherwise: bb39;"⟩,
+  ⟨"Goto", [41], "storage_live(val_89); val_89 = move (_82 as variant ControlFlow::Continue)._0; _81 = move val_89; storage_dead(val_89); storage_dead(_82); storage_dead(_81); goto bb41;"⟩,
+  ⟨"core::result::from_residual", [38, 85], "storage_live(residual_87); residual_87 = copy (_82 as variant ControlFlow::Break)._0; storage_live(_88); _88 = copy residual_87; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _88) -> bb38 (unwind: bb85);"⟩,
+  ⟨"Goto", [77], "storage_dead(_88); storage_dead(residual_87); storage_dead(_82); storage_dead(_81); storage_dead(_79); goto bb77;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_82); undefined_behavior;"⟩,
+  ⟨"Goto", [41], "storage_dead(_80); goto bb41;"⟩,
+  ⟨"verihook::os::vm", [42, 85], "storage_dead(_79); storage_live(vm); storage_live(_91); storage_live(_92); _92 = vm() -> bb42 (unwind: bb85);"⟩,
+  ⟨"core::result::branch", [43, 85], "_91 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _92) -> bb43 (unwind: bb85);"⟩,
+  ⟨"Switch", [44, 71, 74], "storage_dead(_92); _93 = @discriminant(_91); switch move _93 -> 0isize: bb44, 1isize: bb71, otherwise: bb74;"⟩,
+  ⟨"verihook::alloc_site_pages", [45, 85], "storage_live(val_96); val_96 = move (_91 as variant ControlFlow::Continue)._0; vm = move val_96; storage_dead(val_96); fake_read(vm); storage_dead(_91); storage_live(_99); storage_live(_100); storage_live(_101); storage_live(_102); storage_live(_103); _103 = &plan; _102 = &(*_103); storage_live(_104); _104 = copy page; _101 = alloc_site_pages<'75>(move _102, move _104) -> bb45 (unwind: bb85);"⟩,
+  ⟨"core::result::branch", [46, 85], "storage_dead(_104); storage_dead(_102); _100 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _101) -> bb46 (unwind: bb85);"⟩,
+  ⟨"Switch", [47, 68, 70], "storage_dead(_101); _105 = @discriminant(_100); switch move _105 -> 0isize: bb47, 1isize: bb68, otherwise: bb70;"⟩,
+  ⟨"core::sync::atomic::new", [48, 85], "storage_live(val_108); val_108 = copy (_100 as variant ControlFlow::Continue)._0; _99 = copy val_108; storage_dead(val_108); storage_live(code); code = copy _99._0; storage_live(s_98); s_98 = copy _99._1; storage_dead(_103); storage_dead(_100); storage_dead(_99); storage_live(_109); storage_live(_110); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _110 = copy s_98; storage_live(_111); storage_live(_112); _112 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb48 (unwind: bb85);"⟩,
+  ⟨"core::sync::atomic::new", [49, 85], "storage_live(_113); _113 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb49 (unwind: bb85);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [50, 67], "storage_live(_114); _114 = copy target; storage_live(_115); _115 = Option::None {  }; storage_live(_116); _116 = copy code; storage_live(_117); storage_live(_118); _118 = copy code; storage_live(_119); _119 = copy plan.continuation; _120 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _118, copy _119) -> bb50 (unwind: bb67);"⟩,
+  ⟨"Assert", [51, 85], "assert assert(move _120._1 == false) (overflow) -> bb51 (unwind: bb85);"⟩,
+  ⟨"verihook::callback_ptr", [52, 85], "_117 = move _120._0; storage_dead(_119); storage_dead(_118); storage_live(_121); _121 = copy page; storage_live(_122); _122 = copy (*o).entry; storage_live(_123); storage_live(_124); storage_live(_125); _125 = copy (*o).leave; _124 = callback_ptr(move _125) -> bb52 (unwind: bb85);"⟩,
+  ⟨"core::sync::atomic::new", [53, 85], "storage_dead(_125); _123 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _124) -> bb53 (unwind: bb85);"⟩,
+  ⟨"core::ptr::mut_ptr::write", [54, 85], "storage_dead(_124); storage_live(_126); _126 = copy (*o).replace; storage_live(_127); _127 = copy (*o).user; storage_live(_128); _128 = copy relro; storage_live(_129); _129 = copy stub; storage_live(_130); _130 = copy bias; storage_live(_131); _131 = copy plan; storage_live(_132); _132 = copy got_slot; _111 = Site { enabled: move _112, active: move _113, target: move _114, code: move _116, page: move _121, original: move _117, got_slot: move _132, relro: move _128, stub: move _129, bias: move _130, pac: const false, plan: move _131, entry: move _122, leave: move _123, index: const 0u16, replace: move _126, user: move _127, patch: move _115 }; storage_dead(_132); storage_dead(_131); storage_dead(_130); storage_dead(_129); storage_dead(_128); storage_dead(_127); storage_dead(_126); storage_dead(_123); storage_dead(_122); storage_dead(_121); storage_dead(_117); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_112); _109 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _110, move _111) -> bb54 (unwind: bb85);"⟩,
+  ⟨"verihook::build_trampoline", [55, 85], "storage_dead(_111); storage_dead(_110); storage_dead(_109); storage_live(_133); storage_live(_134); storage_live(_135); storage_live(_136); storage_live(_137); storage_live(_138); _138 = &mut (*s_98); _137 = &two-phase-mut (*_138); _136 = build_trampoline<'79>(move _137) -> bb55 (unwind: bb85);"⟩,
+  ⟨"core::result::and_then", [56, 85], "storage_dead(_137); storage_live(_139); storage_live(_140); _140 = &vm; storage_live(_141); _141 = &code; storage_live(_142); _142 = &page; _139 = verihook::prepare::{closure#1} { _0: move _140, _1: move _141, _2: move _142 }; storage_dead(_142); storage_dead(_141); storage_dead(_140); _135 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure#1}<'136, '137, '138, '139>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure#1}<'136, '137, '138, '139>}, {impl FnOnce<((),)> for verihook::prepare::{closure#1}<'_0, '_1, '_2, '_3>}<'136, '137, '138, '139>, {built_in impl Destruct for verihook::prepare::{closure#1}<'136, '137, '138, '139>}](move _136, move _139) -> bb56 (unwind: bb85);"⟩,
+  ⟨"core::result::inspect_err", [57, 85], "storage_dead(_139); storage_dead(_136); storage_live(_143); storage_live(_144); _144 = &s_98; _143 = verihook::prepare::{closure#2} { _0: move _144 }; storage_dead(_144); _134 = inspect_err<(), i32, verihook::prepare::{closure#2}<'245, '246>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#2}<'245, '246>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#2}<'_0, '_1>}<'245, '246, '255>, {built_in impl Destruct for verihook::prepare::{closure#2}<'245, '246>}](move _135, move _143) -> bb57 (unwind: bb85);"⟩,
+  ⟨"core::result::branch", [58, 85], "storage_dead(_143); storage_dead(_135); _133 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _134) -> bb58 (unwind: bb85);"⟩,
+  ⟨"Switch", [59, 64, 66], "storage_dead(_134); _145 = @discriminant(_133); switch move _145 -> 0isize: bb59, 1isize: bb64, otherwise: bb66;"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [60, 63], "storage_live(val_148); val_148 = copy (_133 as variant ControlFlow::Continue)._0; storage_dead(val_148); storage_dead(_138); storage_dead(_133); storage_live(_149); storage_live(_150); _150 = &vm; storage_live(_151); _151 = copy code; storage_live(_152); storage_live(_153); _153 = copy code; storage_live(_154); _154 = copy page; _155 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _153, copy _154) -> bb60 (unwind: bb63);"⟩,
+  ⟨"Assert", [61, 85], "assert assert(move _155._1 == false) (overflow) -> bb61 (unwind: bb85);"⟩,
+  ⟨"verihook::os::flush", [62, 85], "_152 = move _155._0; storage_dead(_154); storage_dead(_153); _149 = flush<'290>(move _150, move _151, move _152) -> bb62 (unwind: bb85);"⟩,
+  ⟨"Goto", [83], "storage_dead(_152); storage_dead(_151); storage_dead(_150); storage_dead(_149); storage_live(_156); _156 = copy s_98; _0 = core::result::Result::Ok { _0: move _156 }; storage_dead(_156); storage_dead(s_98); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb83;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [65, 85], "storage_live(residual_145); residual_145 = copy (_132 as variant ControlFlow::Break)._0; storage_live(_146); _146 = copy residual_145; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _146) -> bb65 (unwind: bb85);"⟩,
-  ⟨"Goto", [73], "storage_dead(_146); storage_dead(residual_145); storage_dead(_137); storage_dead(_132); storage_dead(s_97); storage_dead(code); goto bb73;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_132); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [65, 85], "storage_live(residual_146); residual_146 = copy (_133 as variant ControlFlow::Break)._0; storage_live(_147); _147 = copy residual_146; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _147) -> bb65 (unwind: bb85);"⟩,
+  ⟨"Goto", [73], "storage_dead(_147); storage_dead(residual_146); storage_dead(_138); storage_dead(_133); storage_dead(s_98); storage_dead(code); goto bb73;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_133); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [69, 85], "storage_live(residual_105); residual_105 = copy (_99 as variant ControlFlow::Break)._0; storage_live(_106); _106 = copy residual_105; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _106) -> bb69 (unwind: bb85);"⟩,
-  ⟨"Goto", [73], "storage_dead(_106); storage_dead(residual_105); storage_dead(_102); storage_dead(_99); storage_dead(_98); goto bb73;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_99); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [72, 85], "storage_live(residual_93); residual_93 = copy (_90 as variant ControlFlow::Break)._0; storage_live(_94); _94 = copy residual_93; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _94) -> bb72 (unwind: bb85);"⟩,
-  ⟨"Goto", [73], "storage_dead(_94); storage_dead(residual_93); storage_dead(_90); goto bb73;"⟩,
+  ⟨"core::result::from_residual", [69, 85], "storage_live(residual_106); residual_106 = copy (_100 as variant ControlFlow::Break)._0; storage_live(_107); _107 = copy residual_106; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _107) -> bb69 (unwind: bb85);"⟩,
+  ⟨"Goto", [73], "storage_dead(_107); storage_dead(residual_106); storage_dead(_103); storage_dead(_100); storage_dead(_99); goto bb73;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_100); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [72, 85], "storage_live(residual_94); residual_94 = copy (_91 as variant ControlFlow::Break)._0; storage_live(_95); _95 = copy residual_94; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _95) -> bb72 (unwind: bb85);"⟩,
+  ⟨"Goto", [73], "storage_dead(_95); storage_dead(residual_94); storage_dead(_91); goto bb73;"⟩,
   ⟨"Goto", [77], "storage_dead(vm); goto bb77;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_90); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [76, 85], "storage_live(residual_75); residual_75 = copy (_72 as variant ControlFlow::Break)._0; storage_live(_76); _76 = copy residual_75; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _76) -> bb76 (unwind: bb85);"⟩,
-  ⟨"Goto", [77], "storage_dead(_76); storage_dead(residual_75); storage_dead(_72); goto bb77;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_91); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [76, 85], "storage_live(residual_76); residual_76 = copy (_73 as variant ControlFlow::Break)._0; storage_live(_77); _77 = copy residual_76; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _77) -> bb76 (unwind: bb85);"⟩,
+  ⟨"Goto", [77], "storage_dead(_77); storage_dead(residual_76); storage_dead(_73); goto bb77;"⟩,
   ⟨"Goto", [78], "storage_dead(page); goto bb78;"⟩,
   ⟨"Goto", [83], "storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb83;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_72); undefined_behavior;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_73); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"core::result::from_residual", [82, 85], "storage_live(residual_22); residual_22 = copy (_18 as variant ControlFlow::Break)._0; storage_live(_23); _23 = copy residual_22; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _23) -> bb82 (unwind: bb85);"⟩,
   ⟨"Goto", [83], "storage_dead(_23); storage_dead(residual_22); storage_dead(_18); goto bb83;"⟩,
@@ -9218,9 +9297,9 @@ def «prepare» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_18); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:484 verihook::prepare (LinuxX86)
+-- src/lib.rs:478 verihook::prepare (LinuxX86)
 def «prepare_2» : Body := ⟨[
-  ⟨"core::core_arch::x86::cpuid::__cpuid", [1, 86], "storage_live(_0); storage_live(_21); storage_live(_43); storage_live(_58); storage_live(_67); storage_live(_74); storage_live(_85); storage_live(_92); storage_live(_104); storage_live(_119); storage_live(_144); storage_live(_154); storage_live(c); c = __cpuid(const 1u32) -> bb1 (unwind: bb86);"⟩,
+  ⟨"core::core_arch::x86::cpuid::__cpuid", [1, 86], "storage_live(_0); storage_live(_21); storage_live(_43); storage_live(_59); storage_live(_68); storage_live(_75); storage_live(_86); storage_live(_93); storage_live(_105); storage_live(_120); storage_live(_145); storage_live(_155); storage_live(c); c = __cpuid(const 1u32) -> bb1 (unwind: bb86);"⟩,
   ⟨"verihook::engine::abi::osxsave", [2, 86], "fake_read(c); storage_live(xcr0); storage_live(_7); storage_live(_8); _8 = copy c.ecx; _7 = osxsave(move _8) -> bb2 (unwind: bb86);"⟩,
   ⟨"core::bool::then", [3, 86], "storage_dead(_8); storage_live(_9); _9 = verihook::prepare::{closure} {  }; xcr0 = then<u32, verihook::prepare::{closure}<'47>>[{built_in impl Sized for u32}, {built_in impl Sized for verihook::prepare::{closure}<'47>}, {impl FnOnce<()> for verihook::prepare::{closure}<'_0>}<'47>, {built_in impl Destruct for verihook::prepare::{closure}<'47>}](move _7, move _9) -> bb3 (unwind: bb86);"⟩,
   ⟨"core::option::unwrap_or", [4, 86], "storage_dead(_9); storage_dead(_7); fake_read(xcr0); storage_live(_10); storage_live(_11); storage_live(_12); _12 = &IH_XSAVE_MASK; _11 = &(*_12); storage_live(_13); storage_live(_14); _14 = copy c.ecx; storage_live(_15); storage_live(_16); _16 = copy xcr0; _15 = unwrap_or<u32>[{built_in impl Sized for u32}, {built_in impl Destruct for u32}](move _16, const 0u32) -> bb4 (unwind: bb86);"⟩,
@@ -9236,71 +9315,71 @@ def «prepare_2» : Body := ⟨[
   ⟨"Goto", [21], "_41 = move _43._0; storage_dead(_42); _28 = (move _41, const 0usize); storage_dead(_41); storage_dead(s_30); goto bb21;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"verihook::ih_return_offset", [16, 86], "storage_live(off); off = ih_return_offset() -> bb16 (unwind: bb86);"⟩,
-  ⟨"verihook::engine::abi::select", [17, 86], "fake_read(off); storage_live(_45); storage_live(_46); storage_live(_47); _47 = copy mode; storage_live(_48); storage_live(_49); storage_live(_50); _50 = fn_def_to_fn_ptr(const ih_return); _49 = cast<*const ()>(move _50); storage_dead(_50); _48 = cast_expose<usize>(move _49); storage_dead(_49); storage_live(_51); storage_live(_52); storage_live(_53); _53 = fn_def_to_fn_ptr(const ih_fast_return); _52 = cast<*const ()>(move _53); storage_dead(_53); _51 = cast_expose<usize>(move _52); storage_dead(_52); storage_live(_54); storage_live(_55); storage_live(_56); _56 = fn_def_to_fn_ptr(const ih_int_return); _55 = cast<*const ()>(move _56); storage_dead(_56); _54 = cast_expose<usize>(move _55); storage_dead(_55); _46 = select(move _47, move _48, move _51, move _54) -> bb17 (unwind: bb86);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [18, 81], "storage_dead(_54); storage_dead(_51); storage_dead(_48); storage_dead(_47); storage_live(_57); _57 = copy off; _58 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _46, copy _57) -> bb18 (unwind: bb81);"⟩,
-  ⟨"Assert", [19, 86], "assert assert(move _58._1 == false) (overflow) -> bb19 (unwind: bb86);"⟩,
-  ⟨"verihook::engine::return_stack::bias", [20, 86], "_45 = move _58._0; storage_dead(_57); storage_dead(_46); storage_live(_59); storage_live(_60); _60 = copy off; _59 = bias(move _60) -> bb20 (unwind: bb86);"⟩,
-  ⟨"Goto", [21], "storage_dead(_60); _28 = (move _45, move _59); storage_dead(_59); storage_dead(_45); storage_dead(off); goto bb21;"⟩,
-  ⟨"Switch", [22, 29], "storage_dead(_29); storage_live(stub); stub = copy _28._0; storage_live(bias); bias = copy _28._1; storage_dead(_28); storage_live(relro); storage_live(_62); storage_live(_63); _63 = copy got_slot; _62 = move _63 != const 0usize; if move _62 -> bb22 else -> bb29;"⟩,
-  ⟨"verihook::pointer_perms", [23, 86], "storage_dead(_63); storage_live(_64); storage_live(_65); storage_live(_66); _66 = copy got_slot; _65 = pointer_perms(move _66) -> bb23 (unwind: bb86);"⟩,
-  ⟨"core::result::branch", [24, 86], "storage_dead(_66); _64 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _65) -> bb24 (unwind: bb86);"⟩,
-  ⟨"Switch", [25, 26, 28], "storage_dead(_65); _67 = @discriminant(_64); switch move _67 -> 0isize: bb25, 1isize: bb26, otherwise: bb28;"⟩,
-  ⟨"Goto", [30], "storage_live(val_70); val_70 = copy (_64 as variant ControlFlow::Continue)._0; relro = copy val_70; storage_dead(val_70); storage_dead(_64); goto bb30;"⟩,
-  ⟨"core::result::from_residual", [27, 86], "storage_live(residual_68); residual_68 = copy (_64 as variant ControlFlow::Break)._0; storage_live(_69); _69 = copy residual_68; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _69) -> bb27 (unwind: bb86);"⟩,
-  ⟨"Goto", [79], "storage_dead(_69); storage_dead(residual_68); storage_dead(_64); storage_dead(_62); goto bb79;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_64); undefined_behavior;"⟩,
-  ⟨"Goto", [30], "storage_dead(_63); relro = const false; goto bb30;"⟩,
-  ⟨"verihook::page_size", [31, 86], "storage_dead(_62); fake_read(relro); storage_live(page); storage_live(_72); storage_live(_73); _73 = verihook::page_size() -> bb31 (unwind: bb86);"⟩,
-  ⟨"core::result::branch", [32, 86], "_72 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _73) -> bb32 (unwind: bb86);"⟩,
-  ⟨"Switch", [33, 76, 80], "storage_dead(_73); _74 = @discriminant(_72); switch move _74 -> 0isize: bb33, 1isize: bb76, otherwise: bb80;"⟩,
-  ⟨"Switch", [34, 41], "storage_live(val_77); val_77 = copy (_72 as variant ControlFlow::Continue)._0; page = copy val_77; storage_dead(val_77); fake_read(page); storage_dead(_72); storage_live(_78); storage_live(_79); _79 = copy got_slot; _78 = move _79 == const 0usize; if move _78 -> bb34 else -> bb41;"⟩,
-  ⟨"verihook::protection", [35, 86], "storage_dead(_79); storage_live(_80); storage_live(_81); storage_live(_82); storage_live(_83); _83 = copy target; storage_live(_84); _84 = copy page; _82 = protection(move _83, const 1usize, read RW, move _84) -> bb35 (unwind: bb86);"⟩,
-  ⟨"core::result::branch", [36, 86], "storage_dead(_84); storage_dead(_83); _81 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _82) -> bb36 (unwind: bb86);"⟩,
-  ⟨"Switch", [37, 38, 40], "storage_dead(_82); _85 = @discriminant(_81); switch move _85 -> 0isize: bb37, 1isize: bb38, otherwise: bb40;"⟩,
-  ⟨"Goto", [42], "storage_live(val_88); val_88 = move (_81 as variant ControlFlow::Continue)._0; _80 = move val_88; storage_dead(val_88); storage_dead(_81); storage_dead(_80); goto bb42;"⟩,
-  ⟨"core::result::from_residual", [39, 86], "storage_live(residual_86); residual_86 = copy (_81 as variant ControlFlow::Break)._0; storage_live(_87); _87 = copy residual_86; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _87) -> bb39 (unwind: bb86);"⟩,
-  ⟨"Goto", [78], "storage_dead(_87); storage_dead(residual_86); storage_dead(_81); storage_dead(_80); storage_dead(_78); goto bb78;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_81); undefined_behavior;"⟩,
-  ⟨"Goto", [42], "storage_dead(_79); goto bb42;"⟩,
-  ⟨"verihook::os::vm", [43, 86], "storage_dead(_78); storage_live(vm); storage_live(_90); storage_live(_91); _91 = vm() -> bb43 (unwind: bb86);"⟩,
-  ⟨"core::result::branch", [44, 86], "_90 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _91) -> bb44 (unwind: bb86);"⟩,
-  ⟨"Switch", [45, 72, 75], "storage_dead(_91); _92 = @discriminant(_90); switch move _92 -> 0isize: bb45, 1isize: bb72, otherwise: bb75;"⟩,
-  ⟨"verihook::alloc_site_pages", [46, 86], "storage_live(val_95); val_95 = move (_90 as variant ControlFlow::Continue)._0; vm = move val_95; storage_dead(val_95); fake_read(vm); storage_dead(_90); storage_live(_98); storage_live(_99); storage_live(_100); storage_live(_101); storage_live(_102); _102 = &plan; _101 = &(*_102); storage_live(_103); _103 = copy page; _100 = alloc_site_pages<'75>(move _101, move _103) -> bb46 (unwind: bb86);"⟩,
-  ⟨"core::result::branch", [47, 86], "storage_dead(_103); storage_dead(_101); _99 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _100) -> bb47 (unwind: bb86);"⟩,
-  ⟨"Switch", [48, 69, 71], "storage_dead(_100); _104 = @discriminant(_99); switch move _104 -> 0isize: bb48, 1isize: bb69, otherwise: bb71;"⟩,
-  ⟨"core::sync::atomic::new", [49, 86], "storage_live(val_107); val_107 = copy (_99 as variant ControlFlow::Continue)._0; _98 = copy val_107; storage_dead(val_107); storage_live(code); code = copy _98._0; storage_live(s_97); s_97 = copy _98._1; storage_dead(_102); storage_dead(_99); storage_dead(_98); storage_live(_108); storage_live(_109); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _109 = copy s_97; storage_live(_110); storage_live(_111); _111 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb49 (unwind: bb86);"⟩,
-  ⟨"core::sync::atomic::new", [50, 86], "storage_live(_112); _112 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb50 (unwind: bb86);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [51, 68], "storage_live(_113); _113 = copy target; storage_live(_114); _114 = Option::None {  }; storage_live(_115); _115 = copy code; storage_live(_116); storage_live(_117); _117 = copy code; storage_live(_118); _118 = copy plan.continuation; _119 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _117, copy _118) -> bb51 (unwind: bb68);"⟩,
-  ⟨"Assert", [52, 86], "assert assert(move _119._1 == false) (overflow) -> bb52 (unwind: bb86);"⟩,
-  ⟨"verihook::callback_ptr", [53, 86], "_116 = move _119._0; storage_dead(_118); storage_dead(_117); storage_live(_120); _120 = copy page; storage_live(_121); _121 = copy (*o).entry; storage_live(_122); storage_live(_123); storage_live(_124); _124 = copy (*o).leave; _123 = callback_ptr(move _124) -> bb53 (unwind: bb86);"⟩,
-  ⟨"core::sync::atomic::new", [54, 86], "storage_dead(_124); _122 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _123) -> bb54 (unwind: bb86);"⟩,
-  ⟨"core::ptr::mut_ptr::write", [55, 86], "storage_dead(_123); storage_live(_125); _125 = copy (*o).replace; storage_live(_126); _126 = copy (*o).user; storage_live(_127); _127 = copy relro; storage_live(_128); _128 = copy stub; storage_live(_129); _129 = copy bias; storage_live(_130); _130 = copy plan; storage_live(_131); _131 = copy got_slot; _110 = Site { enabled: move _111, active: move _112, target: move _113, code: move _115, page: move _120, original: move _116, got_slot: move _131, relro: move _127, stub: move _128, bias: move _129, pac: const false, plan: move _130, entry: move _121, leave: move _122, index: const 0u16, replace: move _125, user: move _126, patch: move _114 }; storage_dead(_131); storage_dead(_130); storage_dead(_129); storage_dead(_128); storage_dead(_127); storage_dead(_126); storage_dead(_125); storage_dead(_122); storage_dead(_121); storage_dead(_120); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_112); storage_dead(_111); _108 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _109, move _110) -> bb55 (unwind: bb86);"⟩,
-  ⟨"verihook::build_trampoline", [56, 86], "storage_dead(_110); storage_dead(_109); storage_dead(_108); storage_live(_132); storage_live(_133); storage_live(_134); storage_live(_135); storage_live(_136); storage_live(_137); _137 = &mut (*s_97); _136 = &two-phase-mut (*_137); _135 = build_trampoline<'79>(move _136) -> bb56 (unwind: bb86);"⟩,
-  ⟨"core::result::and_then", [57, 86], "storage_dead(_136); storage_live(_138); storage_live(_139); _139 = &vm; storage_live(_140); _140 = &code; storage_live(_141); _141 = &page; _138 = verihook::prepare::{closure#1} { _0: move _139, _1: move _140, _2: move _141 }; storage_dead(_141); storage_dead(_140); storage_dead(_139); _134 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure#1}<'136, '137, '138, '139>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure#1}<'136, '137, '138, '139>}, {impl FnOnce<((),)> for verihook::prepare::{closure#1}<'_0, '_1, '_2, '_3>}<'136, '137, '138, '139>, {built_in impl Destruct for verihook::prepare::{closure#1}<'136, '137, '138, '139>}](move _135, move _138) -> bb57 (unwind: bb86);"⟩,
-  ⟨"core::result::inspect_err", [58, 86], "storage_dead(_138); storage_dead(_135); storage_live(_142); storage_live(_143); _143 = &s_97; _142 = verihook::prepare::{closure#2} { _0: move _143 }; storage_dead(_143); _133 = inspect_err<(), i32, verihook::prepare::{closure#2}<'245, '246>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#2}<'245, '246>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#2}<'_0, '_1>}<'245, '246, '255>, {built_in impl Destruct for verihook::prepare::{closure#2}<'245, '246>}](move _134, move _142) -> bb58 (unwind: bb86);"⟩,
-  ⟨"core::result::branch", [59, 86], "storage_dead(_142); storage_dead(_134); _132 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _133) -> bb59 (unwind: bb86);"⟩,
-  ⟨"Switch", [60, 65, 67], "storage_dead(_133); _144 = @discriminant(_132); switch move _144 -> 0isize: bb60, 1isize: bb65, otherwise: bb67;"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [61, 64], "storage_live(val_147); val_147 = copy (_132 as variant ControlFlow::Continue)._0; storage_dead(val_147); storage_dead(_137); storage_dead(_132); storage_live(_148); storage_live(_149); _149 = &vm; storage_live(_150); _150 = copy code; storage_live(_151); storage_live(_152); _152 = copy code; storage_live(_153); _153 = copy page; _154 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _152, copy _153) -> bb61 (unwind: bb64);"⟩,
-  ⟨"Assert", [62, 86], "assert assert(move _154._1 == false) (overflow) -> bb62 (unwind: bb86);"⟩,
-  ⟨"verihook::os::flush", [63, 86], "_151 = move _154._0; storage_dead(_153); storage_dead(_152); _148 = flush<'290>(move _149, move _150, move _151) -> bb63 (unwind: bb86);"⟩,
-  ⟨"Goto", [84], "storage_dead(_151); storage_dead(_150); storage_dead(_149); storage_dead(_148); storage_live(_155); _155 = copy s_97; _0 = core::result::Result::Ok { _0: move _155 }; storage_dead(_155); storage_dead(s_97); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb84;"⟩,
+  ⟨"verihook::engine::abi::select", [17, 86], "fake_read(off); storage_live(s_45); storage_live(_46); _46 = copy mode; storage_live(_47); storage_live(_48); storage_live(_49); _49 = fn_def_to_fn_ptr(const ih_return); _48 = cast<*const ()>(move _49); storage_dead(_49); _47 = cast_expose<usize>(move _48); storage_dead(_48); storage_live(_50); storage_live(_51); storage_live(_52); _52 = fn_def_to_fn_ptr(const ih_fast_return); _51 = cast<*const ()>(move _52); storage_dead(_52); _50 = cast_expose<usize>(move _51); storage_dead(_51); storage_live(_53); storage_live(_54); storage_live(_55); _55 = fn_def_to_fn_ptr(const ih_int_return); _54 = cast<*const ()>(move _55); storage_dead(_55); _53 = cast_expose<usize>(move _54); storage_dead(_54); s_45 = select(move _46, move _47, move _50, move _53) -> bb17 (unwind: bb86);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [18, 81], "storage_dead(_53); storage_dead(_50); storage_dead(_47); storage_dead(_46); fake_read(s_45); storage_live(_56); storage_live(_57); _57 = copy s_45; storage_live(_58); _58 = copy off; _59 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _57, copy _58) -> bb18 (unwind: bb81);"⟩,
+  ⟨"Assert", [19, 86], "assert assert(move _59._1 == false) (overflow) -> bb19 (unwind: bb86);"⟩,
+  ⟨"verihook::engine::return_stack::bias", [20, 86], "_56 = move _59._0; storage_dead(_58); storage_dead(_57); storage_live(_60); storage_live(_61); _61 = copy off; _60 = bias(move _61) -> bb20 (unwind: bb86);"⟩,
+  ⟨"Goto", [21], "storage_dead(_61); _28 = (move _56, move _60); storage_dead(_60); storage_dead(_56); storage_dead(s_45); storage_dead(off); goto bb21;"⟩,
+  ⟨"Switch", [22, 29], "storage_dead(_29); storage_live(stub); stub = copy _28._0; storage_live(bias); bias = copy _28._1; storage_dead(_28); storage_live(relro); storage_live(_63); storage_live(_64); _64 = copy got_slot; _63 = move _64 != const 0usize; if move _63 -> bb22 else -> bb29;"⟩,
+  ⟨"verihook::pointer_perms", [23, 86], "storage_dead(_64); storage_live(_65); storage_live(_66); storage_live(_67); _67 = copy got_slot; _66 = pointer_perms(move _67) -> bb23 (unwind: bb86);"⟩,
+  ⟨"core::result::branch", [24, 86], "storage_dead(_67); _65 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _66) -> bb24 (unwind: bb86);"⟩,
+  ⟨"Switch", [25, 26, 28], "storage_dead(_66); _68 = @discriminant(_65); switch move _68 -> 0isize: bb25, 1isize: bb26, otherwise: bb28;"⟩,
+  ⟨"Goto", [30], "storage_live(val_71); val_71 = copy (_65 as variant ControlFlow::Continue)._0; relro = copy val_71; storage_dead(val_71); storage_dead(_65); goto bb30;"⟩,
+  ⟨"core::result::from_residual", [27, 86], "storage_live(residual_69); residual_69 = copy (_65 as variant ControlFlow::Break)._0; storage_live(_70); _70 = copy residual_69; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _70) -> bb27 (unwind: bb86);"⟩,
+  ⟨"Goto", [79], "storage_dead(_70); storage_dead(residual_69); storage_dead(_65); storage_dead(_63); goto bb79;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_65); undefined_behavior;"⟩,
+  ⟨"Goto", [30], "storage_dead(_64); relro = const false; goto bb30;"⟩,
+  ⟨"verihook::page_size", [31, 86], "storage_dead(_63); fake_read(relro); storage_live(page); storage_live(_73); storage_live(_74); _74 = verihook::page_size() -> bb31 (unwind: bb86);"⟩,
+  ⟨"core::result::branch", [32, 86], "_73 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _74) -> bb32 (unwind: bb86);"⟩,
+  ⟨"Switch", [33, 76, 80], "storage_dead(_74); _75 = @discriminant(_73); switch move _75 -> 0isize: bb33, 1isize: bb76, otherwise: bb80;"⟩,
+  ⟨"Switch", [34, 41], "storage_live(val_78); val_78 = copy (_73 as variant ControlFlow::Continue)._0; page = copy val_78; storage_dead(val_78); fake_read(page); storage_dead(_73); storage_live(_79); storage_live(_80); _80 = copy got_slot; _79 = move _80 == const 0usize; if move _79 -> bb34 else -> bb41;"⟩,
+  ⟨"verihook::protection", [35, 86], "storage_dead(_80); storage_live(_81); storage_live(_82); storage_live(_83); storage_live(_84); _84 = copy target; storage_live(_85); _85 = copy page; _83 = protection(move _84, const 1usize, read RW, move _85) -> bb35 (unwind: bb86);"⟩,
+  ⟨"core::result::branch", [36, 86], "storage_dead(_85); storage_dead(_84); _82 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _83) -> bb36 (unwind: bb86);"⟩,
+  ⟨"Switch", [37, 38, 40], "storage_dead(_83); _86 = @discriminant(_82); switch move _86 -> 0isize: bb37, 1isize: bb38, otherwise: bb40;"⟩,
+  ⟨"Goto", [42], "storage_live(val_89); val_89 = move (_82 as variant ControlFlow::Continue)._0; _81 = move val_89; storage_dead(val_89); storage_dead(_82); storage_dead(_81); goto bb42;"⟩,
+  ⟨"core::result::from_residual", [39, 86], "storage_live(residual_87); residual_87 = copy (_82 as variant ControlFlow::Break)._0; storage_live(_88); _88 = copy residual_87; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _88) -> bb39 (unwind: bb86);"⟩,
+  ⟨"Goto", [78], "storage_dead(_88); storage_dead(residual_87); storage_dead(_82); storage_dead(_81); storage_dead(_79); goto bb78;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_82); undefined_behavior;"⟩,
+  ⟨"Goto", [42], "storage_dead(_80); goto bb42;"⟩,
+  ⟨"verihook::os::vm", [43, 86], "storage_dead(_79); storage_live(vm); storage_live(_91); storage_live(_92); _92 = vm() -> bb43 (unwind: bb86);"⟩,
+  ⟨"core::result::branch", [44, 86], "_91 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _92) -> bb44 (unwind: bb86);"⟩,
+  ⟨"Switch", [45, 72, 75], "storage_dead(_92); _93 = @discriminant(_91); switch move _93 -> 0isize: bb45, 1isize: bb72, otherwise: bb75;"⟩,
+  ⟨"verihook::alloc_site_pages", [46, 86], "storage_live(val_96); val_96 = move (_91 as variant ControlFlow::Continue)._0; vm = move val_96; storage_dead(val_96); fake_read(vm); storage_dead(_91); storage_live(_99); storage_live(_100); storage_live(_101); storage_live(_102); storage_live(_103); _103 = &plan; _102 = &(*_103); storage_live(_104); _104 = copy page; _101 = alloc_site_pages<'75>(move _102, move _104) -> bb46 (unwind: bb86);"⟩,
+  ⟨"core::result::branch", [47, 86], "storage_dead(_104); storage_dead(_102); _100 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _101) -> bb47 (unwind: bb86);"⟩,
+  ⟨"Switch", [48, 69, 71], "storage_dead(_101); _105 = @discriminant(_100); switch move _105 -> 0isize: bb48, 1isize: bb69, otherwise: bb71;"⟩,
+  ⟨"core::sync::atomic::new", [49, 86], "storage_live(val_108); val_108 = copy (_100 as variant ControlFlow::Continue)._0; _99 = copy val_108; storage_dead(val_108); storage_live(code); code = copy _99._0; storage_live(s_98); s_98 = copy _99._1; storage_dead(_103); storage_dead(_100); storage_dead(_99); storage_live(_109); storage_live(_110); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _110 = copy s_98; storage_live(_111); storage_live(_112); _112 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb49 (unwind: bb86);"⟩,
+  ⟨"core::sync::atomic::new", [50, 86], "storage_live(_113); _113 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb50 (unwind: bb86);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [51, 68], "storage_live(_114); _114 = copy target; storage_live(_115); _115 = Option::None {  }; storage_live(_116); _116 = copy code; storage_live(_117); storage_live(_118); _118 = copy code; storage_live(_119); _119 = copy plan.continuation; _120 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _118, copy _119) -> bb51 (unwind: bb68);"⟩,
+  ⟨"Assert", [52, 86], "assert assert(move _120._1 == false) (overflow) -> bb52 (unwind: bb86);"⟩,
+  ⟨"verihook::callback_ptr", [53, 86], "_117 = move _120._0; storage_dead(_119); storage_dead(_118); storage_live(_121); _121 = copy page; storage_live(_122); _122 = copy (*o).entry; storage_live(_123); storage_live(_124); storage_live(_125); _125 = copy (*o).leave; _124 = callback_ptr(move _125) -> bb53 (unwind: bb86);"⟩,
+  ⟨"core::sync::atomic::new", [54, 86], "storage_dead(_125); _123 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _124) -> bb54 (unwind: bb86);"⟩,
+  ⟨"core::ptr::mut_ptr::write", [55, 86], "storage_dead(_124); storage_live(_126); _126 = copy (*o).replace; storage_live(_127); _127 = copy (*o).user; storage_live(_128); _128 = copy relro; storage_live(_129); _129 = copy stub; storage_live(_130); _130 = copy bias; storage_live(_131); _131 = copy plan; storage_live(_132); _132 = copy got_slot; _111 = Site { enabled: move _112, active: move _113, target: move _114, code: move _116, page: move _121, original: move _117, got_slot: move _132, relro: move _128, stub: move _129, bias: move _130, pac: const false, plan: move _131, entry: move _122, leave: move _123, index: const 0u16, replace: move _126, user: move _127, patch: move _115 }; storage_dead(_132); storage_dead(_131); storage_dead(_130); storage_dead(_129); storage_dead(_128); storage_dead(_127); storage_dead(_126); storage_dead(_123); storage_dead(_122); storage_dead(_121); storage_dead(_117); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_112); _109 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _110, move _111) -> bb55 (unwind: bb86);"⟩,
+  ⟨"verihook::build_trampoline", [56, 86], "storage_dead(_111); storage_dead(_110); storage_dead(_109); storage_live(_133); storage_live(_134); storage_live(_135); storage_live(_136); storage_live(_137); storage_live(_138); _138 = &mut (*s_98); _137 = &two-phase-mut (*_138); _136 = build_trampoline<'79>(move _137) -> bb56 (unwind: bb86);"⟩,
+  ⟨"core::result::and_then", [57, 86], "storage_dead(_137); storage_live(_139); storage_live(_140); _140 = &vm; storage_live(_141); _141 = &code; storage_live(_142); _142 = &page; _139 = verihook::prepare::{closure#1} { _0: move _140, _1: move _141, _2: move _142 }; storage_dead(_142); storage_dead(_141); storage_dead(_140); _135 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure#1}<'136, '137, '138, '139>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure#1}<'136, '137, '138, '139>}, {impl FnOnce<((),)> for verihook::prepare::{closure#1}<'_0, '_1, '_2, '_3>}<'136, '137, '138, '139>, {built_in impl Destruct for verihook::prepare::{closure#1}<'136, '137, '138, '139>}](move _136, move _139) -> bb57 (unwind: bb86);"⟩,
+  ⟨"core::result::inspect_err", [58, 86], "storage_dead(_139); storage_dead(_136); storage_live(_143); storage_live(_144); _144 = &s_98; _143 = verihook::prepare::{closure#2} { _0: move _144 }; storage_dead(_144); _134 = inspect_err<(), i32, verihook::prepare::{closure#2}<'245, '246>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#2}<'245, '246>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#2}<'_0, '_1>}<'245, '246, '255>, {built_in impl Destruct for verihook::prepare::{closure#2}<'245, '246>}](move _135, move _143) -> bb58 (unwind: bb86);"⟩,
+  ⟨"core::result::branch", [59, 86], "storage_dead(_143); storage_dead(_135); _133 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _134) -> bb59 (unwind: bb86);"⟩,
+  ⟨"Switch", [60, 65, 67], "storage_dead(_134); _145 = @discriminant(_133); switch move _145 -> 0isize: bb60, 1isize: bb65, otherwise: bb67;"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [61, 64], "storage_live(val_148); val_148 = copy (_133 as variant ControlFlow::Continue)._0; storage_dead(val_148); storage_dead(_138); storage_dead(_133); storage_live(_149); storage_live(_150); _150 = &vm; storage_live(_151); _151 = copy code; storage_live(_152); storage_live(_153); _153 = copy code; storage_live(_154); _154 = copy page; _155 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _153, copy _154) -> bb61 (unwind: bb64);"⟩,
+  ⟨"Assert", [62, 86], "assert assert(move _155._1 == false) (overflow) -> bb62 (unwind: bb86);"⟩,
+  ⟨"verihook::os::flush", [63, 86], "_152 = move _155._0; storage_dead(_154); storage_dead(_153); _149 = flush<'290>(move _150, move _151, move _152) -> bb63 (unwind: bb86);"⟩,
+  ⟨"Goto", [84], "storage_dead(_152); storage_dead(_151); storage_dead(_150); storage_dead(_149); storage_live(_156); _156 = copy s_98; _0 = core::result::Result::Ok { _0: move _156 }; storage_dead(_156); storage_dead(s_98); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb84;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [66, 86], "storage_live(residual_145); residual_145 = copy (_132 as variant ControlFlow::Break)._0; storage_live(_146); _146 = copy residual_145; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _146) -> bb66 (unwind: bb86);"⟩,
-  ⟨"Goto", [74], "storage_dead(_146); storage_dead(residual_145); storage_dead(_137); storage_dead(_132); storage_dead(s_97); storage_dead(code); goto bb74;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_132); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [66, 86], "storage_live(residual_146); residual_146 = copy (_133 as variant ControlFlow::Break)._0; storage_live(_147); _147 = copy residual_146; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _147) -> bb66 (unwind: bb86);"⟩,
+  ⟨"Goto", [74], "storage_dead(_147); storage_dead(residual_146); storage_dead(_138); storage_dead(_133); storage_dead(s_98); storage_dead(code); goto bb74;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_133); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [70, 86], "storage_live(residual_105); residual_105 = copy (_99 as variant ControlFlow::Break)._0; storage_live(_106); _106 = copy residual_105; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _106) -> bb70 (unwind: bb86);"⟩,
-  ⟨"Goto", [74], "storage_dead(_106); storage_dead(residual_105); storage_dead(_102); storage_dead(_99); storage_dead(_98); goto bb74;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_99); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [73, 86], "storage_live(residual_93); residual_93 = copy (_90 as variant ControlFlow::Break)._0; storage_live(_94); _94 = copy residual_93; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _94) -> bb73 (unwind: bb86);"⟩,
-  ⟨"Goto", [74], "storage_dead(_94); storage_dead(residual_93); storage_dead(_90); goto bb74;"⟩,
+  ⟨"core::result::from_residual", [70, 86], "storage_live(residual_106); residual_106 = copy (_100 as variant ControlFlow::Break)._0; storage_live(_107); _107 = copy residual_106; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _107) -> bb70 (unwind: bb86);"⟩,
+  ⟨"Goto", [74], "storage_dead(_107); storage_dead(residual_106); storage_dead(_103); storage_dead(_100); storage_dead(_99); goto bb74;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_100); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [73, 86], "storage_live(residual_94); residual_94 = copy (_91 as variant ControlFlow::Break)._0; storage_live(_95); _95 = copy residual_94; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _95) -> bb73 (unwind: bb86);"⟩,
+  ⟨"Goto", [74], "storage_dead(_95); storage_dead(residual_94); storage_dead(_91); goto bb74;"⟩,
   ⟨"Goto", [78], "storage_dead(vm); goto bb78;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_90); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [77, 86], "storage_live(residual_75); residual_75 = copy (_72 as variant ControlFlow::Break)._0; storage_live(_76); _76 = copy residual_75; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _76) -> bb77 (unwind: bb86);"⟩,
-  ⟨"Goto", [78], "storage_dead(_76); storage_dead(residual_75); storage_dead(_72); goto bb78;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_91); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [77, 86], "storage_live(residual_76); residual_76 = copy (_73 as variant ControlFlow::Break)._0; storage_live(_77); _77 = copy residual_76; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _77) -> bb77 (unwind: bb86);"⟩,
+  ⟨"Goto", [78], "storage_dead(_77); storage_dead(residual_76); storage_dead(_73); goto bb78;"⟩,
   ⟨"Goto", [79], "storage_dead(page); goto bb79;"⟩,
   ⟨"Goto", [84], "storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb84;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_72); undefined_behavior;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_73); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"core::result::from_residual", [83, 86], "storage_live(residual_22); residual_22 = copy (_18 as variant ControlFlow::Break)._0; storage_live(_23); _23 = copy residual_22; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _23) -> bb83 (unwind: bb86);"⟩,
   ⟨"Goto", [84], "storage_dead(_23); storage_dead(residual_22); storage_dead(_18); goto bb84;"⟩,
@@ -9308,9 +9387,9 @@ def «prepare_2» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_18); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:484 verihook::prepare (LinuxArm)
+-- src/lib.rs:478 verihook::prepare (LinuxArm)
 def «prepare_3» : Body := ⟨[
-  ⟨"verihook::check_leave", [1, 79], "storage_live(_0); storage_live(_8); storage_live(_30); storage_live(_45); storage_live(_54); storage_live(_61); storage_live(_72); storage_live(_79); storage_live(_91); storage_live(_106); storage_live(_131); storage_live(_141); storage_live(_5); storage_live(_6); storage_live(_7); _7 = copy (*o).leave; _6 = verihook::check_leave(move _7) -> bb1 (unwind: bb79);"⟩,
+  ⟨"verihook::check_leave", [1, 79], "storage_live(_0); storage_live(_8); storage_live(_30); storage_live(_46); storage_live(_55); storage_live(_62); storage_live(_73); storage_live(_80); storage_live(_92); storage_live(_107); storage_live(_132); storage_live(_142); storage_live(_5); storage_live(_6); storage_live(_7); _7 = copy (*o).leave; _6 = verihook::check_leave(move _7) -> bb1 (unwind: bb79);"⟩,
   ⟨"core::result::branch", [2, 79], "storage_dead(_7); _5 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _6) -> bb2 (unwind: bb79);"⟩,
   ⟨"Switch", [3, 75, 78], "storage_dead(_6); _8 = @discriminant(_5); switch move _8 -> 0isize: bb3, 1isize: bb75, otherwise: bb78;"⟩,
   ⟨"Switch", [4, 9], "storage_live(val_11); val_11 = copy (_5 as variant ControlFlow::Continue)._0; storage_dead(val_11); storage_dead(_5); storage_live(mode); mode = copy plan.mode; fake_read(mode); storage_live(_15); storage_live(_16); _16 = copy plan.stack_frame; if move _16 -> bb4 else -> bb9;"⟩,
@@ -9319,71 +9398,71 @@ def «prepare_3» : Body := ⟨[
   ⟨"Assert", [7, 79], "assert assert(move _30._1 == false) (overflow) -> bb7 (unwind: bb79);"⟩,
   ⟨"Goto", [14], "_28 = move _30._0; storage_dead(_29); _15 = (move _28, const 0usize); storage_dead(_28); storage_dead(s_17); goto bb14;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"verihook::engine::abi::select", [10, 79], "storage_live(off); off = read RETURN_PC; fake_read(off); storage_live(_32); storage_live(_33); storage_live(_34); _34 = copy mode; storage_live(_35); storage_live(_36); storage_live(_37); _37 = fn_def_to_fn_ptr(const ih_return); _36 = cast<*const ()>(move _37); storage_dead(_37); _35 = cast_expose<usize>(move _36); storage_dead(_36); storage_live(_38); storage_live(_39); storage_live(_40); _40 = fn_def_to_fn_ptr(const ih_fast_return); _39 = cast<*const ()>(move _40); storage_dead(_40); _38 = cast_expose<usize>(move _39); storage_dead(_39); storage_live(_41); storage_live(_42); storage_live(_43); _43 = fn_def_to_fn_ptr(const ih_int_return); _42 = cast<*const ()>(move _43); storage_dead(_43); _41 = cast_expose<usize>(move _42); storage_dead(_42); _33 = select(move _34, move _35, move _38, move _41) -> bb10 (unwind: bb79);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [11, 74], "storage_dead(_41); storage_dead(_38); storage_dead(_35); storage_dead(_34); storage_live(_44); _44 = copy off; _45 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _33, copy _44) -> bb11 (unwind: bb74);"⟩,
-  ⟨"Assert", [12, 79], "assert assert(move _45._1 == false) (overflow) -> bb12 (unwind: bb79);"⟩,
-  ⟨"verihook::engine::return_stack::bias", [13, 79], "_32 = move _45._0; storage_dead(_44); storage_dead(_33); storage_live(_46); storage_live(_47); _47 = copy off; _46 = bias(move _47) -> bb13 (unwind: bb79);"⟩,
-  ⟨"Goto", [14], "storage_dead(_47); _15 = (move _32, move _46); storage_dead(_46); storage_dead(_32); storage_dead(off); goto bb14;"⟩,
-  ⟨"Switch", [15, 22], "storage_dead(_16); storage_live(stub); stub = copy _15._0; storage_live(bias); bias = copy _15._1; storage_dead(_15); storage_live(relro); storage_live(_49); storage_live(_50); _50 = copy got_slot; _49 = move _50 != const 0usize; if move _49 -> bb15 else -> bb22;"⟩,
-  ⟨"verihook::pointer_perms", [16, 79], "storage_dead(_50); storage_live(_51); storage_live(_52); storage_live(_53); _53 = copy got_slot; _52 = pointer_perms(move _53) -> bb16 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [17, 79], "storage_dead(_53); _51 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _52) -> bb17 (unwind: bb79);"⟩,
-  ⟨"Switch", [18, 19, 21], "storage_dead(_52); _54 = @discriminant(_51); switch move _54 -> 0isize: bb18, 1isize: bb19, otherwise: bb21;"⟩,
-  ⟨"Goto", [23], "storage_live(val_57); val_57 = copy (_51 as variant ControlFlow::Continue)._0; relro = copy val_57; storage_dead(val_57); storage_dead(_51); goto bb23;"⟩,
-  ⟨"core::result::from_residual", [20, 79], "storage_live(residual_55); residual_55 = copy (_51 as variant ControlFlow::Break)._0; storage_live(_56); _56 = copy residual_55; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _56) -> bb20 (unwind: bb79);"⟩,
-  ⟨"Goto", [72], "storage_dead(_56); storage_dead(residual_55); storage_dead(_51); storage_dead(_49); goto bb72;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_51); undefined_behavior;"⟩,
-  ⟨"Goto", [23], "storage_dead(_50); relro = const false; goto bb23;"⟩,
-  ⟨"verihook::page_size", [24, 79], "storage_dead(_49); fake_read(relro); storage_live(page); storage_live(_59); storage_live(_60); _60 = verihook::page_size() -> bb24 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [25, 79], "_59 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _60) -> bb25 (unwind: bb79);"⟩,
-  ⟨"Switch", [26, 69, 73], "storage_dead(_60); _61 = @discriminant(_59); switch move _61 -> 0isize: bb26, 1isize: bb69, otherwise: bb73;"⟩,
-  ⟨"Switch", [27, 34], "storage_live(val_64); val_64 = copy (_59 as variant ControlFlow::Continue)._0; page = copy val_64; storage_dead(val_64); fake_read(page); storage_dead(_59); storage_live(_65); storage_live(_66); _66 = copy got_slot; _65 = move _66 == const 0usize; if move _65 -> bb27 else -> bb34;"⟩,
-  ⟨"verihook::protection", [28, 79], "storage_dead(_66); storage_live(_67); storage_live(_68); storage_live(_69); storage_live(_70); _70 = copy target; storage_live(_71); _71 = copy page; _69 = protection(move _70, const 1usize, read RW, move _71) -> bb28 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [29, 79], "storage_dead(_71); storage_dead(_70); _68 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _69) -> bb29 (unwind: bb79);"⟩,
-  ⟨"Switch", [30, 31, 33], "storage_dead(_69); _72 = @discriminant(_68); switch move _72 -> 0isize: bb30, 1isize: bb31, otherwise: bb33;"⟩,
-  ⟨"Goto", [35], "storage_live(val_75); val_75 = move (_68 as variant ControlFlow::Continue)._0; _67 = move val_75; storage_dead(val_75); storage_dead(_68); storage_dead(_67); goto bb35;"⟩,
-  ⟨"core::result::from_residual", [32, 79], "storage_live(residual_73); residual_73 = copy (_68 as variant ControlFlow::Break)._0; storage_live(_74); _74 = copy residual_73; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _74) -> bb32 (unwind: bb79);"⟩,
-  ⟨"Goto", [71], "storage_dead(_74); storage_dead(residual_73); storage_dead(_68); storage_dead(_67); storage_dead(_65); goto bb71;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_68); undefined_behavior;"⟩,
-  ⟨"Goto", [35], "storage_dead(_66); goto bb35;"⟩,
-  ⟨"verihook::os::vm", [36, 79], "storage_dead(_65); storage_live(vm); storage_live(_77); storage_live(_78); _78 = vm() -> bb36 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [37, 79], "_77 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _78) -> bb37 (unwind: bb79);"⟩,
-  ⟨"Switch", [38, 65, 68], "storage_dead(_78); _79 = @discriminant(_77); switch move _79 -> 0isize: bb38, 1isize: bb65, otherwise: bb68;"⟩,
-  ⟨"verihook::alloc_site_pages", [39, 79], "storage_live(val_82); val_82 = move (_77 as variant ControlFlow::Continue)._0; vm = move val_82; storage_dead(val_82); fake_read(vm); storage_dead(_77); storage_live(_85); storage_live(_86); storage_live(_87); storage_live(_88); storage_live(_89); _89 = &plan; _88 = &(*_89); storage_live(_90); _90 = copy page; _87 = alloc_site_pages<'31>(move _88, move _90) -> bb39 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [40, 79], "storage_dead(_90); storage_dead(_88); _86 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _87) -> bb40 (unwind: bb79);"⟩,
-  ⟨"Switch", [41, 62, 64], "storage_dead(_87); _91 = @discriminant(_86); switch move _91 -> 0isize: bb41, 1isize: bb62, otherwise: bb64;"⟩,
-  ⟨"core::sync::atomic::new", [42, 79], "storage_live(val_94); val_94 = copy (_86 as variant ControlFlow::Continue)._0; _85 = copy val_94; storage_dead(val_94); storage_live(code); code = copy _85._0; storage_live(s_84); s_84 = copy _85._1; storage_dead(_89); storage_dead(_86); storage_dead(_85); storage_live(_95); storage_live(_96); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _96 = copy s_84; storage_live(_97); storage_live(_98); _98 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb42 (unwind: bb79);"⟩,
-  ⟨"core::sync::atomic::new", [43, 79], "storage_live(_99); _99 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb43 (unwind: bb79);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [44, 61], "storage_live(_100); _100 = copy target; storage_live(_101); _101 = Option::None {  }; storage_live(_102); _102 = copy code; storage_live(_103); storage_live(_104); _104 = copy code; storage_live(_105); _105 = copy plan.continuation; _106 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _104, copy _105) -> bb44 (unwind: bb61);"⟩,
-  ⟨"Assert", [45, 79], "assert assert(move _106._1 == false) (overflow) -> bb45 (unwind: bb79);"⟩,
-  ⟨"verihook::callback_ptr", [46, 79], "_103 = move _106._0; storage_dead(_105); storage_dead(_104); storage_live(_107); _107 = copy page; storage_live(_108); _108 = copy (*o).entry; storage_live(_109); storage_live(_110); storage_live(_111); _111 = copy (*o).leave; _110 = callback_ptr(move _111) -> bb46 (unwind: bb79);"⟩,
-  ⟨"core::sync::atomic::new", [47, 79], "storage_dead(_111); _109 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _110) -> bb47 (unwind: bb79);"⟩,
-  ⟨"core::ptr::mut_ptr::write", [48, 79], "storage_dead(_110); storage_live(_112); _112 = copy (*o).replace; storage_live(_113); _113 = copy (*o).user; storage_live(_114); _114 = copy relro; storage_live(_115); _115 = copy stub; storage_live(_116); _116 = copy bias; storage_live(_117); _117 = copy plan; storage_live(_118); _118 = copy got_slot; _97 = Site { enabled: move _98, active: move _99, target: move _100, code: move _102, page: move _107, original: move _103, got_slot: move _118, relro: move _114, stub: move _115, bias: move _116, pac: const false, bti: const false, plan: move _117, entry: move _108, leave: move _109, index: const 0u16, replace: move _112, user: move _113, patch: move _101 }; storage_dead(_118); storage_dead(_117); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_112); storage_dead(_109); storage_dead(_108); storage_dead(_107); storage_dead(_103); storage_dead(_102); storage_dead(_101); storage_dead(_100); storage_dead(_99); storage_dead(_98); _95 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _96, move _97) -> bb48 (unwind: bb79);"⟩,
-  ⟨"verihook::build_trampoline", [49, 79], "storage_dead(_97); storage_dead(_96); storage_dead(_95); storage_live(_119); storage_live(_120); storage_live(_121); storage_live(_122); storage_live(_123); storage_live(_124); _124 = &mut (*s_84); _123 = &two-phase-mut (*_124); _122 = build_trampoline<'35>(move _123) -> bb49 (unwind: bb79);"⟩,
-  ⟨"core::result::and_then", [50, 79], "storage_dead(_123); storage_live(_125); storage_live(_126); _126 = &vm; storage_live(_127); _127 = &code; storage_live(_128); _128 = &page; _125 = verihook::prepare::{closure} { _0: move _126, _1: move _127, _2: move _128 }; storage_dead(_128); storage_dead(_127); storage_dead(_126); _121 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure}<'92, '93, '94, '95>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure}<'92, '93, '94, '95>}, {impl FnOnce<((),)> for verihook::prepare::{closure}<'_0, '_1, '_2, '_3>}<'92, '93, '94, '95>, {built_in impl Destruct for verihook::prepare::{closure}<'92, '93, '94, '95>}](move _122, move _125) -> bb50 (unwind: bb79);"⟩,
-  ⟨"core::result::inspect_err", [51, 79], "storage_dead(_125); storage_dead(_122); storage_live(_129); storage_live(_130); _130 = &s_84; _129 = verihook::prepare::{closure#1} { _0: move _130 }; storage_dead(_130); _120 = inspect_err<(), i32, verihook::prepare::{closure#1}<'201, '202>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#1}<'201, '202>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#1}<'_0, '_1>}<'201, '202, '211>, {built_in impl Destruct for verihook::prepare::{closure#1}<'201, '202>}](move _121, move _129) -> bb51 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [52, 79], "storage_dead(_129); storage_dead(_121); _119 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _120) -> bb52 (unwind: bb79);"⟩,
-  ⟨"Switch", [53, 58, 60], "storage_dead(_120); _131 = @discriminant(_119); switch move _131 -> 0isize: bb53, 1isize: bb58, otherwise: bb60;"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [54, 57], "storage_live(val_134); val_134 = copy (_119 as variant ControlFlow::Continue)._0; storage_dead(val_134); storage_dead(_124); storage_dead(_119); storage_live(_135); storage_live(_136); _136 = &vm; storage_live(_137); _137 = copy code; storage_live(_138); storage_live(_139); _139 = copy code; storage_live(_140); _140 = copy page; _141 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _139, copy _140) -> bb54 (unwind: bb57);"⟩,
-  ⟨"Assert", [55, 79], "assert assert(move _141._1 == false) (overflow) -> bb55 (unwind: bb79);"⟩,
-  ⟨"verihook::os::flush", [56, 79], "_138 = move _141._0; storage_dead(_140); storage_dead(_139); _135 = flush<'246>(move _136, move _137, move _138) -> bb56 (unwind: bb79);"⟩,
-  ⟨"Goto", [77], "storage_dead(_138); storage_dead(_137); storage_dead(_136); storage_dead(_135); storage_live(_142); _142 = copy s_84; _0 = core::result::Result::Ok { _0: move _142 }; storage_dead(_142); storage_dead(s_84); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb77;"⟩,
+  ⟨"verihook::engine::abi::select", [10, 79], "storage_live(off); off = read RETURN_PC; fake_read(off); storage_live(s_32); storage_live(_33); _33 = copy mode; storage_live(_34); storage_live(_35); storage_live(_36); _36 = fn_def_to_fn_ptr(const ih_return); _35 = cast<*const ()>(move _36); storage_dead(_36); _34 = cast_expose<usize>(move _35); storage_dead(_35); storage_live(_37); storage_live(_38); storage_live(_39); _39 = fn_def_to_fn_ptr(const ih_fast_return); _38 = cast<*const ()>(move _39); storage_dead(_39); _37 = cast_expose<usize>(move _38); storage_dead(_38); storage_live(_40); storage_live(_41); storage_live(_42); _42 = fn_def_to_fn_ptr(const ih_int_return); _41 = cast<*const ()>(move _42); storage_dead(_42); _40 = cast_expose<usize>(move _41); storage_dead(_41); s_32 = select(move _33, move _34, move _37, move _40) -> bb10 (unwind: bb79);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [11, 74], "storage_dead(_40); storage_dead(_37); storage_dead(_34); storage_dead(_33); fake_read(s_32); storage_live(_43); storage_live(_44); _44 = copy s_32; storage_live(_45); _45 = copy off; _46 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _44, copy _45) -> bb11 (unwind: bb74);"⟩,
+  ⟨"Assert", [12, 79], "assert assert(move _46._1 == false) (overflow) -> bb12 (unwind: bb79);"⟩,
+  ⟨"verihook::engine::return_stack::bias", [13, 79], "_43 = move _46._0; storage_dead(_45); storage_dead(_44); storage_live(_47); storage_live(_48); _48 = copy off; _47 = bias(move _48) -> bb13 (unwind: bb79);"⟩,
+  ⟨"Goto", [14], "storage_dead(_48); _15 = (move _43, move _47); storage_dead(_47); storage_dead(_43); storage_dead(s_32); storage_dead(off); goto bb14;"⟩,
+  ⟨"Switch", [15, 22], "storage_dead(_16); storage_live(stub); stub = copy _15._0; storage_live(bias); bias = copy _15._1; storage_dead(_15); storage_live(relro); storage_live(_50); storage_live(_51); _51 = copy got_slot; _50 = move _51 != const 0usize; if move _50 -> bb15 else -> bb22;"⟩,
+  ⟨"verihook::pointer_perms", [16, 79], "storage_dead(_51); storage_live(_52); storage_live(_53); storage_live(_54); _54 = copy got_slot; _53 = pointer_perms(move _54) -> bb16 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [17, 79], "storage_dead(_54); _52 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _53) -> bb17 (unwind: bb79);"⟩,
+  ⟨"Switch", [18, 19, 21], "storage_dead(_53); _55 = @discriminant(_52); switch move _55 -> 0isize: bb18, 1isize: bb19, otherwise: bb21;"⟩,
+  ⟨"Goto", [23], "storage_live(val_58); val_58 = copy (_52 as variant ControlFlow::Continue)._0; relro = copy val_58; storage_dead(val_58); storage_dead(_52); goto bb23;"⟩,
+  ⟨"core::result::from_residual", [20, 79], "storage_live(residual_56); residual_56 = copy (_52 as variant ControlFlow::Break)._0; storage_live(_57); _57 = copy residual_56; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _57) -> bb20 (unwind: bb79);"⟩,
+  ⟨"Goto", [72], "storage_dead(_57); storage_dead(residual_56); storage_dead(_52); storage_dead(_50); goto bb72;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_52); undefined_behavior;"⟩,
+  ⟨"Goto", [23], "storage_dead(_51); relro = const false; goto bb23;"⟩,
+  ⟨"verihook::page_size", [24, 79], "storage_dead(_50); fake_read(relro); storage_live(page); storage_live(_60); storage_live(_61); _61 = verihook::page_size() -> bb24 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [25, 79], "_60 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _61) -> bb25 (unwind: bb79);"⟩,
+  ⟨"Switch", [26, 69, 73], "storage_dead(_61); _62 = @discriminant(_60); switch move _62 -> 0isize: bb26, 1isize: bb69, otherwise: bb73;"⟩,
+  ⟨"Switch", [27, 34], "storage_live(val_65); val_65 = copy (_60 as variant ControlFlow::Continue)._0; page = copy val_65; storage_dead(val_65); fake_read(page); storage_dead(_60); storage_live(_66); storage_live(_67); _67 = copy got_slot; _66 = move _67 == const 0usize; if move _66 -> bb27 else -> bb34;"⟩,
+  ⟨"verihook::protection", [28, 79], "storage_dead(_67); storage_live(_68); storage_live(_69); storage_live(_70); storage_live(_71); _71 = copy target; storage_live(_72); _72 = copy page; _70 = protection(move _71, const 1usize, read RW, move _72) -> bb28 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [29, 79], "storage_dead(_72); storage_dead(_71); _69 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _70) -> bb29 (unwind: bb79);"⟩,
+  ⟨"Switch", [30, 31, 33], "storage_dead(_70); _73 = @discriminant(_69); switch move _73 -> 0isize: bb30, 1isize: bb31, otherwise: bb33;"⟩,
+  ⟨"Goto", [35], "storage_live(val_76); val_76 = move (_69 as variant ControlFlow::Continue)._0; _68 = move val_76; storage_dead(val_76); storage_dead(_69); storage_dead(_68); goto bb35;"⟩,
+  ⟨"core::result::from_residual", [32, 79], "storage_live(residual_74); residual_74 = copy (_69 as variant ControlFlow::Break)._0; storage_live(_75); _75 = copy residual_74; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _75) -> bb32 (unwind: bb79);"⟩,
+  ⟨"Goto", [71], "storage_dead(_75); storage_dead(residual_74); storage_dead(_69); storage_dead(_68); storage_dead(_66); goto bb71;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_69); undefined_behavior;"⟩,
+  ⟨"Goto", [35], "storage_dead(_67); goto bb35;"⟩,
+  ⟨"verihook::os::vm", [36, 79], "storage_dead(_66); storage_live(vm); storage_live(_78); storage_live(_79); _79 = vm() -> bb36 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [37, 79], "_78 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _79) -> bb37 (unwind: bb79);"⟩,
+  ⟨"Switch", [38, 65, 68], "storage_dead(_79); _80 = @discriminant(_78); switch move _80 -> 0isize: bb38, 1isize: bb65, otherwise: bb68;"⟩,
+  ⟨"verihook::alloc_site_pages", [39, 79], "storage_live(val_83); val_83 = move (_78 as variant ControlFlow::Continue)._0; vm = move val_83; storage_dead(val_83); fake_read(vm); storage_dead(_78); storage_live(_86); storage_live(_87); storage_live(_88); storage_live(_89); storage_live(_90); _90 = &plan; _89 = &(*_90); storage_live(_91); _91 = copy page; _88 = alloc_site_pages<'31>(move _89, move _91) -> bb39 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [40, 79], "storage_dead(_91); storage_dead(_89); _87 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _88) -> bb40 (unwind: bb79);"⟩,
+  ⟨"Switch", [41, 62, 64], "storage_dead(_88); _92 = @discriminant(_87); switch move _92 -> 0isize: bb41, 1isize: bb62, otherwise: bb64;"⟩,
+  ⟨"core::sync::atomic::new", [42, 79], "storage_live(val_95); val_95 = copy (_87 as variant ControlFlow::Continue)._0; _86 = copy val_95; storage_dead(val_95); storage_live(code); code = copy _86._0; storage_live(s_85); s_85 = copy _86._1; storage_dead(_90); storage_dead(_87); storage_dead(_86); storage_live(_96); storage_live(_97); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _97 = copy s_85; storage_live(_98); storage_live(_99); _99 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb42 (unwind: bb79);"⟩,
+  ⟨"core::sync::atomic::new", [43, 79], "storage_live(_100); _100 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb43 (unwind: bb79);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [44, 61], "storage_live(_101); _101 = copy target; storage_live(_102); _102 = Option::None {  }; storage_live(_103); _103 = copy code; storage_live(_104); storage_live(_105); _105 = copy code; storage_live(_106); _106 = copy plan.continuation; _107 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _105, copy _106) -> bb44 (unwind: bb61);"⟩,
+  ⟨"Assert", [45, 79], "assert assert(move _107._1 == false) (overflow) -> bb45 (unwind: bb79);"⟩,
+  ⟨"verihook::callback_ptr", [46, 79], "_104 = move _107._0; storage_dead(_106); storage_dead(_105); storage_live(_108); _108 = copy page; storage_live(_109); _109 = copy (*o).entry; storage_live(_110); storage_live(_111); storage_live(_112); _112 = copy (*o).leave; _111 = callback_ptr(move _112) -> bb46 (unwind: bb79);"⟩,
+  ⟨"core::sync::atomic::new", [47, 79], "storage_dead(_112); _110 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _111) -> bb47 (unwind: bb79);"⟩,
+  ⟨"core::ptr::mut_ptr::write", [48, 79], "storage_dead(_111); storage_live(_113); _113 = copy (*o).replace; storage_live(_114); _114 = copy (*o).user; storage_live(_115); _115 = copy relro; storage_live(_116); _116 = copy stub; storage_live(_117); _117 = copy bias; storage_live(_118); _118 = copy plan; storage_live(_119); _119 = copy got_slot; _98 = Site { enabled: move _99, active: move _100, target: move _101, code: move _103, page: move _108, original: move _104, got_slot: move _119, relro: move _115, stub: move _116, bias: move _117, pac: const false, bti: const false, plan: move _118, entry: move _109, leave: move _110, index: const 0u16, replace: move _113, user: move _114, patch: move _102 }; storage_dead(_119); storage_dead(_118); storage_dead(_117); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_110); storage_dead(_109); storage_dead(_108); storage_dead(_104); storage_dead(_103); storage_dead(_102); storage_dead(_101); storage_dead(_100); storage_dead(_99); _96 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _97, move _98) -> bb48 (unwind: bb79);"⟩,
+  ⟨"verihook::build_trampoline", [49, 79], "storage_dead(_98); storage_dead(_97); storage_dead(_96); storage_live(_120); storage_live(_121); storage_live(_122); storage_live(_123); storage_live(_124); storage_live(_125); _125 = &mut (*s_85); _124 = &two-phase-mut (*_125); _123 = build_trampoline<'35>(move _124) -> bb49 (unwind: bb79);"⟩,
+  ⟨"core::result::and_then", [50, 79], "storage_dead(_124); storage_live(_126); storage_live(_127); _127 = &vm; storage_live(_128); _128 = &code; storage_live(_129); _129 = &page; _126 = verihook::prepare::{closure} { _0: move _127, _1: move _128, _2: move _129 }; storage_dead(_129); storage_dead(_128); storage_dead(_127); _122 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure}<'92, '93, '94, '95>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure}<'92, '93, '94, '95>}, {impl FnOnce<((),)> for verihook::prepare::{closure}<'_0, '_1, '_2, '_3>}<'92, '93, '94, '95>, {built_in impl Destruct for verihook::prepare::{closure}<'92, '93, '94, '95>}](move _123, move _126) -> bb50 (unwind: bb79);"⟩,
+  ⟨"core::result::inspect_err", [51, 79], "storage_dead(_126); storage_dead(_123); storage_live(_130); storage_live(_131); _131 = &s_85; _130 = verihook::prepare::{closure#1} { _0: move _131 }; storage_dead(_131); _121 = inspect_err<(), i32, verihook::prepare::{closure#1}<'201, '202>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#1}<'201, '202>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#1}<'_0, '_1>}<'201, '202, '211>, {built_in impl Destruct for verihook::prepare::{closure#1}<'201, '202>}](move _122, move _130) -> bb51 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [52, 79], "storage_dead(_130); storage_dead(_122); _120 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _121) -> bb52 (unwind: bb79);"⟩,
+  ⟨"Switch", [53, 58, 60], "storage_dead(_121); _132 = @discriminant(_120); switch move _132 -> 0isize: bb53, 1isize: bb58, otherwise: bb60;"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [54, 57], "storage_live(val_135); val_135 = copy (_120 as variant ControlFlow::Continue)._0; storage_dead(val_135); storage_dead(_125); storage_dead(_120); storage_live(_136); storage_live(_137); _137 = &vm; storage_live(_138); _138 = copy code; storage_live(_139); storage_live(_140); _140 = copy code; storage_live(_141); _141 = copy page; _142 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _140, copy _141) -> bb54 (unwind: bb57);"⟩,
+  ⟨"Assert", [55, 79], "assert assert(move _142._1 == false) (overflow) -> bb55 (unwind: bb79);"⟩,
+  ⟨"verihook::os::flush", [56, 79], "_139 = move _142._0; storage_dead(_141); storage_dead(_140); _136 = flush<'246>(move _137, move _138, move _139) -> bb56 (unwind: bb79);"⟩,
+  ⟨"Goto", [77], "storage_dead(_139); storage_dead(_138); storage_dead(_137); storage_dead(_136); storage_live(_143); _143 = copy s_85; _0 = core::result::Result::Ok { _0: move _143 }; storage_dead(_143); storage_dead(s_85); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb77;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [59, 79], "storage_live(residual_132); residual_132 = copy (_119 as variant ControlFlow::Break)._0; storage_live(_133); _133 = copy residual_132; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _133) -> bb59 (unwind: bb79);"⟩,
-  ⟨"Goto", [67], "storage_dead(_133); storage_dead(residual_132); storage_dead(_124); storage_dead(_119); storage_dead(s_84); storage_dead(code); goto bb67;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_119); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [59, 79], "storage_live(residual_133); residual_133 = copy (_120 as variant ControlFlow::Break)._0; storage_live(_134); _134 = copy residual_133; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _134) -> bb59 (unwind: bb79);"⟩,
+  ⟨"Goto", [67], "storage_dead(_134); storage_dead(residual_133); storage_dead(_125); storage_dead(_120); storage_dead(s_85); storage_dead(code); goto bb67;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_120); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [63, 79], "storage_live(residual_92); residual_92 = copy (_86 as variant ControlFlow::Break)._0; storage_live(_93); _93 = copy residual_92; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _93) -> bb63 (unwind: bb79);"⟩,
-  ⟨"Goto", [67], "storage_dead(_93); storage_dead(residual_92); storage_dead(_89); storage_dead(_86); storage_dead(_85); goto bb67;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_86); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [66, 79], "storage_live(residual_80); residual_80 = copy (_77 as variant ControlFlow::Break)._0; storage_live(_81); _81 = copy residual_80; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _81) -> bb66 (unwind: bb79);"⟩,
-  ⟨"Goto", [67], "storage_dead(_81); storage_dead(residual_80); storage_dead(_77); goto bb67;"⟩,
+  ⟨"core::result::from_residual", [63, 79], "storage_live(residual_93); residual_93 = copy (_87 as variant ControlFlow::Break)._0; storage_live(_94); _94 = copy residual_93; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _94) -> bb63 (unwind: bb79);"⟩,
+  ⟨"Goto", [67], "storage_dead(_94); storage_dead(residual_93); storage_dead(_90); storage_dead(_87); storage_dead(_86); goto bb67;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_87); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [66, 79], "storage_live(residual_81); residual_81 = copy (_78 as variant ControlFlow::Break)._0; storage_live(_82); _82 = copy residual_81; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _82) -> bb66 (unwind: bb79);"⟩,
+  ⟨"Goto", [67], "storage_dead(_82); storage_dead(residual_81); storage_dead(_78); goto bb67;"⟩,
   ⟨"Goto", [71], "storage_dead(vm); goto bb71;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_77); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [70, 79], "storage_live(residual_62); residual_62 = copy (_59 as variant ControlFlow::Break)._0; storage_live(_63); _63 = copy residual_62; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _63) -> bb70 (unwind: bb79);"⟩,
-  ⟨"Goto", [71], "storage_dead(_63); storage_dead(residual_62); storage_dead(_59); goto bb71;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_78); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [70, 79], "storage_live(residual_63); residual_63 = copy (_60 as variant ControlFlow::Break)._0; storage_live(_64); _64 = copy residual_63; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _64) -> bb70 (unwind: bb79);"⟩,
+  ⟨"Goto", [71], "storage_dead(_64); storage_dead(residual_63); storage_dead(_60); goto bb71;"⟩,
   ⟨"Goto", [72], "storage_dead(page); goto bb72;"⟩,
   ⟨"Goto", [77], "storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb77;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_59); undefined_behavior;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_60); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"core::result::from_residual", [76, 79], "storage_live(residual_9); residual_9 = copy (_5 as variant ControlFlow::Break)._0; storage_live(_10); _10 = copy residual_9; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _10) -> bb76 (unwind: bb79);"⟩,
   ⟨"Goto", [77], "storage_dead(_10); storage_dead(residual_9); storage_dead(_5); goto bb77;"⟩,
@@ -9391,9 +9470,9 @@ def «prepare_3» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_5); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:484 verihook::prepare (DarwinArm)
+-- src/lib.rs:478 verihook::prepare (DarwinArm)
 def «prepare_4» : Body := ⟨[
-  ⟨"verihook::check_leave", [1, 79], "storage_live(_0); storage_live(_8); storage_live(_30); storage_live(_45); storage_live(_54); storage_live(_61); storage_live(_72); storage_live(_79); storage_live(_91); storage_live(_106); storage_live(_131); storage_live(_141); storage_live(_5); storage_live(_6); storage_live(_7); _7 = copy (*o).leave; _6 = verihook::check_leave(move _7) -> bb1 (unwind: bb79);"⟩,
+  ⟨"verihook::check_leave", [1, 79], "storage_live(_0); storage_live(_8); storage_live(_30); storage_live(_46); storage_live(_55); storage_live(_62); storage_live(_73); storage_live(_80); storage_live(_92); storage_live(_107); storage_live(_132); storage_live(_142); storage_live(_5); storage_live(_6); storage_live(_7); _7 = copy (*o).leave; _6 = verihook::check_leave(move _7) -> bb1 (unwind: bb79);"⟩,
   ⟨"core::result::branch", [2, 79], "storage_dead(_7); _5 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _6) -> bb2 (unwind: bb79);"⟩,
   ⟨"Switch", [3, 75, 78], "storage_dead(_6); _8 = @discriminant(_5); switch move _8 -> 0isize: bb3, 1isize: bb75, otherwise: bb78;"⟩,
   ⟨"Switch", [4, 9], "storage_live(val_11); val_11 = copy (_5 as variant ControlFlow::Continue)._0; storage_dead(val_11); storage_dead(_5); storage_live(mode); mode = copy plan.mode; fake_read(mode); storage_live(_15); storage_live(_16); _16 = copy plan.stack_frame; if move _16 -> bb4 else -> bb9;"⟩,
@@ -9402,71 +9481,71 @@ def «prepare_4» : Body := ⟨[
   ⟨"Assert", [7, 79], "assert assert(move _30._1 == false) (overflow) -> bb7 (unwind: bb79);"⟩,
   ⟨"Goto", [14], "_28 = move _30._0; storage_dead(_29); _15 = (move _28, const 0usize); storage_dead(_28); storage_dead(s_17); goto bb14;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"verihook::engine::abi::select", [10, 79], "storage_live(off); off = read RETURN_PC; fake_read(off); storage_live(_32); storage_live(_33); storage_live(_34); _34 = copy mode; storage_live(_35); storage_live(_36); storage_live(_37); _37 = fn_def_to_fn_ptr(const ih_return); _36 = cast<*const ()>(move _37); storage_dead(_37); _35 = cast_expose<usize>(move _36); storage_dead(_36); storage_live(_38); storage_live(_39); storage_live(_40); _40 = fn_def_to_fn_ptr(const ih_fast_return); _39 = cast<*const ()>(move _40); storage_dead(_40); _38 = cast_expose<usize>(move _39); storage_dead(_39); storage_live(_41); storage_live(_42); storage_live(_43); _43 = fn_def_to_fn_ptr(const ih_int_return); _42 = cast<*const ()>(move _43); storage_dead(_43); _41 = cast_expose<usize>(move _42); storage_dead(_42); _33 = select(move _34, move _35, move _38, move _41) -> bb10 (unwind: bb79);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [11, 74], "storage_dead(_41); storage_dead(_38); storage_dead(_35); storage_dead(_34); storage_live(_44); _44 = copy off; _45 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _33, copy _44) -> bb11 (unwind: bb74);"⟩,
-  ⟨"Assert", [12, 79], "assert assert(move _45._1 == false) (overflow) -> bb12 (unwind: bb79);"⟩,
-  ⟨"verihook::engine::return_stack::bias", [13, 79], "_32 = move _45._0; storage_dead(_44); storage_dead(_33); storage_live(_46); storage_live(_47); _47 = copy off; _46 = bias(move _47) -> bb13 (unwind: bb79);"⟩,
-  ⟨"Goto", [14], "storage_dead(_47); _15 = (move _32, move _46); storage_dead(_46); storage_dead(_32); storage_dead(off); goto bb14;"⟩,
-  ⟨"Switch", [15, 22], "storage_dead(_16); storage_live(stub); stub = copy _15._0; storage_live(bias); bias = copy _15._1; storage_dead(_15); storage_live(relro); storage_live(_49); storage_live(_50); _50 = copy got_slot; _49 = move _50 != const 0usize; if move _49 -> bb15 else -> bb22;"⟩,
-  ⟨"verihook::pointer_perms", [16, 79], "storage_dead(_50); storage_live(_51); storage_live(_52); storage_live(_53); _53 = copy got_slot; _52 = pointer_perms(move _53) -> bb16 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [17, 79], "storage_dead(_53); _51 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _52) -> bb17 (unwind: bb79);"⟩,
-  ⟨"Switch", [18, 19, 21], "storage_dead(_52); _54 = @discriminant(_51); switch move _54 -> 0isize: bb18, 1isize: bb19, otherwise: bb21;"⟩,
-  ⟨"Goto", [23], "storage_live(val_57); val_57 = copy (_51 as variant ControlFlow::Continue)._0; relro = copy val_57; storage_dead(val_57); storage_dead(_51); goto bb23;"⟩,
-  ⟨"core::result::from_residual", [20, 79], "storage_live(residual_55); residual_55 = copy (_51 as variant ControlFlow::Break)._0; storage_live(_56); _56 = copy residual_55; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _56) -> bb20 (unwind: bb79);"⟩,
-  ⟨"Goto", [72], "storage_dead(_56); storage_dead(residual_55); storage_dead(_51); storage_dead(_49); goto bb72;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_51); undefined_behavior;"⟩,
-  ⟨"Goto", [23], "storage_dead(_50); relro = const false; goto bb23;"⟩,
-  ⟨"verihook::page_size", [24, 79], "storage_dead(_49); fake_read(relro); storage_live(page); storage_live(_59); storage_live(_60); _60 = verihook::page_size() -> bb24 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [25, 79], "_59 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _60) -> bb25 (unwind: bb79);"⟩,
-  ⟨"Switch", [26, 69, 73], "storage_dead(_60); _61 = @discriminant(_59); switch move _61 -> 0isize: bb26, 1isize: bb69, otherwise: bb73;"⟩,
-  ⟨"Switch", [27, 34], "storage_live(val_64); val_64 = copy (_59 as variant ControlFlow::Continue)._0; page = copy val_64; storage_dead(val_64); fake_read(page); storage_dead(_59); storage_live(_65); storage_live(_66); _66 = copy got_slot; _65 = move _66 == const 0usize; if move _65 -> bb27 else -> bb34;"⟩,
-  ⟨"verihook::protection", [28, 79], "storage_dead(_66); storage_live(_67); storage_live(_68); storage_live(_69); storage_live(_70); _70 = copy target; storage_live(_71); _71 = copy page; _69 = protection(move _70, const 1usize, read RW, move _71) -> bb28 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [29, 79], "storage_dead(_71); storage_dead(_70); _68 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _69) -> bb29 (unwind: bb79);"⟩,
-  ⟨"Switch", [30, 31, 33], "storage_dead(_69); _72 = @discriminant(_68); switch move _72 -> 0isize: bb30, 1isize: bb31, otherwise: bb33;"⟩,
-  ⟨"Goto", [35], "storage_live(val_75); val_75 = move (_68 as variant ControlFlow::Continue)._0; _67 = move val_75; storage_dead(val_75); storage_dead(_68); storage_dead(_67); goto bb35;"⟩,
-  ⟨"core::result::from_residual", [32, 79], "storage_live(residual_73); residual_73 = copy (_68 as variant ControlFlow::Break)._0; storage_live(_74); _74 = copy residual_73; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _74) -> bb32 (unwind: bb79);"⟩,
-  ⟨"Goto", [71], "storage_dead(_74); storage_dead(residual_73); storage_dead(_68); storage_dead(_67); storage_dead(_65); goto bb71;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_68); undefined_behavior;"⟩,
-  ⟨"Goto", [35], "storage_dead(_66); goto bb35;"⟩,
-  ⟨"verihook::os::vm", [36, 79], "storage_dead(_65); storage_live(vm); storage_live(_77); storage_live(_78); _78 = vm() -> bb36 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [37, 79], "_77 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _78) -> bb37 (unwind: bb79);"⟩,
-  ⟨"Switch", [38, 65, 68], "storage_dead(_78); _79 = @discriminant(_77); switch move _79 -> 0isize: bb38, 1isize: bb65, otherwise: bb68;"⟩,
-  ⟨"verihook::alloc_site_pages", [39, 79], "storage_live(val_82); val_82 = move (_77 as variant ControlFlow::Continue)._0; vm = move val_82; storage_dead(val_82); fake_read(vm); storage_dead(_77); storage_live(_85); storage_live(_86); storage_live(_87); storage_live(_88); storage_live(_89); _89 = &plan; _88 = &(*_89); storage_live(_90); _90 = copy page; _87 = alloc_site_pages<'31>(move _88, move _90) -> bb39 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [40, 79], "storage_dead(_90); storage_dead(_88); _86 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _87) -> bb40 (unwind: bb79);"⟩,
-  ⟨"Switch", [41, 62, 64], "storage_dead(_87); _91 = @discriminant(_86); switch move _91 -> 0isize: bb41, 1isize: bb62, otherwise: bb64;"⟩,
-  ⟨"core::sync::atomic::new", [42, 79], "storage_live(val_94); val_94 = copy (_86 as variant ControlFlow::Continue)._0; _85 = copy val_94; storage_dead(val_94); storage_live(code); code = copy _85._0; storage_live(s_84); s_84 = copy _85._1; storage_dead(_89); storage_dead(_86); storage_dead(_85); storage_live(_95); storage_live(_96); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _96 = copy s_84; storage_live(_97); storage_live(_98); _98 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb42 (unwind: bb79);"⟩,
-  ⟨"core::sync::atomic::new", [43, 79], "storage_live(_99); _99 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb43 (unwind: bb79);"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [44, 61], "storage_live(_100); _100 = copy target; storage_live(_101); _101 = Option::None {  }; storage_live(_102); _102 = copy code; storage_live(_103); storage_live(_104); _104 = copy code; storage_live(_105); _105 = copy plan.continuation; _106 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _104, copy _105) -> bb44 (unwind: bb61);"⟩,
-  ⟨"Assert", [45, 79], "assert assert(move _106._1 == false) (overflow) -> bb45 (unwind: bb79);"⟩,
-  ⟨"verihook::callback_ptr", [46, 79], "_103 = move _106._0; storage_dead(_105); storage_dead(_104); storage_live(_107); _107 = copy page; storage_live(_108); _108 = copy (*o).entry; storage_live(_109); storage_live(_110); storage_live(_111); _111 = copy (*o).leave; _110 = callback_ptr(move _111) -> bb46 (unwind: bb79);"⟩,
-  ⟨"core::sync::atomic::new", [47, 79], "storage_dead(_111); _109 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _110) -> bb47 (unwind: bb79);"⟩,
-  ⟨"core::ptr::mut_ptr::write", [48, 79], "storage_dead(_110); storage_live(_112); _112 = copy (*o).replace; storage_live(_113); _113 = copy (*o).user; storage_live(_114); _114 = copy relro; storage_live(_115); _115 = copy stub; storage_live(_116); _116 = copy bias; storage_live(_117); _117 = copy plan; storage_live(_118); _118 = copy got_slot; _97 = Site { enabled: move _98, active: move _99, target: move _100, code: move _102, page: move _107, original: move _103, got_slot: move _118, relro: move _114, stub: move _115, bias: move _116, pac: const false, plan: move _117, entry: move _108, leave: move _109, index: const 0u16, replace: move _112, user: move _113, patch: move _101 }; storage_dead(_118); storage_dead(_117); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_112); storage_dead(_109); storage_dead(_108); storage_dead(_107); storage_dead(_103); storage_dead(_102); storage_dead(_101); storage_dead(_100); storage_dead(_99); storage_dead(_98); _95 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _96, move _97) -> bb48 (unwind: bb79);"⟩,
-  ⟨"verihook::build_trampoline", [49, 79], "storage_dead(_97); storage_dead(_96); storage_dead(_95); storage_live(_119); storage_live(_120); storage_live(_121); storage_live(_122); storage_live(_123); storage_live(_124); _124 = &mut (*s_84); _123 = &two-phase-mut (*_124); _122 = build_trampoline<'35>(move _123) -> bb49 (unwind: bb79);"⟩,
-  ⟨"core::result::and_then", [50, 79], "storage_dead(_123); storage_live(_125); storage_live(_126); _126 = &vm; storage_live(_127); _127 = &code; storage_live(_128); _128 = &page; _125 = verihook::prepare::{closure} { _0: move _126, _1: move _127, _2: move _128 }; storage_dead(_128); storage_dead(_127); storage_dead(_126); _121 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure}<'92, '93, '94, '95>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure}<'92, '93, '94, '95>}, {impl FnOnce<((),)> for verihook::prepare::{closure}<'_0, '_1, '_2, '_3>}<'92, '93, '94, '95>, {built_in impl Destruct for verihook::prepare::{closure}<'92, '93, '94, '95>}](move _122, move _125) -> bb50 (unwind: bb79);"⟩,
-  ⟨"core::result::inspect_err", [51, 79], "storage_dead(_125); storage_dead(_122); storage_live(_129); storage_live(_130); _130 = &s_84; _129 = verihook::prepare::{closure#1} { _0: move _130 }; storage_dead(_130); _120 = inspect_err<(), i32, verihook::prepare::{closure#1}<'201, '202>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#1}<'201, '202>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#1}<'_0, '_1>}<'201, '202, '211>, {built_in impl Destruct for verihook::prepare::{closure#1}<'201, '202>}](move _121, move _129) -> bb51 (unwind: bb79);"⟩,
-  ⟨"core::result::branch", [52, 79], "storage_dead(_129); storage_dead(_121); _119 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _120) -> bb52 (unwind: bb79);"⟩,
-  ⟨"Switch", [53, 58, 60], "storage_dead(_120); _131 = @discriminant(_119); switch move _131 -> 0isize: bb53, 1isize: bb58, otherwise: bb60;"⟩,
-  ⟨"core::intrinsics::add_with_overflow", [54, 57], "storage_live(val_134); val_134 = copy (_119 as variant ControlFlow::Continue)._0; storage_dead(val_134); storage_dead(_124); storage_dead(_119); storage_live(_135); storage_live(_136); _136 = &vm; storage_live(_137); _137 = copy code; storage_live(_138); storage_live(_139); _139 = copy code; storage_live(_140); _140 = copy page; _141 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _139, copy _140) -> bb54 (unwind: bb57);"⟩,
-  ⟨"Assert", [55, 79], "assert assert(move _141._1 == false) (overflow) -> bb55 (unwind: bb79);"⟩,
-  ⟨"verihook::os::flush", [56, 79], "_138 = move _141._0; storage_dead(_140); storage_dead(_139); _135 = flush<'246>(move _136, move _137, move _138) -> bb56 (unwind: bb79);"⟩,
-  ⟨"Goto", [77], "storage_dead(_138); storage_dead(_137); storage_dead(_136); storage_dead(_135); storage_live(_142); _142 = copy s_84; _0 = core::result::Result::Ok { _0: move _142 }; storage_dead(_142); storage_dead(s_84); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb77;"⟩,
+  ⟨"verihook::engine::abi::select", [10, 79], "storage_live(off); off = read RETURN_PC; fake_read(off); storage_live(s_32); storage_live(_33); _33 = copy mode; storage_live(_34); storage_live(_35); storage_live(_36); _36 = fn_def_to_fn_ptr(const ih_return); _35 = cast<*const ()>(move _36); storage_dead(_36); _34 = cast_expose<usize>(move _35); storage_dead(_35); storage_live(_37); storage_live(_38); storage_live(_39); _39 = fn_def_to_fn_ptr(const ih_fast_return); _38 = cast<*const ()>(move _39); storage_dead(_39); _37 = cast_expose<usize>(move _38); storage_dead(_38); storage_live(_40); storage_live(_41); storage_live(_42); _42 = fn_def_to_fn_ptr(const ih_int_return); _41 = cast<*const ()>(move _42); storage_dead(_42); _40 = cast_expose<usize>(move _41); storage_dead(_41); s_32 = select(move _33, move _34, move _37, move _40) -> bb10 (unwind: bb79);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [11, 74], "storage_dead(_40); storage_dead(_37); storage_dead(_34); storage_dead(_33); fake_read(s_32); storage_live(_43); storage_live(_44); _44 = copy s_32; storage_live(_45); _45 = copy off; _46 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _44, copy _45) -> bb11 (unwind: bb74);"⟩,
+  ⟨"Assert", [12, 79], "assert assert(move _46._1 == false) (overflow) -> bb12 (unwind: bb79);"⟩,
+  ⟨"verihook::engine::return_stack::bias", [13, 79], "_43 = move _46._0; storage_dead(_45); storage_dead(_44); storage_live(_47); storage_live(_48); _48 = copy off; _47 = bias(move _48) -> bb13 (unwind: bb79);"⟩,
+  ⟨"Goto", [14], "storage_dead(_48); _15 = (move _43, move _47); storage_dead(_47); storage_dead(_43); storage_dead(s_32); storage_dead(off); goto bb14;"⟩,
+  ⟨"Switch", [15, 22], "storage_dead(_16); storage_live(stub); stub = copy _15._0; storage_live(bias); bias = copy _15._1; storage_dead(_15); storage_live(relro); storage_live(_50); storage_live(_51); _51 = copy got_slot; _50 = move _51 != const 0usize; if move _50 -> bb15 else -> bb22;"⟩,
+  ⟨"verihook::pointer_perms", [16, 79], "storage_dead(_51); storage_live(_52); storage_live(_53); storage_live(_54); _54 = copy got_slot; _53 = pointer_perms(move _54) -> bb16 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [17, 79], "storage_dead(_54); _52 = impl_Try_for_Result::branch<bool, i32>[{built_in impl Sized for bool}, {built_in impl Sized for i32}](move _53) -> bb17 (unwind: bb79);"⟩,
+  ⟨"Switch", [18, 19, 21], "storage_dead(_53); _55 = @discriminant(_52); switch move _55 -> 0isize: bb18, 1isize: bb19, otherwise: bb21;"⟩,
+  ⟨"Goto", [23], "storage_live(val_58); val_58 = copy (_52 as variant ControlFlow::Continue)._0; relro = copy val_58; storage_dead(val_58); storage_dead(_52); goto bb23;"⟩,
+  ⟨"core::result::from_residual", [20, 79], "storage_live(residual_56); residual_56 = copy (_52 as variant ControlFlow::Break)._0; storage_live(_57); _57 = copy residual_56; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _57) -> bb20 (unwind: bb79);"⟩,
+  ⟨"Goto", [72], "storage_dead(_57); storage_dead(residual_56); storage_dead(_52); storage_dead(_50); goto bb72;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_52); undefined_behavior;"⟩,
+  ⟨"Goto", [23], "storage_dead(_51); relro = const false; goto bb23;"⟩,
+  ⟨"verihook::page_size", [24, 79], "storage_dead(_50); fake_read(relro); storage_live(page); storage_live(_60); storage_live(_61); _61 = verihook::page_size() -> bb24 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [25, 79], "_60 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _61) -> bb25 (unwind: bb79);"⟩,
+  ⟨"Switch", [26, 69, 73], "storage_dead(_61); _62 = @discriminant(_60); switch move _62 -> 0isize: bb26, 1isize: bb69, otherwise: bb73;"⟩,
+  ⟨"Switch", [27, 34], "storage_live(val_65); val_65 = copy (_60 as variant ControlFlow::Continue)._0; page = copy val_65; storage_dead(val_65); fake_read(page); storage_dead(_60); storage_live(_66); storage_live(_67); _67 = copy got_slot; _66 = move _67 == const 0usize; if move _66 -> bb27 else -> bb34;"⟩,
+  ⟨"verihook::protection", [28, 79], "storage_dead(_67); storage_live(_68); storage_live(_69); storage_live(_70); storage_live(_71); _71 = copy target; storage_live(_72); _72 = copy page; _70 = protection(move _71, const 1usize, read RW, move _72) -> bb28 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [29, 79], "storage_dead(_72); storage_dead(_71); _69 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _70) -> bb29 (unwind: bb79);"⟩,
+  ⟨"Switch", [30, 31, 33], "storage_dead(_70); _73 = @discriminant(_69); switch move _73 -> 0isize: bb30, 1isize: bb31, otherwise: bb33;"⟩,
+  ⟨"Goto", [35], "storage_live(val_76); val_76 = move (_69 as variant ControlFlow::Continue)._0; _68 = move val_76; storage_dead(val_76); storage_dead(_69); storage_dead(_68); goto bb35;"⟩,
+  ⟨"core::result::from_residual", [32, 79], "storage_live(residual_74); residual_74 = copy (_69 as variant ControlFlow::Break)._0; storage_live(_75); _75 = copy residual_74; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _75) -> bb32 (unwind: bb79);"⟩,
+  ⟨"Goto", [71], "storage_dead(_75); storage_dead(residual_74); storage_dead(_69); storage_dead(_68); storage_dead(_66); goto bb71;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_69); undefined_behavior;"⟩,
+  ⟨"Goto", [35], "storage_dead(_67); goto bb35;"⟩,
+  ⟨"verihook::os::vm", [36, 79], "storage_dead(_66); storage_live(vm); storage_live(_78); storage_live(_79); _79 = vm() -> bb36 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [37, 79], "_78 = impl_Try_for_Result::branch<Vm, i32>[{built_in impl Sized for Vm}, {built_in impl Sized for i32}](move _79) -> bb37 (unwind: bb79);"⟩,
+  ⟨"Switch", [38, 65, 68], "storage_dead(_79); _80 = @discriminant(_78); switch move _80 -> 0isize: bb38, 1isize: bb65, otherwise: bb68;"⟩,
+  ⟨"verihook::alloc_site_pages", [39, 79], "storage_live(val_83); val_83 = move (_78 as variant ControlFlow::Continue)._0; vm = move val_83; storage_dead(val_83); fake_read(vm); storage_dead(_78); storage_live(_86); storage_live(_87); storage_live(_88); storage_live(_89); storage_live(_90); _90 = &plan; _89 = &(*_90); storage_live(_91); _91 = copy page; _88 = alloc_site_pages<'31>(move _89, move _91) -> bb39 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [40, 79], "storage_dead(_91); storage_dead(_89); _87 = impl_Try_for_Result::branch<(usize, *mut Site), i32>[{built_in impl Sized for (usize, *mut Site)}, {built_in impl Sized for i32}](move _88) -> bb40 (unwind: bb79);"⟩,
+  ⟨"Switch", [41, 62, 64], "storage_dead(_88); _92 = @discriminant(_87); switch move _92 -> 0isize: bb41, 1isize: bb62, otherwise: bb64;"⟩,
+  ⟨"core::sync::atomic::new", [42, 79], "storage_live(val_95); val_95 = copy (_87 as variant ControlFlow::Continue)._0; _86 = copy val_95; storage_dead(val_95); storage_live(code); code = copy _86._0; storage_live(s_85); s_85 = copy _86._1; storage_dead(_90); storage_dead(_87); storage_dead(_86); storage_live(_96); storage_live(_97); // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation. _97 = copy s_85; storage_live(_98); storage_live(_99); _99 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb42 (unwind: bb79);"⟩,
+  ⟨"core::sync::atomic::new", [43, 79], "storage_live(_100); _100 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::new(const 0usize) -> bb43 (unwind: bb79);"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [44, 61], "storage_live(_101); _101 = copy target; storage_live(_102); _102 = Option::None {  }; storage_live(_103); _103 = copy code; storage_live(_104); storage_live(_105); _105 = copy code; storage_live(_106); _106 = copy plan.continuation; _107 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _105, copy _106) -> bb44 (unwind: bb61);"⟩,
+  ⟨"Assert", [45, 79], "assert assert(move _107._1 == false) (overflow) -> bb45 (unwind: bb79);"⟩,
+  ⟨"verihook::callback_ptr", [46, 79], "_104 = move _107._0; storage_dead(_106); storage_dead(_105); storage_live(_108); _108 = copy page; storage_live(_109); _109 = copy (*o).entry; storage_live(_110); storage_live(_111); storage_live(_112); _112 = copy (*o).leave; _111 = callback_ptr(move _112) -> bb46 (unwind: bb79);"⟩,
+  ⟨"core::sync::atomic::new", [47, 79], "storage_dead(_112); _110 = core::sync::atomic::{Atomic<*mut T>[{built_in impl Sized for *mut T}, {impl AtomicPrimitive for *mut T}<T>[TraitClause0]]}::new<()>[{built_in impl Sized for ()}](move _111) -> bb47 (unwind: bb79);"⟩,
+  ⟨"core::ptr::mut_ptr::write", [48, 79], "storage_dead(_111); storage_live(_113); _113 = copy (*o).replace; storage_live(_114); _114 = copy (*o).user; storage_live(_115); _115 = copy relro; storage_live(_116); _116 = copy stub; storage_live(_117); _117 = copy bias; storage_live(_118); _118 = copy plan; storage_live(_119); _119 = copy got_slot; _98 = Site { enabled: move _99, active: move _100, target: move _101, code: move _103, page: move _108, original: move _104, got_slot: move _119, relro: move _115, stub: move _116, bias: move _117, pac: const false, plan: move _118, entry: move _109, leave: move _110, index: const 0u16, replace: move _113, user: move _114, patch: move _102 }; storage_dead(_119); storage_dead(_118); storage_dead(_117); storage_dead(_116); storage_dead(_115); storage_dead(_114); storage_dead(_113); storage_dead(_110); storage_dead(_109); storage_dead(_108); storage_dead(_104); storage_dead(_103); storage_dead(_102); storage_dead(_101); storage_dead(_100); storage_dead(_99); _96 = core::ptr::mut_ptr::{*mut T}::write<Site>[{built_in impl Sized for Site}](move _97, move _98) -> bb48 (unwind: bb79);"⟩,
+  ⟨"verihook::build_trampoline", [49, 79], "storage_dead(_98); storage_dead(_97); storage_dead(_96); storage_live(_120); storage_live(_121); storage_live(_122); storage_live(_123); storage_live(_124); storage_live(_125); _125 = &mut (*s_85); _124 = &two-phase-mut (*_125); _123 = build_trampoline<'35>(move _124) -> bb49 (unwind: bb79);"⟩,
+  ⟨"core::result::and_then", [50, 79], "storage_dead(_124); storage_live(_126); storage_live(_127); _127 = &vm; storage_live(_128); _128 = &code; storage_live(_129); _129 = &page; _126 = verihook::prepare::{closure} { _0: move _127, _1: move _128, _2: move _129 }; storage_dead(_129); storage_dead(_128); storage_dead(_127); _122 = core::result::{core::result::Result<T, E>[TraitClause0, TraitClause1]}::and_then<(), i32, (), verihook::prepare::{closure}<'92, '93, '94, '95>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for ()}, {built_in impl Sized for verihook::prepare::{closure}<'92, '93, '94, '95>}, {impl FnOnce<((),)> for verihook::prepare::{closure}<'_0, '_1, '_2, '_3>}<'92, '93, '94, '95>, {built_in impl Destruct for verihook::prepare::{closure}<'92, '93, '94, '95>}](move _123, move _126) -> bb50 (unwind: bb79);"⟩,
+  ⟨"core::result::inspect_err", [51, 79], "storage_dead(_126); storage_dead(_123); storage_live(_130); storage_live(_131); _131 = &s_85; _130 = verihook::prepare::{closure#1} { _0: move _131 }; storage_dead(_131); _121 = inspect_err<(), i32, verihook::prepare::{closure#1}<'201, '202>>[{built_in impl Sized for ()}, {built_in impl Sized for i32}, {built_in impl Sized for verihook::prepare::{closure#1}<'201, '202>}, for<'_0_1> {impl FnOnce<(&'_2 i32,)> for verihook::prepare::{closure#1}<'_0, '_1>}<'201, '202, '211>, {built_in impl Destruct for verihook::prepare::{closure#1}<'201, '202>}](move _122, move _130) -> bb51 (unwind: bb79);"⟩,
+  ⟨"core::result::branch", [52, 79], "storage_dead(_130); storage_dead(_122); _120 = impl_Try_for_Result::branch<(), i32>[{built_in impl Sized for ()}, {built_in impl Sized for i32}](move _121) -> bb52 (unwind: bb79);"⟩,
+  ⟨"Switch", [53, 58, 60], "storage_dead(_121); _132 = @discriminant(_120); switch move _132 -> 0isize: bb53, 1isize: bb58, otherwise: bb60;"⟩,
+  ⟨"core::intrinsics::add_with_overflow", [54, 57], "storage_live(val_135); val_135 = copy (_120 as variant ControlFlow::Continue)._0; storage_dead(val_135); storage_dead(_125); storage_dead(_120); storage_live(_136); storage_live(_137); _137 = &vm; storage_live(_138); _138 = copy code; storage_live(_139); storage_live(_140); _140 = copy code; storage_live(_141); _141 = copy page; _142 = add_with_overflow<usize>[{built_in impl Sized for usize}, impl_Copy_for_usize](copy _140, copy _141) -> bb54 (unwind: bb57);"⟩,
+  ⟨"Assert", [55, 79], "assert assert(move _142._1 == false) (overflow) -> bb55 (unwind: bb79);"⟩,
+  ⟨"verihook::os::flush", [56, 79], "_139 = move _142._0; storage_dead(_141); storage_dead(_140); _136 = flush<'246>(move _137, move _138, move _139) -> bb56 (unwind: bb79);"⟩,
+  ⟨"Goto", [77], "storage_dead(_139); storage_dead(_138); storage_dead(_137); storage_dead(_136); storage_live(_143); _143 = copy s_85; _0 = core::result::Result::Ok { _0: move _143 }; storage_dead(_143); storage_dead(s_85); storage_dead(code); storage_dead(vm); storage_dead(page); storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb77;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [59, 79], "storage_live(residual_132); residual_132 = copy (_119 as variant ControlFlow::Break)._0; storage_live(_133); _133 = copy residual_132; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _133) -> bb59 (unwind: bb79);"⟩,
-  ⟨"Goto", [67], "storage_dead(_133); storage_dead(residual_132); storage_dead(_124); storage_dead(_119); storage_dead(s_84); storage_dead(code); goto bb67;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_119); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [59, 79], "storage_live(residual_133); residual_133 = copy (_120 as variant ControlFlow::Break)._0; storage_live(_134); _134 = copy residual_133; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _134) -> bb59 (unwind: bb79);"⟩,
+  ⟨"Goto", [67], "storage_dead(_134); storage_dead(residual_133); storage_dead(_125); storage_dead(_120); storage_dead(s_85); storage_dead(code); goto bb67;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_120); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [63, 79], "storage_live(residual_92); residual_92 = copy (_86 as variant ControlFlow::Break)._0; storage_live(_93); _93 = copy residual_92; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _93) -> bb63 (unwind: bb79);"⟩,
-  ⟨"Goto", [67], "storage_dead(_93); storage_dead(residual_92); storage_dead(_89); storage_dead(_86); storage_dead(_85); goto bb67;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_86); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [66, 79], "storage_live(residual_80); residual_80 = copy (_77 as variant ControlFlow::Break)._0; storage_live(_81); _81 = copy residual_80; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _81) -> bb66 (unwind: bb79);"⟩,
-  ⟨"Goto", [67], "storage_dead(_81); storage_dead(residual_80); storage_dead(_77); goto bb67;"⟩,
+  ⟨"core::result::from_residual", [63, 79], "storage_live(residual_93); residual_93 = copy (_87 as variant ControlFlow::Break)._0; storage_live(_94); _94 = copy residual_93; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _94) -> bb63 (unwind: bb79);"⟩,
+  ⟨"Goto", [67], "storage_dead(_94); storage_dead(residual_93); storage_dead(_90); storage_dead(_87); storage_dead(_86); goto bb67;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_87); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [66, 79], "storage_live(residual_81); residual_81 = copy (_78 as variant ControlFlow::Break)._0; storage_live(_82); _82 = copy residual_81; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _82) -> bb66 (unwind: bb79);"⟩,
+  ⟨"Goto", [67], "storage_dead(_82); storage_dead(residual_81); storage_dead(_78); goto bb67;"⟩,
   ⟨"Goto", [71], "storage_dead(vm); goto bb71;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_77); undefined_behavior;"⟩,
-  ⟨"core::result::from_residual", [70, 79], "storage_live(residual_62); residual_62 = copy (_59 as variant ControlFlow::Break)._0; storage_live(_63); _63 = copy residual_62; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _63) -> bb70 (unwind: bb79);"⟩,
-  ⟨"Goto", [71], "storage_dead(_63); storage_dead(residual_62); storage_dead(_59); goto bb71;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_78); undefined_behavior;"⟩,
+  ⟨"core::result::from_residual", [70, 79], "storage_live(residual_63); residual_63 = copy (_60 as variant ControlFlow::Break)._0; storage_live(_64); _64 = copy residual_63; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _64) -> bb70 (unwind: bb79);"⟩,
+  ⟨"Goto", [71], "storage_dead(_64); storage_dead(residual_63); storage_dead(_60); goto bb71;"⟩,
   ⟨"Goto", [72], "storage_dead(page); goto bb72;"⟩,
   ⟨"Goto", [77], "storage_dead(relro); storage_dead(bias); storage_dead(stub); storage_dead(mode); goto bb77;"⟩,
-  ⟨"UndefinedBehavior", [], "fake_read(_59); undefined_behavior;"⟩,
+  ⟨"UndefinedBehavior", [], "fake_read(_60); undefined_behavior;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩,
   ⟨"core::result::from_residual", [76, 79], "storage_live(residual_9); residual_9 = copy (_5 as variant ControlFlow::Break)._0; storage_live(_10); _10 = copy residual_9; _0 = impl_FromResidual_Result_for_Result::from_residual<*mut Site, i32, i32>[{built_in impl Sized for *mut Site}, {built_in impl Sized for i32}, {built_in impl Sized for i32}, impl_From_for_T<i32>[{built_in impl Sized for i32}]](move _10) -> bb76 (unwind: bb79);"⟩,
   ⟨"Goto", [77], "storage_dead(_10); storage_dead(residual_9); storage_dead(_5); goto bb77;"⟩,
@@ -9474,13 +9553,13 @@ def «prepare_4» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_5); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:488 verihook::prepare::call_once (LinuxX86, DarwinX86)
+-- src/lib.rs:482 verihook::prepare::call_once (LinuxX86, DarwinX86)
 def «prepare_call_once» : Body := ⟨[
   ⟨"core::core_arch::x86::xsave::_xgetbv", [1, 2], "storage_live(_0); storage_live(_3); _3 = _xgetbv(const 0u32) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "_0 = cast<u32>(move _3); storage_dead(_3); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:544 verihook::prepare::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:536 verihook::prepare::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «prepare_call_once_2» : Body := ⟨[
   ⟨"verihook::protection", [1, 10], "storage_live(_0); storage_live(_3); storage_live(_12); _3 = noretag move tupled_args._0; storage_live(_4); storage_live(_5); _5 = &(*_1._0); storage_live(_6); storage_live(_7); storage_live(_8); storage_live(_9); _9 = copy (*_1._1); storage_live(_10); _10 = copy (*_1._2); storage_live(_11); _11 = copy (*_1._2); _8 = protection(move _9, move _10, read RX, move _11) -> bb1 (unwind: bb10);"⟩,
   ⟨"core::result::branch", [2, 10], "storage_dead(_11); storage_dead(_10); storage_dead(_9); _7 = impl_Try_for_Result::branch<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}](move _8) -> bb2 (unwind: bb10);"⟩,
@@ -9494,19 +9573,19 @@ def «prepare_call_once_2» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_7); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:545 verihook::prepare::call_once (DarwinX86, DarwinArm)
+-- src/lib.rs:537 verihook::prepare::call_once (DarwinX86, DarwinArm)
 def «prepare_call_once_3» : Body := ⟨[
   ⟨"verihook::release", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*_1._0); _0 = release(move _4) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:545 verihook::prepare::call_once (LinuxX86, LinuxArm)
+-- src/lib.rs:537 verihook::prepare::call_once (LinuxX86, LinuxArm)
 def «prepare_call_once_4» : Body := ⟨[
   ⟨"verihook::release", [1, 2], "storage_live(_0); storage_live(_3); _3 = noretag move tupled_args._0; storage_live(_4); _4 = copy (*_1._0); _0 = verihook::release(move _4) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:277 verihook::protection (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:278 verihook::protection (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «protection» : Body := ⟨[
   ⟨"verihook::engine::abi::new", [1, 3], "storage_live(_0); storage_live(_7); storage_live(_8); storage_live(_9); _9 = &raw const EXEC_LO; _8 = cast_expose<usize>(move _9); storage_dead(_9); storage_live(_10); storage_live(_11); _11 = &raw const EXEC_HI; _10 = cast_expose<usize>(move _11); storage_dead(_11); _7 = (move _8, move _10); storage_dead(_10); storage_dead(_8); storage_live(lo); lo = copy _7._0; storage_live(hi); hi = copy _7._1; storage_dead(_7); storage_live(_12); storage_live(_13); _13 = copy at; storage_live(_14); _14 = copy len; storage_live(_15); _15 = copy flags; storage_live(_16); _16 = copy lo; storage_live(_17); _17 = copy hi; storage_live(_18); _18 = copy page; _12 = verihook::engine::abi::{VerifiedProtect}::new(move _13, move _14, move _15, move _16, move _17, move _18) -> bb1 (unwind: bb3);"⟩,
   ⟨"core::option::ok_or", [2, 3], "storage_dead(_18); storage_dead(_17); storage_dead(_16); storage_dead(_15); storage_dead(_14); storage_dead(_13); _0 = ok_or<VerifiedProtect, i32>[{built_in impl Sized for VerifiedProtect}, {built_in impl Sized for i32}, {built_in impl Destruct for i32}](move _12, read EACCES) -> bb2 (unwind: bb3);"⟩,
@@ -9520,7 +9599,7 @@ def «release» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_8); storage_dead(_6); storage_dead(_5); _0 = (); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:915 verihook::replace (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:906 verihook::replace (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «replace» : Body := ⟨[
   ⟨"verihook::page_size", [1, 48], "storage_live(_0); storage_live(_12); storage_live(_19); storage_live(_28); storage_live(_37); storage_live(_51); storage_live(_62); storage_live(pointer); storage_live(_7); storage_live(_8); // SAFETY: Caller validated `at` via `pointer_perms` as an aligned, mapped slot. _8 = copy at; _7 = cast_with_exposed<*const Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]>(move _8); storage_dead(_8); pointer = &(*_7); fake_read(pointer); storage_live(page); storage_live(_10); storage_live(_11); _11 = verihook::page_size() -> bb1 (unwind: bb48);"⟩,
   ⟨"core::result::branch", [2, 48], "_10 = impl_Try_for_Result::branch<usize, i32>[{built_in impl Sized for usize}, {built_in impl Sized for i32}](move _11) -> bb2 (unwind: bb48);"⟩,
@@ -9572,7 +9651,7 @@ def «replace» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_10); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:923 verihook::replace::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:914 verihook::replace::call (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «replace_call» : Body := ⟨[
   ⟨"Switch", [1, 4], "storage_live(_0); storage_live(plan); plan = noretag move tupled_args._0; storage_live(_4); _4 = copy (*(*_1)._0); if move _4 -> bb1 else -> bb4;"⟩,
   ⟨"verihook::os::protect", [2, 3], "storage_live(_5); _5 = &(*(*_1)._1); storage_live(_6); _6 = move plan; _0 = protect<'12>(move _5, move _6) -> bb2 (unwind: bb3);"⟩,
@@ -9581,19 +9660,19 @@ def «replace_call» : Body := ⟨[
   ⟨"Goto", [5], "_0 = const 0i32; goto bb5;"⟩,
   ⟨"Return", [], "storage_dead(_4); return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:923 verihook::replace::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:914 verihook::replace::call_mut (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «replace_call_mut» : Body := ⟨[
   ⟨"verihook::replace::call", [1, 2], "storage_live(_0); storage_live(_3); _3 = &(*state); _0 = {impl Fn<(VerifiedProtect,)> for verihook::replace::{closure}<'_0, '_1>}::call<'_0, '_1, '2>(move _3, move args) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:923 verihook::replace::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:914 verihook::replace::call_once (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «replace_call_once» : Body := ⟨[
   ⟨"verihook::replace::call_mut", [1, 2], "storage_live(_0); storage_live(_3); _3 = &mut _1; _0 = {impl FnMut<(VerifiedProtect,)> for verihook::replace::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '13>(move _3, move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "return;"⟩,
   ⟨"UndefinedBehavior", [], "undefined_behavior;"⟩], by decide +kernel⟩
 
--- src/lib.rs:750 verihook::reserve_leave (LinuxX86, DarwinX86)
+-- src/lib.rs:741 verihook::reserve_leave (LinuxX86, DarwinX86)
 def «reserve_leave» : Body := ⟨[
   ⟨"verihook::engine::return_stack::reserve_step", [1, 18], "storage_live(_0); storage_live(_11); storage_live(_45); storage_live(_46); storage_live(_9); storage_live(_10); _10 = copy depth; _9 = reserve_step(move _10) -> bb1 (unwind: bb18);"⟩,
   ⟨"Switch", [2, 16], "storage_dead(_10); _11 = @discriminant(_9); switch move _11 -> 1isize: bb2, otherwise: bb16;"⟩,
@@ -9615,7 +9694,7 @@ def «reserve_leave» : Body := ⟨[
   ⟨"Return", [], "return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:750 verihook::reserve_leave (LinuxArm, DarwinArm)
+-- src/lib.rs:741 verihook::reserve_leave (LinuxArm, DarwinArm)
 def «reserve_leave_2» : Body := ⟨[
   ⟨"verihook::engine::return_stack::reserve_step", [1, 24], "storage_live(_0); storage_live(_11); storage_live(_59); storage_live(_60); storage_live(_9); storage_live(_10); _10 = copy depth; _9 = reserve_step(move _10) -> bb1 (unwind: bb24);"⟩,
   ⟨"Switch", [2, 22], "storage_dead(_10); _11 = @discriminant(_9); switch move _11 -> 1isize: bb2, otherwise: bb22;"⟩,
@@ -9854,7 +9933,7 @@ def «resolve_return_pc_call_once_6» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_6); storage_dead(_5); storage_dead(_4); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:784 verihook::route (DarwinX86, DarwinArm)
+-- src/lib.rs:775 verihook::route (DarwinX86, DarwinArm)
 def «route» : Body := ⟨[
   ⟨"verihook::ih_tls_address", [1, 55], "storage_live(_0); storage_live(_39); storage_live(_57); storage_live(tls); storage_live(_7); storage_live(_8); _8 = ih_tls_address() -> bb1 (unwind: bb55);"⟩,
   ⟨"core::ptr::mut_ptr::cast", [2, 55], "_7 = cast<c_void, Tls>[{built_in impl Sized for Tls}](move _8) -> bb2 (unwind: bb55);"⟩,
@@ -9913,7 +9992,7 @@ def «route» : Body := ⟨[
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:784 verihook::route (LinuxX86, LinuxArm)
+-- src/lib.rs:775 verihook::route (LinuxX86, LinuxArm)
 def «route_2» : Body := ⟨[
   ⟨"verihook::ih_tls_address", [1, 55], "storage_live(_0); storage_live(_39); storage_live(_57); storage_live(tls); storage_live(_7); storage_live(_8); _8 = ih_tls_address() -> bb1 (unwind: bb55);"⟩,
   ⟨"core::ptr::mut_ptr::cast", [2, 55], "_7 = core::ptr::mut_ptr::{*mut T}::cast<c_void, Tls>[{built_in impl Sized for Tls}](move _8) -> bb2 (unwind: bb55);"⟩,
@@ -9972,13 +10051,13 @@ def «route_2» : Body := ⟨[
   ⟨"UnwindTerminate", [], "unwind_terminate(in_cleanup);"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:794 verihook::route::Reset::DropGlue (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:785 verihook::route::Reset::DropGlue (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «route_Reset_DropGlue» : Body := ⟨[
   ⟨"verihook::route::drop", [1, 2], "storage_live(_0); storage_live(_2); storage_live(_3); _2 = &mut (*_1); _3 = impl_Drop_for_Reset::drop<'5, '9>(move _2) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "_0 = (); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:796 verihook::route::drop (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:787 verihook::route::drop (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «route_drop» : Body := ⟨[
   ⟨"core::sync::atomic::store", [1, 2], "storage_live(_0); storage_live(_2); storage_live(_3); _3 = &(*(*self)._0); storage_live(_4); _4 = copy (*self)._1; storage_live(_5); _5 = core::sync::atomic::Ordering::Release {  }; _2 = core::sync::atomic::{Atomic<usize>[{built_in impl Sized for usize}, impl_AtomicPrimitive_for_usize]}::store<'13>(move _3, move _4, move _5) -> bb1 (unwind: bb2);"⟩,
   ⟨"Return", [], "storage_dead(_5); storage_dead(_4); storage_dead(_3); storage_dead(_2); _0 = (); return;"⟩,
@@ -10006,7 +10085,7 @@ def «saved_return_pc_2» : Body := ⟨[
   ⟨"Return", [], "storage_dead(_3); storage_dead(_1); return;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:570 verihook::sign (LinuxArm, DarwinArm)
+-- src/lib.rs:562 verihook::sign (LinuxArm, DarwinArm)
 def «sign» : Body := ⟨[
   ⟨"InlineAsm", [1, 2], "storage_live(_0); storage_live(_3); _3 = copy sp; asm!(\".arch_extension pauth\\npacia {0}, {1}\", inout(reg) copy a => a, in(reg) move _3, options(preserves_flags, nostack)) -> fallthrough: bb1, unwind: bb2;"⟩,
   ⟨"Return", [], "storage_dead(_3); _0 = copy a; return;"⟩,
@@ -10025,7 +10104,7 @@ def «sign_sp» : Body := ⟨[
 def «slots» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_1); storage_live(registry); // SAFETY: Caller holds the external control-plane serialization guarantee. registry = &raw mut SITES; fake_read(registry); storage_live(_3); storage_live(_4); _4 = &mut (*registry); _3 = &mut (*_4); _1 = &mut (*_3); storage_dead(registry); _0 = &mut (*_1); storage_dead(_4); storage_dead(_3); storage_dead(_1); return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:572 verihook::synthesize (LinuxX86, DarwinX86)
+-- src/lib.rs:564 verihook::synthesize (LinuxX86, DarwinX86)
 def «synthesize» : Body := ⟨[
   ⟨"verihook::engine::abi::select", [1, 12], "storage_live(_0); storage_live(_40); storage_live(entry); storage_live(_3); _3 = copy (*s).plan.mode; storage_live(_4); storage_live(_5); storage_live(_6); _6 = fn_def_to_fn_ptr(const ih_entry); _5 = cast<*const ()>(move _6); storage_dead(_6); _4 = cast_expose<usize>(move _5); storage_dead(_5); storage_live(_7); storage_live(_8); storage_live(_9); _9 = fn_def_to_fn_ptr(const ih_fast_entry); _8 = cast<*const ()>(move _9); storage_dead(_9); _7 = cast_expose<usize>(move _8); storage_dead(_8); storage_live(_10); storage_live(_11); storage_live(_12); _12 = fn_def_to_fn_ptr(const ih_int_entry); _11 = cast<*const ()>(move _12); storage_dead(_12); _10 = cast_expose<usize>(move _11); storage_dead(_11); entry = select(move _3, move _4, move _7, move _10) -> bb1 (unwind: bb12);"⟩,
   ⟨"core::slice::raw::from_raw_parts_mut", [2, 12], "storage_dead(_10); storage_dead(_7); storage_dead(_4); storage_dead(_3); fake_read(entry); storage_live(page); storage_live(_14); _14 = copy (*s).code; storage_live(_15); storage_live(_16); _16 = &raw mut (*s); _15 = cast_expose<u64>(move _16); storage_dead(_16); storage_live(_17); _17 = copy (*s).target; storage_live(_18); storage_live(_19); _19 = copy entry; _18 = cast<u64>(move _19); storage_dead(_19); storage_live(_20); storage_live(_21); _21 = copy (*s).got_slot; _20 = move _21 != const 0usize; storage_dead(_21); storage_live(_22); _22 = copy (*s).plan; page = Page { base: move _14, site: move _15, target: move _17, entry: move _18, machine: read MACHINE, got: move _20, plan: move _22 }; storage_dead(_22); storage_dead(_20); storage_dead(_18); storage_dead(_17); storage_dead(_15); storage_dead(_14); fake_read(page); storage_live(bytes); storage_live(_24); storage_live(_25); storage_live(_26); // SAFETY: `s.code` is an exclusive RW page of `s.page` bytes; `plan.start..+window` is readable RX text. _26 = copy (*s).code; _25 = cast_with_exposed<*mut u8>(move _26); storage_dead(_26); storage_live(_27); _27 = copy (*s).page; _24 = from_raw_parts_mut<'13, u8>[{built_in impl Sized for u8}](move _25, move _27) -> bb2 (unwind: bb12);"⟩,
@@ -10041,7 +10120,7 @@ def «synthesize» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_33); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:572 verihook::synthesize (DarwinArm)
+-- src/lib.rs:564 verihook::synthesize (DarwinArm)
 def «synthesize_2» : Body := ⟨[
   ⟨"verihook::engine::abi::select", [1, 24], "storage_live(_0); storage_live(_40); storage_live(_51); storage_live(entry); storage_live(_3); _3 = copy (*s).plan.mode; storage_live(_4); storage_live(_5); storage_live(_6); _6 = fn_def_to_fn_ptr(const ih_entry); _5 = cast<*const ()>(move _6); storage_dead(_6); _4 = cast_expose<usize>(move _5); storage_dead(_5); storage_live(_7); storage_live(_8); storage_live(_9); _9 = fn_def_to_fn_ptr(const ih_fast_entry); _8 = cast<*const ()>(move _9); storage_dead(_9); _7 = cast_expose<usize>(move _8); storage_dead(_8); storage_live(_10); storage_live(_11); storage_live(_12); _12 = fn_def_to_fn_ptr(const ih_int_entry); _11 = cast<*const ()>(move _12); storage_dead(_12); _10 = cast_expose<usize>(move _11); storage_dead(_11); entry = select(move _3, move _4, move _7, move _10) -> bb1 (unwind: bb24);"⟩,
   ⟨"core::slice::raw::from_raw_parts_mut", [2, 24], "storage_dead(_10); storage_dead(_7); storage_dead(_4); storage_dead(_3); fake_read(entry); storage_live(page); storage_live(_14); _14 = copy (*s).code; storage_live(_15); storage_live(_16); _16 = &raw mut (*s); _15 = cast_expose<u64>(move _16); storage_dead(_16); storage_live(_17); _17 = copy (*s).target; storage_live(_18); storage_live(_19); _19 = copy entry; _18 = cast<u64>(move _19); storage_dead(_19); storage_live(_20); storage_live(_21); _21 = copy (*s).got_slot; _20 = move _21 != const 0usize; storage_dead(_21); storage_live(_22); _22 = copy (*s).plan; page = Page { base: move _14, site: move _15, target: move _17, entry: move _18, machine: read MACHINE, got: move _20, plan: move _22 }; storage_dead(_22); storage_dead(_20); storage_dead(_18); storage_dead(_17); storage_dead(_15); storage_dead(_14); fake_read(page); storage_live(bytes); storage_live(_24); storage_live(_25); storage_live(_26); // SAFETY: `s.code` is an exclusive RW page of `s.page` bytes; `plan.start..+window` is readable RX text. _26 = copy (*s).code; _25 = cast_with_exposed<*mut u8>(move _26); storage_dead(_26); storage_live(_27); _27 = copy (*s).page; _24 = from_raw_parts_mut<'31, u8>[{built_in impl Sized for u8}](move _25, move _27) -> bb2 (unwind: bb24);"⟩,
@@ -10069,7 +10148,7 @@ def «synthesize_2» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_33); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:572 verihook::synthesize (LinuxArm)
+-- src/lib.rs:564 verihook::synthesize (LinuxArm)
 def «synthesize_3» : Body := ⟨[
   ⟨"verihook::engine::abi::select", [1, 32], "storage_live(_0); storage_live(_40); storage_live(_45); storage_live(_51); storage_live(_62); storage_live(entry); storage_live(_3); _3 = copy (*s).plan.mode; storage_live(_4); storage_live(_5); storage_live(_6); _6 = fn_def_to_fn_ptr(const ih_entry); _5 = cast<*const ()>(move _6); storage_dead(_6); _4 = cast_expose<usize>(move _5); storage_dead(_5); storage_live(_7); storage_live(_8); storage_live(_9); _9 = fn_def_to_fn_ptr(const ih_fast_entry); _8 = cast<*const ()>(move _9); storage_dead(_9); _7 = cast_expose<usize>(move _8); storage_dead(_8); storage_live(_10); storage_live(_11); storage_live(_12); _12 = fn_def_to_fn_ptr(const ih_int_entry); _11 = cast<*const ()>(move _12); storage_dead(_12); _10 = cast_expose<usize>(move _11); storage_dead(_11); entry = select(move _3, move _4, move _7, move _10) -> bb1 (unwind: bb32);"⟩,
   ⟨"core::slice::raw::from_raw_parts_mut", [2, 32], "storage_dead(_10); storage_dead(_7); storage_dead(_4); storage_dead(_3); fake_read(entry); storage_live(page); storage_live(_14); _14 = copy (*s).code; storage_live(_15); storage_live(_16); _16 = &raw mut (*s); _15 = cast_expose<u64>(move _16); storage_dead(_16); storage_live(_17); _17 = copy (*s).target; storage_live(_18); storage_live(_19); _19 = copy entry; _18 = cast<u64>(move _19); storage_dead(_19); storage_live(_20); storage_live(_21); _21 = copy (*s).got_slot; _20 = move _21 != const 0usize; storage_dead(_21); storage_live(_22); _22 = copy (*s).plan; page = Page { base: move _14, site: move _15, target: move _17, entry: move _18, machine: read MACHINE, got: move _20, plan: move _22 }; storage_dead(_22); storage_dead(_20); storage_dead(_18); storage_dead(_17); storage_dead(_15); storage_dead(_14); fake_read(page); storage_live(bytes); storage_live(_24); storage_live(_25); storage_live(_26); // SAFETY: `s.code` is an exclusive RW page of `s.page` bytes; `plan.start..+window` is readable RX text. _26 = copy (*s).code; _25 = cast_with_exposed<*mut u8>(move _26); storage_dead(_26); storage_live(_27); _27 = copy (*s).page; _24 = from_raw_parts_mut<'33, u8>[{built_in impl Sized for u8}](move _25, move _27) -> bb2 (unwind: bb32);"⟩,
@@ -10105,11 +10184,11 @@ def «synthesize_3» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_33); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:593 verihook::synthesize::call_once (LinuxArm, DarwinArm)
+-- src/lib.rs:585 verihook::synthesize::call_once (LinuxArm, DarwinArm)
 def «synthesize_call_once» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(p); p = noretag move tupled_args._0; _0 = copy (*p).pac; return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:221 verihook::toggle (DarwinX86, DarwinArm)
+-- src/lib.rs:222 verihook::toggle (DarwinX86, DarwinArm)
 def «toggle» : Body := ⟨[
   ⟨"verihook::find", [1, 47], "storage_live(_0); storage_live(_7); storage_live(_21); storage_live(_34); storage_live(_38); storage_live(_50); storage_live(_58); storage_live(_67); storage_live(_69); storage_live(s); storage_live(_4); storage_live(_5); storage_live(_6); _6 = copy handle; _5 = verihook::find(move _6) -> bb1 (unwind: bb47);"⟩,
   ⟨"core::result::branch", [2, 47], "storage_dead(_6); _4 = impl_Try_for_Result::branch<&'46 Site, i32>[{built_in impl Sized for &'46 Site}, {built_in impl Sized for i32}](move _5) -> bb2 (unwind: bb47);"⟩,
@@ -10160,7 +10239,7 @@ def «toggle» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_4); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:221 verihook::toggle (LinuxX86, LinuxArm)
+-- src/lib.rs:222 verihook::toggle (LinuxX86, LinuxArm)
 def «toggle_2» : Body := ⟨[
   ⟨"verihook::find", [1, 47], "storage_live(_0); storage_live(_7); storage_live(_21); storage_live(_34); storage_live(_38); storage_live(_50); storage_live(_58); storage_live(_67); storage_live(_69); storage_live(s); storage_live(_4); storage_live(_5); storage_live(_6); _6 = copy handle; _5 = verihook::find(move _6) -> bb1 (unwind: bb47);"⟩,
   ⟨"core::result::branch", [2, 47], "storage_dead(_6); _4 = impl_Try_for_Result::branch<&'46 Site, i32>[{built_in impl Sized for &'46 Site}, {built_in impl Sized for i32}](move _5) -> bb2 (unwind: bb47);"⟩,
@@ -10211,11 +10290,11 @@ def «toggle_2» : Body := ⟨[
   ⟨"UndefinedBehavior", [], "fake_read(_4); undefined_behavior;"⟩,
   ⟨"UnwindResume", [], "unwind_continue;"⟩], by decide +kernel⟩
 
--- src/lib.rs:224 verihook::toggle::PromotedConst (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:225 verihook::toggle::PromotedConst (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «toggle_PromotedConst» : Body := ⟨[
   ⟨"Return", [], "storage_live(_0); storage_live(_1); _1 = State::Reclaimed {  }; _0 = &_1; return;"⟩], by decide +kernel⟩
 
--- src/lib.rs:247 verihook::with_signal_guard (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
+-- src/lib.rs:248 verihook::with_signal_guard (LinuxX86, LinuxArm, DarwinX86, DarwinArm)
 def «with_signal_guard» : Body := ⟨[
   ⟨"Switch", [1, 8], "storage_live(_0); storage_live(_9); storage_live(old); old = const 0u64; fake_read(old); storage_live(_4); _4 = copy masked; if move _4 -> bb1 else -> bb8;"⟩,
   ⟨"verihook::os::mask_signals", [2, 18], "storage_live(_5); storage_live(_6); storage_live(_7); storage_live(_8); _8 = &mut old; _7 = &two-phase-mut (*_8); _6 = mask_signals<'6>(move _7) -> bb2 (unwind: bb18);"⟩,

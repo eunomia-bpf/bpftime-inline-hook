@@ -305,15 +305,16 @@ pub fn with_quiesced_threads(
         masked: false,
     };
     loop {
+        let err = |e| {
+            if top < 64 && e != abi::EIO {
+                abi::EBUSY
+            } else {
+                e
+            }
+        };
         let (sig, old) = install(top)
             .inspect_err(|&e| QUIESCE_LOCK.store(e == abi::EIO, Release))
-            .map_err(|e| {
-                if top < 64 && e != abi::EIO {
-                    abi::EBUSY
-                } else {
-                    e
-                }
-            })?;
+            .map_err(err)?;
         (round.sig, round.masked) = (sig, false);
         let res = round.settle(start, end, &mut commit);
         let retry = round.masked && res.is_err() && sig > 37 && now().is_ok_and(|t| t < deadline);

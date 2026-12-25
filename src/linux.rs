@@ -232,19 +232,17 @@ pub unsafe fn perms(addr: usize, len: usize) -> Result<usize> {
 }
 
 pub unsafe fn candidates(target: usize, len: usize, page: usize) -> Result<([usize; 64], usize)> {
-    let (mut out, mut n, mut low, mut flags) = ([0; 64], 0, 0, None);
+    let (mut out, mut n, mut low, mut cov) = ([0; 64], 0, 0, target);
     let end = target.checked_add(len).ok_or(abi::EOPNOTSUPP)?;
     each_line(c"/proc/self/maps", |line, _| {
         if let Some((a, z, p)) = maps::parse_line(line) {
-            if a <= target && end <= z {
-                flags = Some(p);
-            }
+            cov = maps::cover(cov, end, a, z, p, abi::RX);
             n = layout::candidate(&mut out, n, target, page, ARM, low, a);
             low = layout::larger(low, z);
         }
         Ok(false)
     })?;
-    ensure!(flags == Some(abi::RX), abi::EOPNOTSUPP);
+    ensure!(target < end && cov == end, abi::EOPNOTSUPP);
     Ok((out, n))
 }
 

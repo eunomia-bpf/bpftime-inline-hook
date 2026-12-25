@@ -38,6 +38,15 @@ pub fn parse_line(b: &[u8]) -> Option<(usize, usize, usize)> {
     region(b, &mut 0)
 }
 
+/// Advance contiguous coverage across adjacent regions with `perms == want`.
+pub fn cover(cov: usize, end: usize, a: usize, z: usize, perms: usize, want: usize) -> usize {
+    if cov < end && perms == want && a <= cov && cov < z {
+        layout::smaller(z, end)
+    } else {
+        cov
+    }
+}
+
 /// Accumulate a slice with at most a trailing `\n` into a 512-byte line prefix; return true on `\n`.
 pub fn push_line(line: &mut [u8; 512], used: &mut usize, trunc: &mut bool, part: &[u8]) -> bool {
     let mut i = 0;

@@ -88,10 +88,14 @@ impl Vm {
     }
 
     fn perms(&self, addr: usize, len: usize) -> Result<usize> {
-        let (lo, hi, flags) = self.region(addr)?;
-        let end = addr.checked_add(len).ok_or(abi::ERANGE)?;
-        ensure!(lo <= addr && end <= hi, abi::EOPNOTSUPP);
-        Ok(flags)
+        let (end, mut at, mut want) = (addr.checked_add(len).ok_or(abi::ERANGE)?, addr, None);
+        while at < end {
+            let (lo, hi, f) = self.region(at)?;
+            let next = engine::maps::cover(at, end, lo, hi, f, *want.get_or_insert(f));
+            ensure!(next > at, abi::EOPNOTSUPP);
+            at = next;
+        }
+        want.ok_or(abi::EOPNOTSUPP)
     }
 
     fn apply(&self, p: &abi::VerifiedProtect, copy: bool) -> i32 {
