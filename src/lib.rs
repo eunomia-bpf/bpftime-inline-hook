@@ -48,10 +48,6 @@ mod os;
 
 const ARM: bool = cfg!(target_arch = "aarch64");
 const MACHINE: u16 = if ARM { abi::EM_AARCH64 } else { abi::EM_X86_64 };
-#[cfg(target_arch = "aarch64")]
-const ARM_STUB_X16_OFF: usize = 32;
-#[cfg(target_arch = "aarch64")]
-const ARM_STUB_X17_OFF: usize = 24;
 
 global_asm!(
     include_str!(concat!(env!("OUT_DIR"), "/dispatch.s")),
@@ -391,12 +387,6 @@ fn callback_ptr(cb: Option<Callback>) -> *mut () {
     cb.map_or(ptr::null_mut(), |f| f as *mut ())
 }
 
-fn load_callback(slot: &AtomicPtr<()>) -> Option<Callback> {
-    let raw = slot.load(Acquire);
-    // SAFETY: `slot` only ever stores null or a `Callback` function pointer from `callback_ptr`.
-    unsafe { function_ptr!(raw, Option<Callback>) }
-}
-
 /// Saved caller return PC of the current leave callback, or zero outside one.
 pub fn saved_return_pc() -> usize {
     match unsafe { (*ih_tls_address().cast::<Tls>()).guard.load(Acquire) } {
@@ -411,19 +401,14 @@ pub extern "C" fn ih_saved_return_pc() -> usize {
 }
 
 #[cfg(target_arch = "aarch64")]
-impl Site {
-    fn sign_sp(&self, sp: usize) -> usize {
-        sp.wrapping_sub(self.plan.stack_frame as usize * abi::STACK_FRAME_BYTES)
-    }
+fn sign_sp(s: &Site, sp: usize) -> usize {
+    sp.wrapping_sub(s.plan.stack_frame as usize * abi::STACK_FRAME_BYTES)
 }
 
 unsafe fn stub_matches(s: &Site, pc: usize, _sp: usize) -> bool {
     #[cfg(target_arch = "aarch64")]
-    if s.pac {
-        let sp = s.sign_sp(_sp);
-        if pc == unsafe { sign(s.stub, sp) } {
-            return true;
-        }
+    if s.pac && pc == unsafe { sign(s.stub, sign_sp(s, _sp)) } {
+        return true;
     }
     pc == s.stub
 }
@@ -434,10 +419,11 @@ unsafe fn stub_matches(s: &Site, pc: usize, _sp: usize) -> bool {
 pub fn resolve_return_pc(mut pc: usize, min_sp: usize, cursor: &mut usize) -> usize {
     let tls = unsafe { &*ih_tls_address().cast::<Tls>() };
     let limit = return_stack::pending_depth(tls.guard.load(Acquire), tls.depth.load(Acquire));
-    let (mut cur, mut matched) = ((*cursor).min(limit), None);
+    let (frames, mut cur, mut matched) =
+        (unsafe { &*tls.frames.get() }, (*cursor).min(limit), None);
     while pc != 0 && cur > 0 {
         cur -= 1;
-        let f = match unsafe { &*tls.frames.get() }.peek(cur, limit, min_sp, matched) {
+        let f = match frames.peek(cur, limit, min_sp, matched) {
             Peek::Skip => continue,
             Peek::Stop => break,
             Peek::Frame(f) => f,
@@ -489,8 +475,8 @@ unsafe fn page_size() -> Result<usize> {
 #[cfg(target_arch = "x86_64")]
 fn init_xsave_mask() {
     let c = core::arch::x86_64::__cpuid(1);
+    // SAFETY: OSXSAVE bit in CPUID leaf 1 guarantees XGETBV is supported.
     let xcr0 = if abi::osxsave(c.ecx) {
-        // SAFETY: OSXSAVE bit in CPUID leaf 1 guarantees XGETBV is supported.
         unsafe { core::arch::x86_64::_xgetbv(0) as u32 }
     } else {
         0
@@ -516,20 +502,22 @@ unsafe fn prepare(target: usize, o: &Options, got_slot: usize, plan: Plan) -> Re
     unsafe { check_leave(o.leave)? };
     let mode = plan.mode;
     let (stub, bias) = if plan.stack_frame {
-        let stub = dispatcher!(
+        let s = dispatcher!(
             mode,
             ih_stack_return,
             ih_stack_fast_return,
             ih_stack_int_return
         );
-        (stub + abi::RETURN_PC, 0)
+        (s + abi::RETURN_PC, 0)
     } else {
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-        let offset = unsafe { ih_return_offset() };
+        let off = unsafe { ih_return_offset() };
         #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
-        let offset = abi::RETURN_PC;
-        let stub = dispatcher!(mode, ih_return, ih_fast_return, ih_int_return);
-        (stub + offset, return_stack::bias(offset))
+        let off = abi::RETURN_PC;
+        (
+            dispatcher!(mode, ih_return, ih_fast_return, ih_int_return) + off,
+            return_stack::bias(off),
+        )
     };
     let relro = got_slot != 0 && unsafe { pointer_perms(got_slot)? };
     let page = unsafe { page_size()? };
@@ -582,25 +570,15 @@ unsafe fn build_trampoline(s: &mut Site) -> Result<()> {
 
 #[cfg(target_arch = "aarch64")]
 macro_rules! pac {
-    ($name:ident,$op:literal) => {
-        unsafe fn $name(mut address: usize, sp: usize) -> usize {
-            unsafe {
-                core::arch::asm!(
-                    ".arch_extension pauth",
-                    concat!($op, " {address}, {sp}"),
-                    address = inout(reg) address,
-                    sp = in(reg) sp,
-                    options(nostack, preserves_flags)
-                );
-            }
-            address
+    ($($name:ident => $op:literal),+) => { $(
+        unsafe fn $name(mut a: usize, sp: usize) -> usize {
+            unsafe { core::arch::asm!(".arch_extension pauth", concat!($op, " {0}, {1}"), inout(reg) a, in(reg) sp, options(nostack, preserves_flags)) };
+            a
         }
-    };
+    )+ };
 }
 #[cfg(target_arch = "aarch64")]
-pac!(sign, "pacia");
-#[cfg(target_arch = "aarch64")]
-pac!(authenticate, "autia");
+pac!(sign => "pacia", authenticate => "autia");
 
 unsafe fn synthesize(s: &mut Site) -> Result<()> {
     let entry = dispatcher!(s.plan.mode, ih_entry, ih_fast_entry, ih_int_entry);
@@ -639,15 +617,8 @@ unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut [u64; 16]) -> usize {
     // TLS-carrier ih_return enters with rsp = entry_sp + 8; ih_stack_return pops rbp to entry_sp.
     abi::intel_context(c, *regs, sp as u64, site.is_null());
     let mut sf = [0usize; 2];
-    let dest = unsafe {
-        route(
-            site,
-            c,
-            sp as *mut usize,
-            &mut regs[abi::X86_CARRIER],
-            &mut sf,
-        )
-    };
+    let carrier = &mut regs[abi::X86_CARRIER];
+    let dest = unsafe { route(site, c, sp as *mut usize, carrier, &mut sf) };
     let Some(dest) = dest else {
         regs[abi::X86_RESULT] = c.override_value;
         return ih_override as *const () as usize;
@@ -693,9 +664,8 @@ unsafe extern "C" fn ih_dispatch_fast(
     let stack_ret = abi::is_stack_return(raw);
     let vector = ARM && entry && unsafe { (*s).plan.mode } == IH_FAST_ABI;
     let (n, index, _) = abi::fast_frame(ARM, entry, vector);
-    let offset = abi::fast_sp_offset(ARM, entry, vector, stack_ret);
+    let sp = r as usize + abi::fast_sp_offset(ARM, entry, vector, stack_ret);
     let ret = r.wrapping_add(abi::FAST_LINK).cast();
-    let sp = r as usize + offset;
     for i in 0..n {
         unsafe { c.args.as_mut_ptr().add(i).write_volatile(*r.add(i)) };
     }
@@ -716,52 +686,32 @@ unsafe extern "C" fn ih_dispatch_fast(
         }
         ih_fast_override as *const () as usize
     });
-    let dest = if sf[0] != 0 {
-        unsafe {
-            prepare_fast_stack(
-                s,
-                sp,
-                ret,
-                sf,
-                #[cfg(target_arch = "aarch64")]
-                out,
+    let dest = if sf[0] == 0 {
+        dest
+    } else {
+        #[cfg(target_arch = "x86_64")]
+        {
+            // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`.
+            unsafe { ((sp - 8) as *mut usize).write(sf[0]) };
+            let m = unsafe { (*s).plan.mode };
+            dispatcher!(
+                m,
+                ih_stack_fast_enter,
+                ih_stack_fast_enter,
+                ih_stack_int_enter
             )
         }
-    } else {
-        dest
-    };
-    Transfer { dest, carrier: v }
-}
-
-#[inline(always)]
-unsafe fn prepare_fast_stack(
-    s: *mut Site,
-    sp: usize,
-    _ret: *mut usize,
-    sf: [usize; 2],
-    #[cfg(target_arch = "aarch64")] out: *mut [usize; 2],
-) -> usize {
-    #[cfg(target_arch = "x86_64")]
-    {
-        let _ = _ret;
-        // SAFETY: `[sp - 8]` is the alignment slot reserved by `ih_fast_entry`/`ih_int_entry`.
-        unsafe { ((sp - 8) as *mut usize).write(sf[0]) };
-        if unsafe { (*s).plan.mode } == IH_INT_ONLY {
-            ih_stack_int_enter as *const () as usize
-        } else {
+        #[cfg(target_arch = "aarch64")]
+        {
+            // SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`.
+            unsafe { out.write(sf) };
+            if unsafe { (*s).pac } {
+                unsafe { *ret = authenticate(*ret, sp) };
+            }
             ih_stack_fast_enter as *const () as usize
         }
-    }
-    #[cfg(target_arch = "aarch64")]
-    {
-        let _ = (s, sp);
-        // SAFETY: `out` points to the 16-byte stack scratch slot in `ih_bridge`.
-        unsafe { out.write(sf) };
-        if unsafe { (*s).pac } {
-            unsafe { *_ret = authenticate(*_ret, sp) };
-        }
-        ih_stack_fast_enter as *const () as usize
-    }
+    };
+    Transfer { dest, carrier: v }
 }
 
 #[inline(always)]
@@ -770,18 +720,17 @@ unsafe fn pop_frames(
     c: &mut Context,
     p: &mut u64,
     depth: &mut usize,
-    entry_sp: usize,
-    returning: bool,
+    sp: usize,
+    ret: bool,
 ) -> Option<usize> {
-    let base = unsafe { (*tls.frames.get()).returns.as_ptr() } as usize;
-    while let Some((idx, saved)) = unsafe { &*tls.frames.get() }.peek_top(*depth) {
+    // SAFETY: `tls.guard` is held exclusively on the current thread during `pop_frames`.
+    let frames = unsafe { &*tls.frames.get() };
+    let base = frames.returns.as_ptr() as usize;
+    while let Some((idx, saved)) = frames.peek_top(*depth) {
         let s = unsafe { &*RETURN_SITES.get_unchecked(idx as usize).load(Acquire) };
         let tls_owns = base.wrapping_add(*depth * 8).wrapping_sub(8) == *p as usize;
-        let owns =
-            return_stack::owns_frame(s.plan.stack_frame, returning, saved, entry_sp, tls_owns);
-        let Some((f, resume)) =
-            unsafe { &*tls.frames.get() }.top(*depth, entry_sp, returning, owns)
-        else {
+        let owns = return_stack::owns_frame(s.plan.stack_frame, ret, saved, sp, tls_owns);
+        let Some((f, resume)) = frames.top(*depth, sp, ret, owns) else {
             break;
         };
         let destination = f.pc.wrapping_add(s.bias);
@@ -791,7 +740,8 @@ unsafe fn pop_frames(
             if !s.plan.stack_frame {
                 *p = f.carrier as u64;
             }
-            if let Some(cb) = load_callback(&s.leave) {
+            // SAFETY: `s.leave` only ever stores null or a `Callback` pointer from `callback_ptr`.
+            if let Some(cb) = unsafe { function_ptr!(s.leave.load(Acquire), Option<Callback>) } {
                 tls.guard.store(destination.max(1), Release);
                 unsafe { cb(c, s.user) };
                 tls.guard.store(1, Release);
@@ -812,7 +762,7 @@ unsafe fn reserve_leave(
     tls: &Tls,
     s: &Site,
     depth: usize,
-    entry_sp: usize,
+    sp: usize,
     r: *mut usize,
     p: &mut u64,
     sf: &mut [usize; 2],
@@ -823,19 +773,18 @@ unsafe fn reserve_leave(
     let (caller, stub) = (unsafe { *r }, s.stub);
     #[cfg(target_arch = "aarch64")]
     let (caller, stub) = if s.pac {
-        let sign_sp = s.sign_sp(entry_sp);
-        unsafe { (authenticate(caller, entry_sp), sign(stub, sign_sp)) }
+        unsafe { (authenticate(caller, sp), sign(stub, sign_sp(s, sp))) }
     } else {
         (caller, stub)
     };
     // A signal handler may resolve any frame below the published depth.
-    unsafe { &mut *tls.frames.get() }.save(depth, s.index, entry_sp, caller, *p as usize, s.bias);
+    let frames = unsafe { &mut *tls.frames.get() };
+    frames.save(depth, s.index, sp, caller, *p as usize, s.bias);
     tls.depth.store(next, Release);
     if s.plan.stack_frame {
         *sf = [s.original, stub];
     } else {
-        let base = unsafe { (*tls.frames.get()).returns.as_ptr() } as usize;
-        *p = (base + depth * 8) as u64;
+        *p = (frames.returns.as_ptr() as usize + depth * 8) as u64;
         unsafe { *r = stub };
     }
     true
@@ -892,52 +841,45 @@ unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut abi::Registers) -> Tra
     let regs = unsafe { &mut *r };
     let mut storage = MaybeUninit::uninit();
     let c = unsafe { context(&mut storage) };
-    for i in 0..8 {
-        unsafe { ptr::write_volatile(c.args.as_mut_ptr().add(i), regs.x[i]) };
-    }
-    c.retval = regs.x[0];
-    c.sp = sp as u64;
-    c.flags = regs.flags;
     // Keep snapshots independent of host memcpy, which may itself be hooked.
     for i in 0..31 {
-        unsafe { ptr::write_volatile(c.gpr.as_mut_ptr().add(i), regs.x[i]) };
+        unsafe {
+            if i < 8 {
+                ptr::write_volatile(c.args.as_mut_ptr().add(i), regs.x[i]);
+            }
+            ptr::write_volatile(c.gpr.as_mut_ptr().add(i), regs.x[i]);
+        }
     }
+    (c.retval, c.sp, c.flags) = (regs.x[0], sp as u64, regs.flags);
     // SAFETY: Per-site entry stub spilled original x16/x17 at `[sp - 32]` and `[sp - 24]`.
-    c.gpr[16] = unsafe { *((sp - ARM_STUB_X16_OFF) as *const u64) };
-    c.gpr[17] = unsafe { *((sp - ARM_STUB_X17_OFF) as *const u64) };
+    c.gpr[16] = unsafe { *((sp - 32) as *const u64) };
+    c.gpr[17] = unsafe { *((sp - 24) as *const u64) };
     c.gpr[31] = sp as u64;
     let link = unsafe { regs.x.as_mut_ptr().add(abi::ARM_LINK) }.cast();
     let mut sf = [0usize; 2];
     let dest = unsafe { route(site, c, link, &mut regs.x[abi::ARM_CARRIER], &mut sf) };
-    let Some(dest) = dest else {
-        regs.x[0] = c.override_value;
+    if dest.is_none() || sf[0] != 0 {
         if unsafe { (*site).pac } {
             regs.x[30] = unsafe { authenticate(regs.x[30] as usize, sp) } as u64;
         }
-        return Transfer {
-            dest: ih_override as *const () as usize,
-            carrier: 0,
-        };
-    };
-    if abi::is_return(site as usize) {
-        regs.x[30] = dest as u64;
-        Transfer {
-            dest: ih_override as *const () as usize,
-            carrier: 0,
-        }
-    } else if sf[0] != 0 {
-        if unsafe { (*site).pac } {
-            regs.x[30] = unsafe { authenticate(regs.x[30] as usize, sp) } as u64;
-        }
-        // SAFETY: `[sp - 16]` is the unused stub x30 spill slot above `ih_entry`'s frame.
-        unsafe { ((sp - 16) as *mut usize).write(sf[0]) };
-        Transfer {
-            dest: ih_stack_enter as *const () as usize,
-            carrier: sf[1] as u64,
-        }
-    } else {
-        Transfer { dest, carrier: 0 }
     }
+    let (dest, carrier) = match dest {
+        None => {
+            regs.x[0] = c.override_value;
+            (ih_override as *const () as usize, 0)
+        }
+        Some(d) if abi::is_return(site as usize) => {
+            regs.x[30] = d as u64;
+            (ih_override as *const () as usize, 0)
+        }
+        Some(_) if sf[0] != 0 => {
+            // SAFETY: `[sp - 16]` is the unused stub x30 spill slot above `ih_entry`'s frame.
+            unsafe { ((sp - 16) as *mut usize).write(sf[0]) };
+            (ih_stack_enter as *const () as usize, sf[1] as u64)
+        }
+        Some(d) => (d, 0),
+    };
+    Transfer { dest, carrier }
 }
 
 /// Exact dlpi_name filter; empty string selects the main executable.

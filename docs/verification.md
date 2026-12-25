@@ -34,19 +34,19 @@ The fuzz driver is compiled directly with rustc, so it needs its own format chec
 
 | Tracked production files | Physical lines | SLOC |
 | --- | ---: | ---: |
-| Safe core (`src/engine/*.rs`) | 2,841 | 2,467 |
-| ABI Rust (`src/*.rs`) | 1,809 | 1,567 |
+| Safe core (`src/engine/*.rs`) | 2,851 | 2,477 |
+| ABI Rust (`src/*.rs`) | 1,794 | 1,551 |
 | Assembly and macros (`src/*.S`, `src/dispatch.h`) | 658 | 598 |
-| Build script (`build.rs`) | 37 | 35 |
+| Build script (`build.rs`) | 36 | 34 |
 | Public header (`bindings/c/inline_hook.h`) | 86 | 33 |
-| Total | 5,431 | 4,700 |
-| Safe core share | 52.31% | 52.49% |
+| Total | 5,429 | 4,697 |
+| Safe core share | 52.55% | 52.69% |
 
 CI caps production at **4,700 SLOC** and the FFI at 2,250 SLOC including
 assembly, macros and the build script. The safe core must contribute at least
 51% of production SLOC including the public header in the denominator.
-The Linux signal handshake contributes 263 FFI SLOC. The theorem audit
-checks direct references to all 160 extracted value functions.
+The Linux signal handshake contributes 283 FFI SLOC. The theorem audit
+checks direct references to all 161 extracted value functions.
 The strength and hypotheses of each theorem vary.
 Physical lines include blank lines and comments. SLOC excludes blank and
 comment-only lines (`//` and `/* ... */`). A line with code and a comment counts

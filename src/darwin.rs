@@ -53,9 +53,7 @@ pub unsafe fn pac() -> Result<bool> {
 }
 
 pub unsafe fn unmap(addr: usize, size: usize) {
-    unsafe {
-        munmap(addr, size);
-    }
+    unsafe { munmap(addr, size) };
 }
 
 pub unsafe fn map(hint: usize, size: usize, exact: bool) -> Result<usize> {
@@ -64,9 +62,7 @@ pub unsafe fn map(hint: usize, size: usize, exact: bool) -> Result<usize> {
     let addr = unsafe { mmap(hint, size, abi::RW as i32, flags, -1, 0) };
     ensure!(addr != usize::MAX, abi::ENOMEM);
     if !abi::accepted_address(addr, hint, exact) {
-        unsafe {
-            unmap(addr, size);
-        }
+        unsafe { unmap(addr, size) };
         return Err(abi::ENOMEM);
     }
     Ok(addr)
