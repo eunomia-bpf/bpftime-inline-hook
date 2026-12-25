@@ -38,7 +38,7 @@ pub fn parse_line(b: &[u8]) -> Option<(usize, usize, usize)> {
     region(b, &mut 0)
 }
 
-/// Accumulate a chunk slice into a 512-byte line prefix; return true on `\n`.
+/// Accumulate a slice with at most a trailing `\n` into a 512-byte line prefix; return true on `\n`.
 pub fn push_line(line: &mut [u8; 512], used: &mut usize, trunc: &mut bool, part: &[u8]) -> bool {
     let mut i = 0;
     while i < part.len() {

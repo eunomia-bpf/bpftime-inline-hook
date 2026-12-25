@@ -465,9 +465,10 @@ def BoundaryGuarantees : Prop :=
     ∃ next, maps.region b 0#usize = ok (.Some (lo, hi, perms), next)) ∧
   (∀ line line1 used used1 trunc trunc1 nl part, used.val ≤ 512 →
     maps.push_line line used trunc part = ok (nl, line1, used1, trunc1) →
-    used1.val ≤ 512 ∧ used.val ≤ used1.val ∧ (trunc = true → trunc1 = true) ∧
+    used1.val = Nat.min 512 (used.val + (part.length - if nl then 1 else 0)) ∧
+      used1.val ≤ 512 ∧ used.val ≤ used1.val ∧ (trunc = true → trunc1 = true) ∧
       (used.val + (part.length - if nl then 1 else 0) > 512 → trunc1 = true) ∧
-      (nl = true → ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8))
+      (nl = true ↔ ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8))
 
 theorem boundary_guarantees : BoundaryGuarantees := by
   refine ⟨OS.resource_abi, @OS.exchange_disjoint, @OS.boundary_trace, @OS.verified_protect, @OS.relro_restored, @OS.read_safe,

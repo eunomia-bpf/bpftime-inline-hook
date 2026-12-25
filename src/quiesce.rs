@@ -78,8 +78,7 @@ fn install(top: usize) -> Result<(usize, SigAction)> {
 fn now() -> Result<usize> {
     let mut ts = [0usize; 2];
     let args = [1, ts.as_mut_ptr() as usize, 0, 0, 0, 0];
-    let rc = unsafe { sys(Clock, args) };
-    ensure!(rc == 0, abi::EOPNOTSUPP);
+    ensure!(unsafe { sys(Clock, args) } == 0, abi::EOPNOTSUPP);
     Ok(ts[0].wrapping_mul(1_000_000_000).wrapping_add(ts[1]))
 }
 
@@ -102,7 +101,7 @@ fn number(bytes: &[u8], radix: u32) -> Result<usize> {
     usize::from_str_radix(digits, radix).map_err(|_| abi::EBUSY)
 }
 
-pub(super) fn status(path: &CStr, field: &[u8], radix: u32) -> Result<usize> {
+fn status(path: &CStr, field: &[u8], radix: u32) -> Result<usize> {
     let (mut raw, mut len, mut dup) = ([0u8; 64], None, false);
     let scan = |line: &[u8], trunc: bool| {
         if let Some(v) = line.strip_prefix(field).map(<[u8]>::trim_ascii) {
@@ -116,8 +115,10 @@ pub(super) fn status(path: &CStr, field: &[u8], radix: u32) -> Result<usize> {
         Ok(dup)
     };
     super::each_line(path, scan).map_err(|_| abi::EBUSY)?;
-    let v = maps::unique_field(len.and_then(|n| raw.get(..n)), dup)?;
-    number(v, radix)
+    number(
+        maps::unique_field(len.and_then(|n| raw.get(..n)), dup)?,
+        radix,
+    )
 }
 
 // /proc/<tid>/status reports the individual task's signal mask.
@@ -231,6 +232,9 @@ impl Round {
         // signal return. LEAVING alone still permits execution in our DSO.
         for slot in SLOTS.iter().take(self.used) {
             let tid = slot.0.load(Acquire) & !LEAVING;
+            if tid == 0 {
+                continue;
+            }
             loop {
                 let dead = self.signal(tid, 0) == abi::ESRCH;
                 let leaving = slot.0.load(Acquire) & LEAVING != 0;
@@ -253,9 +257,10 @@ impl Round {
         f: &mut Option<impl FnOnce() -> Result<i32>>,
     ) -> Result<i32> {
         for _ in 0..16 {
-            WAKE.store(0, Release);
+            (self.masked, _) = (false, WAKE.store(0, Release));
             let ready = self.park_all(lo, hi);
-            if self.masked {
+            let lower = |s| action(s, None).is_ok_and(|a| a[0] == 0);
+            if self.masked && (37..self.sig).rev().any(lower) {
                 return Err(abi::EBUSY);
             }
             if !matches!(ready, Ok(false) | Err(abi::EBUSY)) {
@@ -263,11 +268,11 @@ impl Round {
             }
             // A just-joined task can remain visible with a blocked mask until
             // kernel exit completes. Retry only after draining every accepted send.
-            self.release().map_err(|_| abi::EIO)?;
-            if pause(self.deadline).is_err() {
+            if self.release().is_err() || pause(self.deadline).is_err() {
                 break;
             }
         }
+        self.masked = false;
         Err(abi::EBUSY)
     }
 

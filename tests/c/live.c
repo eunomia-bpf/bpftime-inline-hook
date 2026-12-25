@@ -54,7 +54,7 @@ static void *blocked_one(void *arg) {
 static void *blocked_all(void *arg) {
     sigset_t set;
     sigemptyset(&set);
-    for (int sig = SIGRTMIN + 3; sig <= SIGRTMAX; ++sig)
+    for (int sig = 37; sig <= SIGRTMAX; ++sig)
         sigaddset(&set, sig);
     assert(!pthread_sigmask(SIG_BLOCK, &set, NULL));
     atomic_int *state = arg;
@@ -83,7 +83,8 @@ static void signal_cases(unsigned char *code) {
     assert(!pthread_create(&t, NULL, blocked_all, &state));
     while (!atomic_load(&state)) sched_yield();
     exercise(code, -16, 0);
-    assert(!sigaction(SIGRTMAX, NULL, &current) && current.sa_handler == SIG_DFL);
+    for (int sig = 37; sig <= SIGRTMAX; ++sig)
+        assert(!sigaction(sig, NULL, &current) && current.sa_handler == SIG_DFL);
     atomic_store(&state, 2);
     assert(!pthread_join(t, NULL));
 

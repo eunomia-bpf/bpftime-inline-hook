@@ -296,13 +296,12 @@ unsafe fn patch_text(s: &Site, p: &patch::Patch, restore: bool) -> Result<i32> {
     let buf = patch::replacement(p, restore, ARM);
     let bytes = buf.get(..n).ok_or(abi::EINVAL)?;
     let atomic = !ARM && p.len <= 8 && (p.at & 7) + p.len <= 8 && !hot;
-    let word = if atomic {
+    let mut word = None;
+    if atomic {
         // SAFETY: Target text page is readable and `p.at & !7` is 8-byte aligned.
-        let current = unsafe { (*((p.at & !7) as *const AtomicU64)).load(SeqCst) };
-        Some(patch::qword(p, current, restore).map_err(errno)?)
-    } else {
-        None
-    };
+        let cur = unsafe { (*((p.at & !7) as *const AtomicU64)).load(SeqCst) };
+        word = Some(patch::qword(p, cur, restore).map_err(errno)?);
+    }
     let commit = || unsafe { commit_text(s, p, bytes, word, restore) };
     let masked = !restore && s.plan.quiescent_live;
     unsafe {
@@ -405,14 +404,6 @@ fn sign_sp(s: &Site, sp: usize) -> usize {
     sp.wrapping_sub(s.plan.stack_frame as usize * abi::STACK_FRAME_BYTES)
 }
 
-unsafe fn stub_matches(s: &Site, pc: usize, _sp: usize) -> bool {
-    #[cfg(target_arch = "aarch64")]
-    if s.pac && pc == unsafe { sign(s.stub, sign_sp(s, _sp)) } {
-        return true;
-    }
-    pc == s.stub
-}
-
 /// Resolve a return-stub PC against the current thread's pending return frames.
 /// Outside callbacks, or when `pc` does not match a pending frame at or above
 /// `min_sp`, returns `pc` unchanged without updating `cursor`.
@@ -430,7 +421,12 @@ pub fn resolve_return_pc(mut pc: usize, min_sp: usize, cursor: &mut usize) -> us
         };
         let slot = RETURN_SITES.get(f.site as usize);
         let site = slot.and_then(|p| unsafe { p.load(Acquire).as_ref() });
-        if let Some(s) = site.filter(|s| unsafe { stub_matches(s, pc, f.sp) }) {
+        #[cfg(target_arch = "aarch64")]
+        let hit =
+            |s: &Site| pc == s.stub || (s.pac && pc == unsafe { sign(s.stub, sign_sp(s, f.sp)) });
+        #[cfg(not(target_arch = "aarch64"))]
+        let hit = |s: &Site| pc == s.stub;
+        if let Some(s) = site.filter(|s| hit(s)) {
             (pc, *cursor, matched) = (f.pc.wrapping_add(s.bias), cur, Some(f.sp));
         } else if matched.is_some() {
             break;
@@ -468,20 +464,9 @@ unsafe fn check_leave(_leave: Option<Callback>) -> Result<()> {
 
 unsafe fn page_size() -> Result<usize> {
     let page = unsafe { os::page_size()? };
-    ensure!(layout::valid_page(page), abi::EOPNOTSUPP);
-    Ok(page)
-}
-
-#[cfg(target_arch = "x86_64")]
-fn init_xsave_mask() {
-    let c = core::arch::x86_64::__cpuid(1);
-    // SAFETY: OSXSAVE bit in CPUID leaf 1 guarantees XGETBV is supported.
-    let xcr0 = if abi::osxsave(c.ecx) {
-        unsafe { core::arch::x86_64::_xgetbv(0) as u32 }
-    } else {
-        0
-    };
-    IH_XSAVE_MASK.store(abi::xsave_mask(c.ecx, xcr0), Release);
+    layout::valid_page(page)
+        .then_some(page)
+        .ok_or(abi::EOPNOTSUPP)
 }
 
 unsafe fn alloc_site_pages(plan: &Plan, page: usize) -> Result<(usize, *mut Site)> {
@@ -498,7 +483,11 @@ unsafe fn alloc_site_pages(plan: &Plan, page: usize) -> Result<(usize, *mut Site
 
 unsafe fn prepare(target: usize, o: &Options, got_slot: usize, plan: Plan) -> Result<*mut Site> {
     #[cfg(target_arch = "x86_64")]
-    init_xsave_mask();
+    {
+        let c = core::arch::x86_64::__cpuid(1);
+        let xcr0 = abi::osxsave(c.ecx).then(|| unsafe { core::arch::x86_64::_xgetbv(0) as u32 });
+        IH_XSAVE_MASK.store(abi::xsave_mask(c.ecx, xcr0.unwrap_or(0)), Release);
+    }
     unsafe { check_leave(o.leave)? };
     let mode = plan.mode;
     let (stub, bias) = if plan.stack_frame {
@@ -777,14 +766,15 @@ unsafe fn reserve_leave(
     } else {
         (caller, stub)
     };
-    // A signal handler may resolve any frame below the published depth.
+    // End the mutable borrow before publishing depth to signal handlers.
     let frames = unsafe { &mut *tls.frames.get() };
     frames.save(depth, s.index, sp, caller, *p as usize, s.bias);
+    let base = frames.returns.as_ptr() as usize;
     tls.depth.store(next, Release);
     if s.plan.stack_frame {
         *sf = [s.original, stub];
     } else {
-        *p = (frames.returns.as_ptr() as usize + depth * 8) as u64;
+        *p = (base + depth * 8) as u64;
         unsafe { *r = stub };
     }
     true
@@ -852,16 +842,13 @@ unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut abi::Registers) -> Tra
     }
     (c.retval, c.sp, c.flags) = (regs.x[0], sp as u64, regs.flags);
     // SAFETY: Per-site entry stub spilled original x16/x17 at `[sp - 32]` and `[sp - 24]`.
-    c.gpr[16] = unsafe { *((sp - 32) as *const u64) };
-    c.gpr[17] = unsafe { *((sp - 24) as *const u64) };
-    c.gpr[31] = sp as u64;
+    let p = sp as *const u64;
+    unsafe { (c.gpr[16], c.gpr[17], c.gpr[31]) = (*p.sub(4), *p.sub(3), sp as u64) };
     let link = unsafe { regs.x.as_mut_ptr().add(abi::ARM_LINK) }.cast();
     let mut sf = [0usize; 2];
     let dest = unsafe { route(site, c, link, &mut regs.x[abi::ARM_CARRIER], &mut sf) };
-    if dest.is_none() || sf[0] != 0 {
-        if unsafe { (*site).pac } {
-            regs.x[30] = unsafe { authenticate(regs.x[30] as usize, sp) } as u64;
-        }
+    if (dest.is_none() || sf[0] != 0) && unsafe { (*site).pac } {
+        regs.x[30] = unsafe { authenticate(regs.x[30] as usize, sp) } as u64;
     }
     let (dest, carrier) = match dest {
         None => {
@@ -901,11 +888,12 @@ pub unsafe extern "C" fn ih_got_attach(slot: Slot, opts: *const Options, out: *m
         return abi::EINVAL;
     }
     unsafe { *out = ptr::null_mut() };
+    let go = |_| unsafe {
+        let target = (*slot.cast::<AtomicPtr<c_void>>()).load(Acquire) as usize;
+        attach(target, slot as usize, opts, out)
+    };
     unsafe { pointer_perms(slot as usize) }
-        .and_then(|_| {
-            let target = unsafe { (*slot.cast::<AtomicPtr<c_void>>()).load(Acquire) } as usize;
-            unsafe { attach(target, slot as usize, opts, out) }
-        })
+        .and_then(go)
         .unwrap_or_else(|e| e)
 }
 

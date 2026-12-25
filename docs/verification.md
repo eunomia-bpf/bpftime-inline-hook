@@ -4,7 +4,7 @@ Lean 4.36 checks both instruction sets and two complementary extractions.
 
 * [Runtime](../verification/InlineHookCore/Runtime.lean) contains Charon control
   flow for the entire Rust library on Linux and macOS, x86-64 and AArch64.
-  All 20 Rust source files contribute. Each of the 592 distinct bodies carries
+  All 20 Rust source files contribute. Each of the 604 distinct bodies carries
   a kernel-checked proof that its entry exists and all successor indices are
   in bounds. Identical bodies share a definition across targets.
   [Flow](../verification/InlineHookCore/Verification/Flow.lean) permits every
@@ -34,18 +34,18 @@ The fuzz driver is compiled directly with rustc, so it needs its own format chec
 
 | Tracked production files | Physical lines | SLOC |
 | --- | ---: | ---: |
-| Safe core (`src/engine/*.rs`) | 2,851 | 2,477 |
-| ABI Rust (`src/*.rs`) | 1,794 | 1,551 |
+| Safe core (`src/engine/*.rs`) | 2,849 | 2,475 |
+| ABI Rust (`src/*.rs`) | 1,799 | 1,559 |
 | Assembly and macros (`src/*.S`, `src/dispatch.h`) | 658 | 598 |
 | Build script (`build.rs`) | 36 | 34 |
 | Public header (`bindings/c/inline_hook.h`) | 86 | 33 |
-| Total | 5,429 | 4,697 |
-| Safe core share | 52.55% | 52.69% |
+| Total | 5,428 | 4,699 |
+| Safe core share | 52.49% | 52.67% |
 
 CI caps production at **4,700 SLOC** and the FFI at 2,250 SLOC including
 assembly, macros and the build script. The safe core must contribute at least
 51% of production SLOC including the public header in the denominator.
-The Linux signal handshake contributes 283 FFI SLOC. The theorem audit
+The Linux signal handshake contributes 288 FFI SLOC. The theorem audit
 checks direct references to all 161 extracted value functions.
 The strength and hypotheses of each theorem vary.
 Physical lines include blank lines and comments. SLOC excludes blank and

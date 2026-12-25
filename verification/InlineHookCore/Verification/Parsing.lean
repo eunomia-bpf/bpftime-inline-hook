@@ -184,11 +184,14 @@ theorem parse_line_spec (b : Slice U8) (lo hi perms : Usize) :
 
 theorem push_line_loop_spec (line line1 : Array U8 512#usize) (used used1 : Usize)
     (trunc trunc1 nl : Bool) (part : Slice U8) (i : Usize)
-    (hused : used.val ≤ 512)
+    (hused : used.val ≤ 512) (hi : i.val ≤ part.length)
     (h : maps.push_line_loop line used trunc part i = ok (nl, line1, used1, trunc1)) :
-    used1.val ≤ 512 ∧ used.val ≤ used1.val ∧ (trunc = true → trunc1 = true) ∧
-      (i.val ≤ part.length → used.val + (part.length - i.val - if nl then 1 else 0) > 512 → trunc1 = true) ∧
-      (nl = true → ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8) := by
+    used1.val = Nat.min 512 (used.val + (part.length - i.val - if nl then 1 else 0)) ∧
+      used1.val ≤ 512 ∧ used.val ≤ used1.val ∧ (trunc = true → trunc1 = true) ∧
+      (used.val + (part.length - i.val - if nl then 1 else 0) > 512 → trunc1 = true) ∧
+      (nl = true → ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8) ∧
+      (i.val < part.length →
+        (∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8) → nl = true) := by
   unfold maps.push_line_loop at h
   unfold loop at h
   obtain ⟨step, hs, h⟩ := unbind h
@@ -207,29 +210,54 @@ theorem push_line_loop_spec (line line1 : Array U8 512#usize) (used used1 : Usiz
         subst step
         simp at h
         obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-        refine ⟨hused, le_refl _, id, ?_, fun _ => ⟨i, by scalar_tac, by simpa [hnl] using hb⟩⟩
-        intro _ hgt
         have hlen : part.length = i.val + 1 := by scalar_tac
+        refine ⟨by simp [hlen]; omega, hused, le_refl _, id, ?_,
+          fun _ => ⟨i, by scalar_tac, by simpa [hnl] using hb⟩, fun _ _ => rfl⟩
+        intro hgt
         simp [hlen] at hgt
         omega
-      · obtain ⟨⟨l', u', t'⟩, hstep, hs⟩ := unbind hs
+      · rename_i hne
+        obtain ⟨⟨l', u', t'⟩, hstep, hs⟩ := unbind hs
         simp at hs
         subst step
+        have hcon : ¬ (∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8) := by
+          rintro ⟨k, hk, hkb⟩
+          have hki : k = i := by scalar_tac
+          subst hki
+          rw [hb] at hkb
+          simp at hkb
+          exact hne hkb
         split at hstep
         · obtain ⟨_, _, hstep⟩ := unbind hstep
           obtain ⟨u2, hu2, hstep⟩ := unbind hstep
           have hu2v := value Usize.add_spec hu2
           simp at hstep
           obtain ⟨rfl, rfl, rfl⟩ := hstep
-          have ih := push_line_loop_spec _ line1 u2 used1 trunc trunc1 nl part i2 (by scalar_tac) h
-          refine ⟨ih.1, by scalar_tac, ih.2.2.1, ?_, ih.2.2.2.2⟩
-          intro _ hgt
-          exact ih.2.2.2.1 (by scalar_tac) (by cases nl <;> scalar_tac)
+          have ih := push_line_loop_spec _ line1 u2 used1 trunc trunc1 nl part i2
+            (by scalar_tac) (by scalar_tac) h
+          have hnlf : nl = false := by
+            cases hnlv : nl
+            · rfl
+            · exact absurd (ih.2.2.2.2.2.1 hnlv) hcon
+          subst hnlf
+          refine ⟨by rw [ih.1]; simp only [Nat.min_def, Bool.false_eq_true, ↓reduceIte, Nat.sub_zero]; split <;> split <;> scalar_tac, ih.2.1, by scalar_tac, ih.2.2.2.1, ?_,
+            by simp, fun _ hx => absurd hx hcon⟩
+          intro hgt
+          exact ih.2.2.2.2.1 (by scalar_tac)
         · simp at hstep
           obtain ⟨rfl, rfl, rfl⟩ := hstep
-          have ih := push_line_loop_spec line line1 used used1 true trunc1 nl part i2 hused h
-          exact ⟨ih.1, ih.2.1, fun _ => ih.2.2.1 rfl, fun _ _ => ih.2.2.1 rfl, ih.2.2.2.2⟩
-    · obtain ⟨⟨l', u', t'⟩, hstep, hs⟩ := unbind hs
+          have ih := push_line_loop_spec line line1 used used1 true trunc1 nl part i2
+            hused (by scalar_tac) h
+          have hnlf : nl = false := by
+            cases hnlv : nl
+            · rfl
+            · exact absurd (ih.2.2.2.2.2.1 hnlv) hcon
+          subst hnlf
+          refine ⟨by rw [ih.1]; simp only [Nat.min_def, Bool.false_eq_true, ↓reduceIte, Nat.sub_zero]; split <;> split <;> scalar_tac, ih.2.1, ih.2.2.1,
+            fun _ => ih.2.2.2.1 rfl, fun _ => ih.2.2.2.1 rfl,
+            by simp, fun _ hx => absurd hx hcon⟩
+    · rename_i hnei
+      obtain ⟨⟨l', u', t'⟩, hstep, hs⟩ := unbind hs
       simp at hs
       subst step
       split at hstep
@@ -238,22 +266,28 @@ theorem push_line_loop_spec (line line1 : Array U8 512#usize) (used used1 : Usiz
         have hu2v := value Usize.add_spec hu2
         simp at hstep
         obtain ⟨rfl, rfl, rfl⟩ := hstep
-        have ih := push_line_loop_spec _ line1 u2 used1 trunc trunc1 nl part i2 (by scalar_tac) h
-        refine ⟨ih.1, by scalar_tac, ih.2.2.1, ?_, ih.2.2.2.2⟩
-        intro _ hgt
-        exact ih.2.2.2.1 (by scalar_tac) (by cases nl <;> scalar_tac)
+        have ih := push_line_loop_spec _ line1 u2 used1 trunc trunc1 nl part i2
+          (by scalar_tac) (by scalar_tac) h
+        refine ⟨?_, ih.2.1, by scalar_tac, ih.2.2.2.1, ?_, ih.2.2.2.2.2.1,
+          fun _ hx => ih.2.2.2.2.2.2 (by scalar_tac) hx⟩
+        · rw [ih.1]; cases nl <;> simp only [Nat.min_def, Bool.false_eq_true, ↓reduceIte, Nat.sub_zero] <;> split <;> split <;> scalar_tac
+        · intro hgt; exact ih.2.2.2.2.1 (by cases nl <;> scalar_tac)
       · simp at hstep
         obtain ⟨rfl, rfl, rfl⟩ := hstep
-        have ih := push_line_loop_spec line line1 used used1 true trunc1 nl part i2 hused h
-        exact ⟨ih.1, ih.2.1, fun _ => ih.2.2.1 rfl, fun _ _ => ih.2.2.1 rfl, ih.2.2.2.2⟩
+        have ih := push_line_loop_spec line line1 used used1 true trunc1 nl part i2
+          hused (by scalar_tac) h
+        refine ⟨?_, ih.2.1, ih.2.2.1, fun _ => ih.2.2.2.1 rfl, fun _ => ih.2.2.2.1 rfl,
+          ih.2.2.2.2.2.1, fun _ hx => ih.2.2.2.2.2.2 (by scalar_tac) hx⟩
+        rw [ih.1]; cases nl <;> simp only [Nat.min_def, Bool.false_eq_true, ↓reduceIte, Nat.sub_zero] <;> split <;> split <;> scalar_tac
   · rename_i hge
     simp at hs
     subst step
     simp at h
     obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-    refine ⟨hused, le_refl _, id, ?_, by simp⟩
-    intro hle hgt
-    have : part.length = i.val := by scalar_tac
+    have hlen : part.length = i.val := by scalar_tac
+    refine ⟨by simp [hlen]; omega, hused, le_refl _, id, ?_, by simp, fun hlt _ => by omega⟩
+    intro hgt
+    simp [hlen] at hgt
     omega
 termination_by Usize.max - i.val
 decreasing_by
@@ -265,13 +299,16 @@ theorem push_line_spec (line line1 : Array U8 512#usize) (used used1 : Usize)
     (trunc trunc1 nl : Bool) (part : Slice U8)
     (hused : used.val ≤ 512)
     (h : maps.push_line line used trunc part = ok (nl, line1, used1, trunc1)) :
-    used1.val ≤ 512 ∧ used.val ≤ used1.val ∧ (trunc = true → trunc1 = true) ∧
+    used1.val = Nat.min 512 (used.val + (part.length - if nl then 1 else 0)) ∧
+      used1.val ≤ 512 ∧ used.val ≤ used1.val ∧ (trunc = true → trunc1 = true) ∧
       (used.val + (part.length - if nl then 1 else 0) > 512 → trunc1 = true) ∧
-      (nl = true → ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8) := by
-  have hr := push_line_loop_spec line line1 used used1 trunc trunc1 nl part 0#usize hused h
-  refine ⟨hr.1, hr.2.1, hr.2.2.1, ?_, hr.2.2.2.2⟩
-  intro hgt
-  exact hr.2.2.2.1 (by scalar_tac) (by simpa using hgt)
+      (nl = true ↔ ∃ k : Usize, k.val + 1 = part.length ∧ Slice.index_usize part k = ok 10#u8) := by
+  have hr := push_line_loop_spec line line1 used used1 trunc trunc1 nl part 0#usize hused (by scalar_tac) h
+  refine ⟨by simpa using hr.1, hr.2.1, hr.2.2.1, hr.2.2.2.1, ?_, ⟨hr.2.2.2.2.2.1, ?_⟩⟩
+  · intro hgt
+    exact hr.2.2.2.2.1 (by simpa using hgt)
+  · rintro ⟨k, hk, hkb⟩
+    exact hr.2.2.2.2.2.2 (by scalar_tac) ⟨k, hk, hkb⟩
 
 theorem indirect_extent (code out : Slice U8) (target : U64)
     (h : patch.indirect code target = ok (.Ok (), out)) : 14 ≤ out.length := by

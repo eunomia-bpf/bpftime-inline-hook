@@ -150,3 +150,70 @@ fn masked_signal_falls_back_to_lower_rt_signal() {
     assert_eq!(res, Ok(7));
     assert!(!QUIESCE_LOCK.load(Acquire));
 }
+
+#[test]
+fn release_is_idempotent_on_retired_slots_and_transient_mask_retries() {
+    let _guard = SIGNAL_TEST.lock().unwrap();
+    let pid = unsafe { sys(Pid, [0; 6]) } as usize;
+    let me = unsafe { sys(Tid, [0; 6]) } as usize;
+    let mut round = Round {
+        pid,
+        me,
+        sig: 64,
+        deadline: now().unwrap().saturating_add(90_000_000),
+        used: 2,
+        masked: false,
+    };
+    SLOTS[0].0.store(0, Relaxed);
+    SLOTS[1].0.store(0, Relaxed);
+    let t0 = now().unwrap();
+    assert_eq!(round.release(), Ok(()));
+    assert!(now().unwrap().saturating_sub(t0) < 50_000_000);
+    assert_eq!(round.used, 0);
+
+    // On the lowest RT signal (37, no lower SIG_DFL fallback), settle() must drain
+    // (setting WAKE = 1), yield, and retry rather than failing on attempt 0.
+    let (ready_tx, ready_rx) = std::sync::mpsc::channel();
+    let (stop_tx, stop_rx) = std::sync::mpsc::channel();
+    let worker = thread::spawn(move || {
+        let bit = 1u64 << (37 - 1);
+        let mut old = 0u64;
+        let args = abi::signal_args(
+            abi::SIG_BLOCK,
+            &bit as *const u64 as usize,
+            &mut old as *mut u64 as usize,
+        );
+        assert_eq!(unsafe { sys(Mask, args) }, 0);
+        WAKE.store(0, Release);
+        ready_tx.send(()).unwrap();
+        let wait_until = now().unwrap().saturating_add(50_000_000);
+        while WAKE.load(Acquire) == 0 && now().unwrap() < wait_until {
+            thread::yield_now();
+        }
+        unsafe { super::super::restore_signals(old) };
+        let _ = stop_rx.recv();
+    });
+    ready_rx.recv().unwrap();
+    let res = unsafe {
+        crate::with_signal_guard(true, || {
+            let (sig, old) = install(37)?;
+            assert_eq!(sig, 37);
+            QUIESCE_LOCK.store(true, Release);
+            let mut r = Round {
+                pid,
+                me,
+                sig,
+                deadline: now()?.saturating_add(90_000_000),
+                used: 0,
+                masked: false,
+            };
+            let mut commit = Some(|| Ok(9));
+            let out = r.settle(0, 1, &mut commit);
+            r.finish(old, out, false)
+        })
+    };
+    let _ = stop_tx.send(());
+    worker.join().unwrap();
+    assert_eq!(res, Ok(9));
+    assert!(!QUIESCE_LOCK.load(Acquire));
+}

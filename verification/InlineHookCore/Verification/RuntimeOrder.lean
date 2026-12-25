@@ -38,21 +38,21 @@ theorem snapshot_before_pc_check :
   · decide +kernel
 
 theorem park_before_commit :
-    Requires os_quiesce_settle 27 "core::result::and_then" "verihook::os::quiesce::park_all" := by
+    Requires os_quiesce_settle 29 "core::result::and_then" "verihook::os::quiesce::park_all" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 22, 30, 31, 32]
+  · exact [0, 1, 2, 3, 4, 5, 27, 32, 33, 34]
   · decide +kernel
 
 theorem drain_before_retry_pause :
-    Requires os_quiesce_settle 18 "verihook::os::quiesce::pause" "verihook::os::quiesce::release" := by
+    Requires os_quiesce_settle 22 "verihook::os::quiesce::pause" "verihook::os::quiesce::release" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 22, 27, 28, 29, 30, 31, 32]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 27, 29, 30, 31, 32, 33, 34]
   · decide +kernel
 
 theorem check_before_recycle :
-    Requires os_quiesce_release 25 "core::sync::atomic::store" "verihook::engine::lifecycle::drained" := by
+    Requires os_quiesce_release 27 "core::sync::atomic::store" "verihook::engine::lifecycle::drained" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 34, 35, 36, 37, 38, 39, 40]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 36, 37, 38, 39, 40, 41, 42]
   · decide +kernel
 
 theorem release_before_restore :
@@ -70,13 +70,13 @@ theorem cleanup_before_unlock :
 theorem unique_before_parse :
     Requires os_quiesce_status 8 "verihook::os::quiesce::number" "verihook::engine::maps::unique_field" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18]
+  · exact [0, 1, 2, 3, 4, 5, 13, 14, 15, 16, 17]
   · decide +kernel
 
 theorem range_before_flags :
-    Requires os_guarded 17 "verihook::engine::maps::next_vma" "verihook::engine::maps::lookup" := by
+    Requires os_guarded 15 "verihook::engine::maps::next_vma" "verihook::engine::maps::lookup" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 23, 25, 26, 27, 28, 29, 30]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 21, 23, 24, 25, 26, 27]
   · decide +kernel
 
 theorem header_before_visit :
@@ -104,7 +104,7 @@ theorem reserve_before_change :
   · decide +kernel
 
 theorem preflight_before_guard :
-    Requires patch_text 38 "verihook::with_signal_guard" "verihook::protection" := by
+    Requires patch_text 37 "verihook::with_signal_guard" "verihook::protection" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
   · exact [0]
   · decide +kernel
@@ -146,7 +146,7 @@ theorem reserve_before_change_2 :
   · decide +kernel
 
 theorem preflight_before_guard_2 :
-    Requires patch_text_2 38 "verihook::with_signal_guard" "verihook::protection" := by
+    Requires patch_text_2 37 "verihook::with_signal_guard" "verihook::protection" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
   · exact [0]
   · decide +kernel
@@ -218,8 +218,20 @@ theorem open_before_close :
   · exact [0, 1, 17, 18, 19]
   · decide +kernel
 
-theorem read_before_unmap :
-    Requires os_each_line 1 "Drop" "verihook::os::with_proc" := by
+theorem open_before_read :
+    Requires os_with_proc 6 "Indirect" "verihook::engine::abi::open_args" := by
+  refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
+  · exact [0, 1, 17, 18, 19]
+  · decide +kernel
+
+theorem read_before_push :
+    Requires os_each_line_read 42 "verihook::engine::maps::push_line" "Indirect" := by
+  refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
+  · exact [0, 1]
+  · decide +kernel
+
+theorem prefix_before_single_threaded :
+    Requires os_single_threaded_call_mut 5 "verihook::engine::maps::single_threaded" "core::slice::starts_with" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
   · exact [0]
   · decide +kernel

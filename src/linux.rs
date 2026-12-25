@@ -177,10 +177,8 @@ fn each_line_read(
         }
         let mut rest = chunk.get(..n as usize).ok_or(abi::ENOSPC)?;
         while !rest.is_empty() {
-            let at = rest
-                .iter()
-                .position(|&c| c == b'\n')
-                .map_or(rest.len(), |i| i + 1);
+            let nl = rest.iter().position(|&c| c == b'\n');
+            let at = nl.map_or(rest.len(), |i| i + 1);
             let (part, tail) = rest.split_at_checked(at).ok_or(abi::ENOSPC)?;
             rest = tail;
             if maps::push_line(&mut line, &mut used, &mut trunc, part) {
@@ -205,7 +203,7 @@ fn guarded(line: &[u8], at: usize, target: &mut bool, trunc: bool) -> Result<Opt
                 flags.split(u8::is_ascii_whitespace).any(maps::bti_token),
             ));
         }
-    } else if line.first().is_some_and(u8::is_ascii_hexdigit) && line.contains(&b'-') {
+    } else if maps::parse_line(line).is_some() {
         *target = maps::next_vma(*target, maps::lookup(line, at, 1).is_ok())?;
     }
     Ok(None)
@@ -238,11 +236,9 @@ pub unsafe fn candidates(target: usize, len: usize, page: usize) -> Result<([usi
     let end = target.checked_add(len).ok_or(abi::EOPNOTSUPP)?;
     each_line(c"/proc/self/maps", |line, _| {
         if let Some((a, z, p)) = maps::parse_line(line) {
-            flags = if a <= target && end <= z {
-                Some(p)
-            } else {
-                flags
-            };
+            if a <= target && end <= z {
+                flags = Some(p);
+            }
             n = layout::candidate(&mut out, n, target, page, ARM, low, a);
             low = layout::larger(low, z);
         }
@@ -255,12 +251,14 @@ pub unsafe fn candidates(target: usize, len: usize, page: usize) -> Result<([usi
 unsafe fn aux_value(key: usize) -> Result<usize> {
     let mut data = [0usize; 128];
     let bytes = core::mem::size_of_val(&data);
-    let n = with_proc(c"/proc/self/auxv", |fd| {
-        let args = [fd, data.as_mut_ptr() as usize, bytes, 0, 0, 0];
-        match abi::read_step(0, bytes, unsafe { sys(Sys::Read, args) }, false) {
-            abi::Read::Done(end) => Ok(end),
-            abi::Read::Failed(err) => Err(err),
-            abi::Read::More => Err(abi::ENOSPC),
+    let n = with_proc(c"/proc/self/auxv", |fd| loop {
+        let rc = unsafe { sys(Sys::Read, [fd, data.as_mut_ptr() as usize, bytes, 0, 0, 0]) };
+        if rc != abi::EINTR {
+            return match abi::read_step(0, bytes, rc, false) {
+                abi::Read::Done(end) => Ok(end),
+                abi::Read::Failed(err) => Err(err),
+                abi::Read::More => Err(abi::ENOSPC),
+            };
         }
     })?;
     layout::aux(data.get(..n / size_of::<usize>()).ok_or(abi::ENOSPC)?, key).map_err(errno)
@@ -276,7 +274,15 @@ pub unsafe fn pac() -> Result<bool> {
 }
 
 pub unsafe fn single_threaded() -> bool {
-    quiesce::status(c"/proc/self/status", b"Threads:", 10) == Ok(1)
+    let (mut found, mut ok) = (false, true);
+    let res = each_line(c"/proc/self/status", |line, trunc| {
+        if line.starts_with(b"Threads:") {
+            ok &= !found && !trunc && maps::single_threaded(line);
+            found = true;
+        }
+        Ok(!ok)
+    });
+    res.is_ok() && found && ok
 }
 
 pub unsafe fn mask_signals(old_mask: &mut u64) -> Result<()> {
