@@ -11,7 +11,7 @@ fn late_delivery_and_masked_exit() {
     // Force an accepted send to remain pending past the release deadline.
     let mut mask = 0;
     unsafe { super::super::mask_signals(&mut mask).unwrap() };
-    let (sig, old) = install().unwrap();
+    let (sig, old) = install(64).unwrap();
     let me = unsafe { syscall(Thread(Tid, [0; 6])) } as usize;
     let pid = unsafe { syscall(Thread(Pid, [0; 6])) } as usize;
     let mut round = Round {
@@ -20,6 +20,7 @@ fn late_delivery_and_masked_exit() {
         sig,
         deadline: 0,
         used: 1,
+        masked: false,
     };
     let slot = &SLOTS[0];
     slot.tid.store(me, Release);
@@ -110,6 +111,7 @@ fn failed_restoration_poison_preserves_publication() {
         sig: 0,
         deadline: 0,
         used: 0,
+        masked: false,
     };
     QUIESCE_LOCK.store(true, Release);
     assert_eq!(round.finish([0; 4], Err(abi::EBUSY)), Err(abi::EIO));
@@ -118,4 +120,29 @@ fn failed_restoration_poison_preserves_publication() {
     assert_eq!(round.finish([0; 4], Ok(abi::EACCES)), Ok(abi::EACCES));
     assert_eq!(with_quiesced_threads(0, 1, || Ok(0)), Err(abi::EBUSY));
     QUIESCE_LOCK.store(false, Release);
+}
+
+#[test]
+fn masked_signal_falls_back_to_lower_rt_signal() {
+    let _guard = SIGNAL_TEST.lock().unwrap();
+    let (ready_tx, ready_rx) = std::sync::mpsc::channel();
+    let (stop_tx, stop_rx) = std::sync::mpsc::channel();
+    let h = thread::spawn(move || {
+        let bit = 1u64 << (64 - 1);
+        let mut old = 0u64;
+        let args = abi::signal_args(
+            abi::SIG_BLOCK,
+            &bit as *const u64 as usize,
+            &mut old as *mut u64 as usize,
+        );
+        assert_eq!(unsafe { syscall(super::super::Call::Mask(args)) }, 0);
+        ready_tx.send(()).unwrap();
+        let _ = stop_rx.recv();
+        unsafe { super::super::restore_signals(old) };
+    });
+    ready_rx.recv().unwrap();
+    let res = unsafe { crate::with_signal_guard(true, || with_quiesced_threads(0, 1, || Ok(7))) };
+    let _ = stop_tx.send(());
+    h.join().unwrap();
+    assert_eq!(res, Ok(7));
 }

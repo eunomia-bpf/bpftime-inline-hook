@@ -449,9 +449,9 @@ def BoundaryGuarantees : Prop :=
   (∀ s : Usize, abi.is_return s = ok true ↔ s.val ≤ 1) ∧
   (∀ arm entry vec, abi.fast_sp_offset arm entry vec true = ok (if arm then 80#usize else 24#usize)) ∧
   (∀ flags m, thunk.mode flags = ok (.Ok m) →
-    flags ≤ 63#u64 ∧ m = flags &&& 24#u64 ∧ m ≠ 24#u64) ∧
+    flags ≤ 31#u64 ∧ m = flags &&& 24#u64 ∧ m ≠ 24#u64) ∧
   (∀ pc flags got arm p, lifecycle.plan pc flags got arm = ok (.Ok p) →
-    p.stack_frame = (flags &&& lifecycle.IH_STACK_FRAME != 0#u64)) ∧
+    p.stack_frame = false) ∧
   (∀ (p : Isa.Addr) (intOnly : Bool),
     (p - 16) + 16 = p ∧
     (p - 16) + 16 - 32 - 768 + 800 = p ∧

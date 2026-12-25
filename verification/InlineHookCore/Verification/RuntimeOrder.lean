@@ -8,15 +8,15 @@ set_option maxHeartbeats 4000000
 -- edge. Back edges and early exits need no unrolling.
 
 theorem probe_before_signal :
-    Requires os_quiesce_invite 14 "verihook::os::quiesce::signal" "verihook::os::quiesce::blocked" := by
+    Requires os_quiesce_invite 17 "verihook::os::quiesce::signal" "verihook::os::quiesce::blocked" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 23, 24, 25, 26, 27, 28, 29]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 29, 30, 31, 32, 33, 34, 35]
   · decide +kernel
 
 theorem publish_slot_before_send :
-    Requires os_quiesce_invite 14 "verihook::os::quiesce::signal" "core::sync::atomic::store" := by
+    Requires os_quiesce_invite 17 "verihook::os::quiesce::signal" "core::sync::atomic::store" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 22, 23, 24, 25, 26, 27, 28, 29]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
   · decide +kernel
 
 theorem save_pc_before_sleep :
@@ -38,15 +38,15 @@ theorem snapshot_before_pc_check :
   · decide +kernel
 
 theorem park_before_commit :
-    Requires os_quiesce_with_quiesced_threads 39 "core::result::and_then" "verihook::os::quiesce::park_all" := by
+    Requires os_quiesce_settle 28 "core::result::and_then" "verihook::os::quiesce::park_all" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 42, 43, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+  · exact [0, 1, 2, 3, 4, 5, 6, 31, 32, 33]
   · decide +kernel
 
 theorem drain_before_retry_pause :
-    Requires os_quiesce_with_quiesced_threads 31 "verihook::os::quiesce::pause" "verihook::os::quiesce::release" := by
+    Requires os_quiesce_settle 19 "verihook::os::quiesce::pause" "verihook::os::quiesce::release" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 28, 29, 30, 31, 32, 33]
   · decide +kernel
 
 theorem check_before_recycle :
@@ -74,9 +74,9 @@ theorem unique_before_parse :
   · decide +kernel
 
 theorem range_before_flags :
-    Requires os_guarded 20 "verihook::engine::maps::next_vma" "verihook::engine::maps::lookup" := by
+    Requires os_guarded 17 "verihook::engine::maps::next_vma" "verihook::engine::maps::lookup" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 26, 27, 29, 30, 31, 32, 33, 34]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 23, 25, 26, 27, 28, 29, 30]
   · decide +kernel
 
 theorem header_before_visit :
@@ -222,9 +222,9 @@ theorem open_before_close :
   · decide +kernel
 
 theorem read_before_unmap :
-    Requires os_with_maps 5 "verihook::os::unmap" "verihook::os::read_proc" := by
+    Requires os_each_line 1 "Drop" "verihook::os::with_proc" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 12, 13, 14, 15, 16, 17, 18]
+  · exact [0]
   · decide +kernel
 
 theorem take_before_release :

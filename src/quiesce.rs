@@ -62,7 +62,7 @@ fn action(sig: usize, new: Option<&SigAction>) -> Result<SigAction> {
     Err(abi::EOPNOTSUPP)
 }
 
-fn install() -> Result<(usize, SigAction)> {
+fn install(top: usize) -> Result<(usize, SigAction)> {
     #[cfg(target_arch = "x86_64")]
     let (flag, restorer) = (abi::SA_RESTORER, restore_rt as *const () as usize);
     // Without SA_RESTORER Linux arm64 supplies the vDSO sigtramp (syscall 139).
@@ -74,7 +74,7 @@ fn install() -> Result<(usize, SigAction)> {
         restorer,
         usize::MAX,
     ];
-    for sig in (37..=64).rev() {
+    for sig in (37..=top).rev() {
         if action(sig, None)?[0] != 0 {
             continue;
         }
@@ -147,6 +147,7 @@ struct Round {
     sig: usize,
     deadline: usize,
     used: usize,
+    masked: bool,
 }
 
 impl Round {
@@ -162,7 +163,11 @@ impl Round {
         let slot = SLOTS.get(self.used).ok_or(abi::EOPNOTSUPP)?;
         // Never queue a signal already known to be blocked. A racing mask
         // change after this check is covered by the same drain as late entry.
-        ensure!(blocked(tid, self.sig) == Ok(false), abi::EBUSY);
+        let is_blk = blocked(tid, self.sig).map_err(|_| abi::EBUSY)?;
+        if is_blk {
+            self.masked = true;
+            return Err(abi::EBUSY);
+        }
         slot.pc.store(0, Relaxed);
         slot.tid.store(tid, Release);
         if self.signal(tid, self.sig) != 0 {
@@ -254,13 +259,39 @@ impl Round {
     }
 
     fn finish(&mut self, old: SigAction, result: Result<i32>) -> Result<i32> {
-        // Serialized disposition changes let us restore directly. On failure
-        // poison the lock and preserve ownership of any already-published site.
+        // Serialized disposition changes let us restore directly. Keep the lock
+        // poisoned unless both drain and disposition restore succeed.
         let clean = self.release().is_ok() && action(self.sig, Some(&old)).is_ok();
         let (poison, status) = lifecycle::finish(clean, result);
         QUIESCE_LOCK.store(poison, Release);
         status
     }
+}
+
+fn settle(
+    round: &mut Round,
+    start: usize,
+    end: usize,
+    commit: &mut Option<impl FnOnce() -> Result<i32>>,
+) -> Result<i32> {
+    for _ in 0..16 {
+        WAKE.store(0, Release);
+        let ready = round.park_all(start, end);
+        if round.masked {
+            return Err(abi::EBUSY);
+        }
+        // A just-joined task can remain visible with a blocked mask until
+        // kernel exit completes. Retry only after draining every accepted send.
+        if matches!(ready, Ok(false) | Err(abi::EBUSY)) {
+            round.release().map_err(|_| abi::EIO)?;
+            if pause(round.deadline).is_err() {
+                return Err(abi::EBUSY);
+            }
+            continue;
+        }
+        return ready.and_then(|_| (commit.take().ok_or(abi::EBUSY)?)());
+    }
+    Err(abi::EBUSY)
 }
 
 pub fn with_quiesced_threads(
@@ -271,32 +302,40 @@ pub fn with_quiesced_threads(
     let deadline = now()?.saturating_add(90_000_000);
     let (pid, me) = unsafe { (syscall(Thread(Pid, [0; 6])), syscall(Thread(Tid, [0; 6]))) };
     ensure!(pid > 0 && me > 0, abi::EOPNOTSUPP);
-    ensure!(!QUIESCE_LOCK.swap(true, Acquire), abi::EBUSY);
-    let (sig, old) = install().inspect_err(|&e| QUIESCE_LOCK.store(e == abi::EIO, Release))?;
-    let mut round = Round {
-        pid: pid as usize,
-        me: me as usize,
-        sig,
-        deadline,
-        used: 0,
-    };
-    let mut result = Err(abi::EBUSY);
-    for _ in 0..16 {
-        WAKE.store(0, Release);
-        let ready = round.park_all(start, end);
-        // A just-joined task can remain visible with a blocked mask until
-        // kernel exit completes. Retry only after draining every accepted send.
-        if matches!(ready, Ok(false) | Err(abi::EBUSY)) {
-            round.release().map_err(|_| abi::EIO)?;
-            if pause(deadline).is_err() {
-                break;
+    let (mut top, mut tried, mut commit) = (64, false, Some(commit));
+    loop {
+        ensure!(!QUIESCE_LOCK.swap(true, Acquire), abi::EBUSY);
+        let (sig, old) = match install(top) {
+            Ok(pair) => pair,
+            Err(e) => {
+                QUIESCE_LOCK.store(e == abi::EIO, Release);
+                return Err(if tried && e != abi::EIO {
+                    abi::EBUSY
+                } else {
+                    e
+                });
             }
-            continue;
+        };
+        let mut round = Round {
+            pid: pid as usize,
+            me: me as usize,
+            sig,
+            deadline,
+            used: 0,
+            masked: false,
+        };
+        let result = settle(&mut round, start, end, &mut commit);
+        let masked = round.masked;
+        let status = round.finish(old, result);
+        if !masked || status == Err(abi::EIO) || QUIESCE_LOCK.load(Acquire) {
+            return status;
         }
-        result = ready.and_then(|_| commit());
-        break;
+        if sig <= 37 || now()? >= deadline {
+            return Err(abi::EBUSY);
+        }
+        tried = true;
+        top = sig - 1;
     }
-    round.finish(old, result)
 }
 
 #[cfg(test)]

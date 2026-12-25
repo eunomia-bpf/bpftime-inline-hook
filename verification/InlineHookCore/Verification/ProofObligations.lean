@@ -179,7 +179,7 @@ theorem expansion (i : x86.Instruction) (short : i.width.val = 1) :
 
 
 theorem window_contents (bytes out : Slice U8) (start len : Usize)
-    (h : window bytes start len = ok (.Ok out)) :
+    (h : window bytes start len = ok (core.result.Result.Ok out)) :
     start.val + len.val ≤ bytes.length ∧ out.length = len.val ∧
       out.val = (bytes.val.drop start.val).take len.val := by
   have hs := UScalar.overflowing_add_eq start len
@@ -214,7 +214,7 @@ theorem window_contents (bytes out : Slice U8) (start len : Usize)
   · simp at h
 
 theorem window_bounds (bytes out : Slice U8) (start len : Usize)
-    (h : window bytes start len = ok (.Ok out)) :
+    (h : window bytes start len = ok (core.result.Result.Ok out)) :
     start.val + len.val ≤ bytes.length ∧ out.length = len.val := by
   obtain ⟨fits,size,_⟩ := window_contents bytes out start len h
   exact ⟨fits,size⟩
@@ -423,30 +423,72 @@ private theorem residual_fails {α : Type} {v : α}
   cases r <;> simp [core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,
     core.panicking.internal.panic, core.convert.From.Blanket.from] at h
 
+private theorem finish_then_bound (b : Slice U8) (p : Usize) (i0 : x86.Instruction)
+    (imm : Usize) (map : U8) (i : x86.Instruction) (pair_m : x86.Meta)
+    (k : x86.Instruction → RustM (core.result.Result (x86.Instruction × x86.Meta) Error))
+    (hk : ∀ x y ym, k x = ok (.Ok (y, ym)) → x = y)
+    (h : (do
+      let r ← x86.finish i0 p imm map b.len
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+      match cf with
+      | .Continue val => k val
+      | .Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (x86.Instruction × x86.Meta) (core.convert.From.Blanket Error) residual) =
+      ok (core.result.Result.Ok (i, pair_m))) :
+    0 < i.len.val ∧ i.len.val ≤ 15 ∧ i.len.val ≤ b.length := by
+  obtain ⟨rf, hf, h⟩ := unbind h
+  cases rf with
+  | Err =>
+    simp only [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch, bind_ok] at h
+    exact False.elim (residual_fails h)
+  | Ok valf =>
+    simp only [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch, bind_ok] at h
+    have hl := (instruction_length _ _ _ _ _ _ hf).2
+    have heq : valf = i := hk valf i pair_m h
+    subst heq
+    exact ⟨hl.1, hl.2.1, by simpa [Slice.len_val] using hl.2.2⟩
+
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
 theorem decode_length (b : Slice U8) (i : x86.Instruction)
     (h : x86.decode b = ok (.Ok i)) :
     0 < i.len.val ∧ i.len.val ≤ 15 ∧ i.len.val ≤ b.length := by
-  simp only [x86.decode, core.slice.Slice.len, rust_primitives.slice.slice_length,
-    bind_ok] at h
-  repeat' first
-    | exact False.elim (residual_fails h)
-    | obtain ⟨_,_,h⟩ := unbind h
-    | split at h
-    | simp only [ok.injEq, reduceCtorEq] at h
-    | (conv at h => lhs; whnf)
-      split at h
-  all_goals
-    rename_i ops _
-    obtain ⟨_,(_|_),_⟩ := (ops : x86.Instruction × Bool × Usize)
-  all_goals
+  unfold x86.decode at h
+  obtain ⟨r, hr, h⟩ := unbind h
+  cases r with
+  | Err =>
+    simp only [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch, bind_ok] at h
+    exact False.elim (residual_fails h)
+  | Ok pair =>
+    obtain ⟨pair_i, pair_m⟩ := pair
+    simp only [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch, bind_ok] at h
+    change ok (core.result.Result.Ok pair_i) = ok (core.result.Result.Ok i) at h
+    simp only [ok.injEq, core.result.Result.Ok.injEq] at h
+    subst pair_i
+    simp only [x86.decode_full, core.slice.Slice.len, rust_primitives.slice.slice_length,
+      bind_ok] at hr
     repeat' first
-      | exact False.elim (residual_fails h)
-      | have hl := (instruction_length _ _ _ _ _ _ h).2
-        exact ⟨hl.1, hl.2.1, (UScalar.le_equiv ..).mp hl.2.2⟩
-      | obtain ⟨_,_,h⟩ := unbind h
-      | split at h
+      | exact False.elim (residual_fails hr)
+      | obtain ⟨_, _, hr⟩ := unbind hr
+      | split at hr
+      | simp only [ok.injEq, reduceCtorEq] at hr
+      | (conv at hr => lhs; whnf)
+        split at hr
+    all_goals
+      rename_i ops _
+      obtain ⟨_, (_ | _), _⟩ := (ops : x86.Instruction × Bool × Usize)
+    all_goals
+      repeat' first
+        | exact False.elim (residual_fails hr)
+        | (refine finish_then_bound _ _ _ _ _ _ _ _ (fun _ _ _ hk => ?_) hr
+           repeat' first
+             | exact False.elim (residual_fails hk)
+             | (simp only [ok.injEq, core.result.Result.Ok.injEq, Prod.mk.injEq] at hk; exact hk.1)
+             | obtain ⟨_, _, hk⟩ := unbind hk
+             | split at hk)
+        | obtain ⟨_, _, hr⟩ := unbind hr
+        | split at hr
 
 theorem relocation_capacity (src : Slice U8) (pc dst : U64) (minimum : Usize) (b : x86.Block)
     (nonzero : minimum ≠ 0#usize)

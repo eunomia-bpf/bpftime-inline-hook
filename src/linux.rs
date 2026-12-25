@@ -141,34 +141,91 @@ unsafe fn read_fd(fd: usize, buf: *mut u8, len: usize, read_all: bool) -> Result
     }
 }
 
-/// Read a complete mapping list without using the host heap.
-unsafe fn with_maps<T>(
-    path: &CStr,
-    capacity: usize,
-    parse: impl FnOnce(&[u8]) -> Result<T>,
-) -> Result<T> {
-    let buf = unsafe { map(0, capacity, false)? } as *mut u8;
-    let result = unsafe { read_proc(path, buf, capacity, true) }
-        .and_then(|n| parse(unsafe { core::slice::from_raw_parts(buf, n) }));
-    unsafe { unmap(buf as usize, capacity) };
-    result
+/// Stream `/proc/self/*` lines through bounded 512B+512B stack buffers,
+/// retrying `-EINTR` and skipping overlong path tails past the prefix buffer.
+fn each_line(path: &CStr, visit: impl FnMut(&[u8], bool) -> Result<bool>) -> Result<()> {
+    with_proc(path, |fd| {
+        each_line_read(
+            |b| unsafe { syscall(Call::Read([fd, b.as_mut_ptr() as usize, b.len(), 0, 0, 0])) },
+            visit,
+        )
+    })
+}
+
+fn push_part(line: &mut [u8; 512], used: &mut usize, trunc: &mut bool, part: &[u8]) -> bool {
+    let body = part.strip_suffix(b"\n").unwrap_or(part);
+    let take = body.len().min(line.len().saturating_sub(*used));
+    if let (Some(d), Some(s)) = (line.get_mut(*used..*used + take), body.get(..take)) {
+        d.copy_from_slice(s);
+    }
+    *used += take;
+    *trunc |= body.len() > take;
+    part.last() == Some(&b'\n')
+}
+
+fn each_line_read(
+    mut read: impl FnMut(&mut [u8; 512]) -> isize,
+    mut visit: impl FnMut(&[u8], bool) -> Result<bool>,
+) -> Result<()> {
+    let (mut chunk, mut line, mut used, mut trunc) = ([0u8; 512], [0u8; 512], 0usize, false);
+    loop {
+        let count = read(&mut chunk);
+        if count == -4 {
+            continue;
+        }
+        ensure!(count >= 0, count as i32);
+        if count == 0 {
+            if used != 0 || trunc {
+                visit(line.get(..used).ok_or(abi::ENOSPC)?, trunc)?;
+            }
+            return Ok(());
+        }
+        for part in chunk
+            .get(..count as usize)
+            .ok_or(abi::ENOSPC)?
+            .split_inclusive(|&c| c == b'\n')
+        {
+            if push_part(&mut line, &mut used, &mut trunc, part) {
+                let done = visit(line.get(..used).ok_or(abi::ENOSPC)?, trunc)?;
+                (used, trunc) = (0, false);
+                if done {
+                    return Ok(());
+                }
+            }
+        }
+    }
+}
+
+fn vma(line: &[u8]) -> Option<(usize, usize, usize)> {
+    let mut fields = line.split(|&c| c == b' ');
+    let mut range = fields.next()?.split(|&c| c == b'-');
+    let hex = |s: &[u8]| usize::from_str_radix(core::str::from_utf8(s).ok()?, 16).ok();
+    let (lo, hi, p) = (hex(range.next()?)?, hex(range.next()?)?, fields.next()?);
+    if p.len() < 3 {
+        return None;
+    }
+    let (Some(&r), Some(&w), Some(&x)) = (p.first(), p.get(1), p.get(2)) else {
+        return None;
+    };
+    let perms = (r == b'r') as usize | ((w == b'w') as usize * 2) | ((x == b'x') as usize * 4);
+    Some((lo, hi, perms))
 }
 
 // VmFlags belongs to the preceding VMA, including when two adjacent RX
 // mappings differ only in BTI. Missing metadata must fail before the write.
 #[cfg(any(target_arch = "aarch64", test))]
-fn guarded(lines: &[u8], at: usize) -> Result<bool> {
-    let mut target = false;
-    for line in lines.split(|&c| c == b'\n') {
-        if let Some(flags) = line.strip_prefix(b"VmFlags:") {
-            if target {
-                return Ok(flags.split(u8::is_ascii_whitespace).any(maps::bti_token));
-            }
-        } else if line.first().is_some_and(u8::is_ascii_hexdigit) && line.contains(&b'-') {
-            target = maps::next_vma(target, maps::lookup(line, at, 1).is_ok())?;
+fn guarded(line: &[u8], at: usize, target: &mut bool, truncated: bool) -> Result<Option<bool>> {
+    if let Some(flags) = line.strip_prefix(b"VmFlags:") {
+        if *target {
+            ensure!(!truncated, abi::ENOSPC);
+            return Ok(Some(
+                flags.split(u8::is_ascii_whitespace).any(maps::bti_token),
+            ));
         }
+    } else if line.first().is_some_and(u8::is_ascii_hexdigit) && line.contains(&b'-') {
+        *target = maps::next_vma(*target, maps::lookup(line, at, 1).is_ok())?;
     }
-    Err(abi::EOPNOTSUPP)
+    Ok(None)
 }
 
 #[cfg(target_arch = "aarch64")]
@@ -176,22 +233,38 @@ pub unsafe fn bti(at: usize) -> Result<bool> {
     if unsafe { aux_value(abi::AT_HWCAP2)? } & abi::HWCAP2_BTI == 0 {
         return Ok(false);
     }
-    unsafe { with_maps(c"/proc/self/smaps", 1 << 25, |lines| guarded(lines, at)) }
+    let (mut target, mut found) = (false, None);
+    each_line(c"/proc/self/smaps", |line, truncated| {
+        found = guarded(line, at, &mut target, truncated)?;
+        Ok(found.is_some())
+    })?;
+    found.ok_or(abi::EOPNOTSUPP)
 }
 
 pub unsafe fn perms(addr: usize, len: usize) -> Result<usize> {
-    let lookup = |lines: &[u8]| maps::lookup(lines, addr, len).map_err(|_| abi::EOPNOTSUPP);
-    unsafe { with_maps(c"/proc/self/maps", 1 << 20, lookup) }
+    let mut found = None;
+    each_line(c"/proc/self/maps", |line, _| {
+        found = maps::lookup(line, addr, len).ok();
+        Ok(found.is_some())
+    })?;
+    found.ok_or(abi::EOPNOTSUPP)
 }
 
 pub unsafe fn candidates(target: usize, len: usize, page: usize) -> Result<([usize; 64], usize)> {
-    unsafe {
-        with_maps(c"/proc/self/maps", 1 << 20, |lines| {
-            let flags = maps::lookup(lines, target, len);
-            ensure!(flags == Ok(abi::RX), abi::EOPNOTSUPP);
-            Ok(maps::candidates(lines, target, page, ARM))
-        })
-    }
+    let (mut out, mut n, mut low, mut flags) = ([0usize; 64], 0, 0, None);
+    let end = target.checked_add(len).ok_or(abi::EOPNOTSUPP)?;
+    each_line(c"/proc/self/maps", |line, _| {
+        if let Some((a, z, p)) = vma(line) {
+            if a <= target && end <= z {
+                flags = Some(p);
+            }
+            n = layout::candidate(&mut out, n, target, page, ARM, low, a);
+            low = layout::larger(low, z);
+        }
+        Ok(false)
+    })?;
+    ensure!(flags == Some(abi::RX), abi::EOPNOTSUPP);
+    Ok((out, n))
 }
 
 impl Vm {
@@ -242,9 +315,18 @@ pub unsafe fn pac() -> Result<bool> {
 }
 
 pub unsafe fn single_threaded() -> bool {
-    let mut buf = [0u8; 8192];
-    unsafe { read_proc(c"/proc/self/status", buf.as_mut_ptr(), buf.len(), true) }
-        .is_ok_and(|bytes_read| buf.get(..bytes_read).is_some_and(maps::single_threaded))
+    let (mut found, mut ok) = (false, true);
+    each_line(c"/proc/self/status", |line, trunc| {
+        if line.starts_with(b"Threads:") {
+            ok &= !found && !trunc && maps::single_threaded(line);
+            found = true;
+            return Ok(!ok);
+        }
+        Ok(false)
+    })
+    .is_ok()
+        && found
+        && ok
 }
 
 pub unsafe fn mask_signals(old_mask: &mut u64) -> Result<()> {

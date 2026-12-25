@@ -42,7 +42,8 @@ static void occupied(int sig) {
 static void *blocked(void *arg) {
     sigset_t set;
     sigemptyset(&set);
-    sigaddset(&set, SIGRTMAX);
+    for (int sig = SIGRTMIN + 3; sig <= SIGRTMAX; ++sig)
+        sigaddset(&set, sig);
     assert(!pthread_sigmask(SIG_BLOCK, &set, NULL));
     atomic_int *state = arg;
     atomic_store(state, 1);

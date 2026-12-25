@@ -90,9 +90,19 @@ static void resolve_entry(ih_context *c, void *user) {
     res_entered++;
     if (res_entered == 3) {
         uintptr_t fp1 = frame_pointer(c);
-        uintptr_t fp0 = ((uintptr_t *)fp1)[0];
         uintptr_t raw1 = ((uintptr_t *)fp1)[1];
+        size_t probe = SIZE_MAX;
+        if (ih_resolve_return_pc(raw1, fp1 + 1, &probe) == raw1) {
+            fp1 = ((uintptr_t *)fp1)[0];
+            raw1 = ((uintptr_t *)fp1)[1];
+        }
+        uintptr_t fp0 = ((uintptr_t *)fp1)[0];
         uintptr_t raw0 = ((uintptr_t *)fp0)[1];
+        probe = SIZE_MAX;
+        if (ih_resolve_return_pc(raw0, fp0 + 1, &probe) == raw0) {
+            fp0 = ((uintptr_t *)fp0)[0];
+            raw0 = ((uintptr_t *)fp0)[1];
+        }
         assert(raw1 != res_callers[1] && raw0 != res_callers[0]);
         res_stub = raw1;
         size_t cur = SIZE_MAX;
@@ -125,9 +135,19 @@ static void resolve_leave(ih_context *c, void *user) {
     if (index < 2) assert(expected == res_resolved[index]);
     if (res_left == 0) {
         uintptr_t fp1 = frame_pointer(c);
-        uintptr_t fp0 = ((uintptr_t *)fp1)[0];
         uintptr_t raw1 = ((uintptr_t *)fp1)[1];
+        size_t probe = SIZE_MAX;
+        if (ih_resolve_return_pc(raw1, fp1 + 1, &probe) == raw1) {
+            fp1 = ((uintptr_t *)fp1)[0];
+            raw1 = ((uintptr_t *)fp1)[1];
+        }
+        uintptr_t fp0 = ((uintptr_t *)fp1)[0];
         uintptr_t raw0 = ((uintptr_t *)fp0)[1];
+        probe = SIZE_MAX;
+        if (ih_resolve_return_pc(raw0, fp0 + 1, &probe) == raw0) {
+            fp0 = ((uintptr_t *)fp0)[0];
+            raw0 = ((uintptr_t *)fp0)[1];
+        }
         assert(raw1 != res_callers[1] && raw0 != res_callers[0]);
         size_t cur = SIZE_MAX;
         assert(ih_resolve_return_pc(expected, (uintptr_t)c->sp, &cur) == expected && cur == SIZE_MAX);
@@ -446,19 +466,17 @@ int main(void){
     assert(ih_reclaim_quiescent(s)==0);
 #ifdef __aarch64__
     extern uint64_t pac_fixture(uint64_t);
-    for (uint64_t sf=0;sf<=IH_STACK_FRAME;sf+=IH_STACK_FRAME) {
-        for (unsigned mode=0;mode<=16;mode+=8) {
-            ih_options pac_leave=nested;
-            pac_leave.flags=IH_QUIESCENT|mode|sf;
-            unsigned before=atomic_load(&nested_returns);
-            assert(ih_attach((void*)pac_fixture,&pac_leave,&s)==0);
-            assert(pac_fixture(41)==42 && atomic_load(&nested_returns)==before+1);
-            assert(ih_detach(s)==0 && ih_reclaim_quiescent(s)==0);
-            ih_options pac_override={0,0,replace,0,IH_QUIESCENT|mode|sf};
-            assert(ih_attach((void*)pac_fixture,&pac_override,&s)==0);
-            assert(pac_fixture(41)==141);
-            assert(ih_detach(s)==0 && ih_reclaim_quiescent(s)==0);
-        }
+    for (unsigned mode=0;mode<=16;mode+=8) {
+        ih_options pac_leave=nested;
+        pac_leave.flags=IH_QUIESCENT|mode;
+        unsigned before=atomic_load(&nested_returns);
+        assert(ih_attach((void*)pac_fixture,&pac_leave,&s)==0);
+        assert(pac_fixture(41)==42 && atomic_load(&nested_returns)==before+1);
+        assert(ih_detach(s)==0 && ih_reclaim_quiescent(s)==0);
+        ih_options pac_override={0,0,replace,0,IH_QUIESCENT|mode};
+        assert(ih_attach((void*)pac_fixture,&pac_override,&s)==0);
+        assert(pac_fixture(41)==141);
+        assert(ih_detach(s)==0 && ih_reclaim_quiescent(s)==0);
     }
 #endif
     int (*libc_abs)(int)=dlsym(RTLD_DEFAULT,"abs");assert(libc_abs);

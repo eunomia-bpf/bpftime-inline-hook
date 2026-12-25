@@ -55,11 +55,10 @@ int main() {
         assert(!std::memcmp(saved, pc, sizeof saved));
         assert(self_site == nullptr);
     }
-    for (unsigned sf : {0u, static_cast<unsigned>(IH_STACK_FRAME)}) {
-        for (unsigned mode : {0u, static_cast<unsigned>(IH_FAST_ABI), static_cast<unsigned>(IH_INT_ONLY)}) {
-            for (bool pending : {false, true}) {
-                ih_options opts{on_enter, pending ? on_leave : nullptr, nullptr, nullptr,
-                                IH_QUIESCENT | mode | sf};
+    for (unsigned mode : {0u, static_cast<unsigned>(IH_FAST_ABI), static_cast<unsigned>(IH_INT_ONLY)}) {
+        for (bool pending : {false, true}) {
+            ih_options opts{on_enter, pending ? on_leave : nullptr, nullptr, nullptr,
+                            IH_QUIESCENT | mode};
             ih_site *site = nullptr;
             int rc = ih_attach(reinterpret_cast<void *>(unwind_target), &opts, &site);
             assert(rc == 0 && site != nullptr);
@@ -96,9 +95,8 @@ int main() {
 
             assert(ih_detach(site) == 0);
             assert(ih_reclaim_quiescent(site) == 0);
-                std::printf("Darwin C++ unwind + longjmp sf=%u mode=%u pending=%d passed\n",
-                            sf, mode, pending);
-            }
+            std::printf("Darwin C++ unwind + longjmp mode=%u pending=%d passed\n",
+                        mode, pending);
         }
     }
     return 0;

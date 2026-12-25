@@ -2,7 +2,7 @@
 import ctypes as c
 
 IH_QUIESCENT, IH_LIVE, IH_HOTPATCH = 1, 2, 4
-IH_FAST_ABI, IH_INT_ONLY, IH_STACK_FRAME = 8, 16, 32
+IH_FAST_ABI, IH_INT_ONLY = 8, 16
 
 
 class Context(c.Structure):

@@ -335,7 +335,7 @@ theorem fast_sp_offset_spec (arm entry vec : Bool) :
 
 theorem plan_stack_frame (pc : Usize) (flags : U64) (got arm : Bool) (p : lifecycle.Plan)
     (h : lifecycle.plan pc flags got arm = ok (.Ok p)) :
-    p.stack_frame = (flags &&& lifecycle.IH_STACK_FRAME != 0#u64) := by
+    p.stack_frame = false := by
   unfold lifecycle.plan at h
   obtain ⟨r, _, h⟩ := unbind h
   cases r <;> simp only [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
@@ -364,6 +364,23 @@ theorem stack_frame_unwind_contract :
     AArch64Dispatcher.stackUnwindRow = [31, 16, 30, 29, 16, 8, 4] ∧
     AArch64Dispatcher.darwinStackUnwindRow = [31, 16, 30, 29, 16, 8, 4] := by
   exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem x86_src_ok_rejects_rsp (bp : core.option.Option I64) :
+    x86.src_ok 4#u8 bp = ok false := by
+  simp [x86.src_ok]
+
+theorem x86_alu_ok_rejects_rsp (op rm : U8) (sp : I64) (bp : core.option.Option I64) :
+    x86.alu_ok op 3#u8 4#u8 rm sp bp = ok .None := by
+  simp [x86.alu_ok, x86.src_ok]
+
+theorem x86_rm_op_ok_rejects_rsp (sp : I64) (bp : core.option.Option I64) :
+    x86.rm_op_ok 3#u8 4#u8 sp bp false = ok .None := by
+  simp [x86.rm_op_ok, x86.src_ok]
+
+theorem x86_check_map1_rejects_sse_movq (mode reg rm : U8) (sp : I64) (bp : core.option.Option I64) :
+    x86.check_map1 110#u8 mode reg rm sp bp = ok .None := by
+  simp [x86.check_map1]
+  split <;> first | contradiction | simp
 
 end inline_hook_core
 
@@ -755,3 +772,127 @@ theorem boundary_trace {h s u} (live : Live h s)
     fun idle => funext fun fd => inv.descriptors fd (by simp [idle])⟩
 
 end inline_hook_core.OS
+
+namespace inline_hook_core
+open CoreModels Aeneas
+open Aeneas.Std hiding namespace core alloc
+open RustM
+
+-- Conservative fail-closed guarantees for the automatic stack-frame analyzers.
+theorem arm_base_unknown (rn : U32) (sp : I64) (fp : core.option.Option I64)
+    (h1 : rn ≠ 31#u32) (h2 : rn ≠ 29#u32) :
+    aarch64.arm_base rn sp fp = ok .None := by
+  simp [aarch64.arm_base, h1, h2]
+
+theorem arm_step_ret (sp : I64) (fp : core.option.Option I64)
+    (hsp : sp = 0#i64) (hfp : fp = .None) :
+    aarch64.step_arm 0xd65f03c0#u32 sp fp = ok (.Some false, sp, fp) := by
+  simp [aarch64.step_arm, lift, hsp, hfp, core.option.Option.is_none, core.option.Option.is_some]
+
+theorem arm_seen_empty (seen : Array aarch64.Node 64#usize) (cur : aarch64.Node) :
+    aarch64.seen_node seen 0#usize cur = ok false := by
+  unfold aarch64.seen_node aarch64.seen_node_loop loop
+  simp [aarch64.seen_node_loop.body]
+
+theorem arm_visit_oob (code : Slice U8) (cur : aarch64.Node) (pc4 : Usize)
+    (add : (cur.pc + 4#usize) = ok pc4)
+    (get_none :
+      core.slice.Slice.get
+        (core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice U8)
+        code { start := cur.pc, «end» := pc4 } = ok .None) :
+    aarch64.visit_arm code cur = ok .None := by
+  simp [aarch64.visit_arm, add, get_none,
+    core.option.Option.Insts.CoreOpsTry_traitTryTOptionInfallible.branch,
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
+
+theorem arm_run_zero_fuel (code : Slice U8) (work : Array aarch64.Node 32#usize)
+    (seen : Array aarch64.Node 64#usize) (top nseen : Usize) :
+    aarch64.run_arm code work seen top nseen 0#usize = ok (false, work, seen) := by
+  simp [aarch64.run_arm]
+
+theorem arm_no_stack_args_oob (code : Slice U8) (entry : Usize)
+    (h : code.val.length ≤ entry.val) :
+    aarch64.no_stack_args code entry = ok false := by
+  simp [aarch64.no_stack_args, core.slice.Slice.len, rust_primitives.slice.slice_length, h]
+
+theorem x86_stack_offset_no_modrm (mt : x86.Meta) (sp : I64) (bp : core.option.Option I64)
+    (h : mt.modrm = .None) :
+    x86.stack_offset mt sp bp = ok (.Ok .None) := by
+  simp [x86.stack_offset, h]
+
+theorem x86_imm_signed_invalid (bytes : Slice U8) (len : Usize)
+    (h1 : len ≠ 1#usize) (h4 : len ≠ 4#usize) :
+    x86.imm_signed bytes len = ok .None := by
+  simp [x86.imm_signed, h1, h4]
+
+theorem x86_reg_ok_rejects_sp (bp : core.option.Option I64) (clear : Bool) :
+    x86.reg_ok 4#u8 bp clear = ok .None := by
+  simp [x86.reg_ok]
+
+theorem x86_check_stack_op_rejects_push_rsp (sp : I64) (bp : core.option.Option I64) :
+    x86.check_stack_op 84#u8 4#u8 sp bp = ok .None := by
+  simp [x86.check_stack_op, x86.src_ok]
+
+theorem x86_check_mov_rejects_lea_rsp (rm mode : U8) (eff : core.option.Option I64)
+    (sp : I64) (bp : core.option.Option I64)
+    (heff : eff = .None) :
+    x86.check_mov 141#u8 4#u8 rm mode eff sp bp = ok .None := by
+  simp [x86.check_mov, heff, x86.reg_ok,
+    core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+    core.option.Option.Insts.CoreOpsTry_traitTryTOptionInfallible.branch,
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
+
+theorem x86_push_rm_rejects_rsp (sp : I64) (bp : core.option.Option I64) :
+    x86.push_rm_ok 3#u8 4#u8 sp bp = ok .None := by
+  simp [x86.push_rm_ok, x86.src_ok]
+
+theorem x86_mov_ext_rejects_rsp (reg : U8) (sp : I64) (bp : core.option.Option I64) :
+    x86.mov_ext_ok 3#u8 4#u8 reg sp bp = ok .None := by
+  simp [x86.mov_ext_ok, x86.src_ok]
+  cases bp <;> split <;> simp [core.option.Option.is_some]
+  split <;> simp
+
+theorem x86_check_other_rejects_indirect_jmp (code : Slice U8) (pc : Usize)
+    (i : x86.Instruction) (mt : x86.Meta) (reg rm mode : U8)
+    (sp : I64) (bp : core.option.Option I64)
+    (hop : mt.op = 255#u8) (hrex : mt.rex = 0#u8) (hm : mt.modrm = .Some 32#u8)
+    (hshl : (0#u8 <<< 3#i32) = ok 0#u8) (hshr : (32#u8 >>> 3#i32) = ok 4#u8) :
+    x86.check_other code pc i mt (reg, rm, mode) sp bp = ok .None := by
+  simp [x86.check_other, hop, hrex, hm, hshl, hshr, lift, core.option.Option.unwrap_or]
+  rfl
+
+theorem x86_step_rejects_err_modrm (code : Slice U8) (pc : Usize) (i : x86.Instruction)
+    (mt : x86.Meta) (sp : I64) (bp : core.option.Option I64)
+    (herr : x86.stack_offset mt sp bp = ok (.Err ())) :
+    x86.step_x86 code pc i mt sp bp = ok .None := by
+  simp [x86.step_x86, herr]
+
+theorem x86_seen_empty (seen : Array x86.Node 64#usize) (cur : x86.Node) :
+    x86.seen_node seen 0#usize cur = ok false := by
+  unfold x86.seen_node x86.seen_node_loop loop
+  simp [x86.seen_node_loop.body]
+
+theorem x86_visit_oob (code : Slice U8) (cur : x86.Node)
+    (get_none :
+      core.slice.Slice.get
+        (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice U8)
+        code { start := cur.pc } = ok .None) :
+    x86.visit_x86 code cur = ok .None := by
+  simp [x86.visit_x86, get_none,
+    core.option.Option.Insts.CoreOpsTry_traitTryTOptionInfallible.branch,
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual,
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
+
+theorem x86_run_zero_fuel (code : Slice U8) (work : Array x86.Node 32#usize)
+    (seen : Array x86.Node 64#usize) (top nseen : Usize) :
+    x86.run_x86 code work seen top nseen 0#usize = ok (false, work, seen) := by
+  simp [x86.run_x86]
+
+theorem x86_no_stack_args_oob (code : Slice U8) (entry : Usize)
+    (h : code.val.length ≤ entry.val) :
+    x86.no_stack_args code entry = ok false := by
+  simp [x86.no_stack_args, core.slice.Slice.len, rust_primitives.slice.slice_length, h]
+
+end inline_hook_core

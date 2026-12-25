@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <link.h>
 #include <setjmp.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,7 +10,7 @@
 #include "inline_hook.h"
 
 /*
- * Regression test for IH_STACK_FRAME (eBPF DWARF stack-delta unwinder parity):
+ * Regression test for automatic stack-frame selection and stack-arg fallback:
  * Implements the strict CFA/FP/RA-only DWARF unwind rules used by eBPF
  * stack-delta profilers (such as opentelemetry-ebpf-profiler):
  *   - Rejects any CIE with signal-frame augmentation ('S')
@@ -433,6 +434,26 @@ __attribute__((noinline)) int64_t mixed_outer(int64_t x) {
     return v;
 }
 
+__attribute__((noinline)) int64_t stack_arg_target(
+    int64_t a1, int64_t a2, int64_t a3, int64_t a4, int64_t a5,
+    int64_t a6, int64_t a7, int64_t a8, int64_t a9, int64_t a10) {
+    volatile int64_t s = a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10;
+    capture_unwind_here();
+    return s;
+}
+
+__attribute__((noinline)) int64_t variadic_target(int count, ...) {
+    va_list ap;
+    va_start(ap, count);
+    volatile int64_t sum = 0;
+    for (int i = 0; i < count; ++i) {
+        sum += va_arg(ap, int64_t);
+    }
+    va_end(ap);
+    capture_unwind_here();
+    return sum;
+}
+
 static int pc_in_fn(const uintptr_t *pcs, size_t n, const void *fn, size_t max_bytes) {
     uintptr_t lo = (uintptr_t)fn;
     uintptr_t hi = lo + max_bytes;
@@ -455,15 +476,15 @@ static uint64_t read_carrier_reg(void) {
 int main(void) {
     const uint64_t modes[] = {0, IH_FAST_ABI, IH_INT_ONLY};
 
-    /* 1. Contrast check: default TLS-carrier mode truncates strict eBPF DWARF unwinder
-     *    at ih_return (DW_CFA_expression), whereas IH_STACK_FRAME unwinds all the way
-     *    to mid_caller and outer_caller across all 3 ABI modes! */
+    /* 1. Zero-flag automatic stack-frame selection: static entry analysis selects
+     *    the 16-byte ABI frame stub so strict eBPF DWARF unwinding reaches mid_caller
+     *    and outer_caller across all 3 ABI modes without any opt-in flag. */
     for (size_t m = 0; m < 3; ++m) {
         ih_site *site = NULL;
         ih_options opts = {
             .entry = on_entry,
             .leave = on_leave,
-            .flags = IH_QUIESCENT | modes[m] | IH_STACK_FRAME,
+            .flags = IH_QUIESCENT | modes[m],
         };
         g_entry_hits = g_leave_hits = 0;
         g_saved_ret_pc = 0;
@@ -500,7 +521,7 @@ int main(void) {
         assert(pc_in_fn(g_unwind_pcs, g_unwind_count, (const void *)(uintptr_t)mid_caller, 256));
         assert(pc_in_fn(g_unwind_pcs, g_unwind_count, (const void *)(uintptr_t)outer_caller, 256));
 
-        /* Entry override works cleanly with IH_STACK_FRAME (no stack frame pushed). */
+        /* Entry override works cleanly with auto stack-frame (no stack frame pushed). */
         g_override_active = 1;
         g_entry_hits = g_leave_hits = 0;
         int64_t (*volatile call_hooked)(int64_t, int64_t, int64_t, int64_t, int64_t, int64_t) =
@@ -513,13 +534,13 @@ int main(void) {
         assert(ih_reclaim_quiescent(site) == 0);
     }
 
-    /* 2. Deep recursion (6 active IH_STACK_FRAME uretprobes simultaneously). */
+    /* 2. Deep recursion (6 active auto stack-frame uretprobes simultaneously). */
     for (size_t m = 0; m < 3; ++m) {
         ih_site *site = NULL;
         ih_options opts = {
             .entry = on_entry,
             .leave = on_leave,
-            .flags = IH_QUIESCENT | modes[m] | IH_STACK_FRAME,
+            .flags = IH_QUIESCENT | modes[m],
         };
         g_entry_hits = g_leave_hits = 0;
         assert(ih_attach((void *)(uintptr_t)recursive_sf, &opts, &site) == 0);
@@ -531,13 +552,13 @@ int main(void) {
         assert(ih_detach(site) == 0 && ih_reclaim_quiescent(site) == 0);
     }
 
-    /* 3. longjmp bypass: bypassed IH_STACK_FRAME frame pruned cleanly on next call. */
+    /* 3. longjmp bypass: bypassed auto stack-frame pruned cleanly on next call. */
     {
         ih_site *site = NULL;
         ih_options opts = {
             .entry = on_entry,
             .leave = on_leave,
-            .flags = IH_QUIESCENT | IH_FAST_ABI | IH_STACK_FRAME,
+            .flags = IH_QUIESCENT | IH_FAST_ABI,
         };
         g_entry_hits = g_leave_hits = 0;
         assert(ih_attach((void *)(uintptr_t)longjmp_target, &opts, &site) == 0);
@@ -551,17 +572,11 @@ int main(void) {
         assert(ih_detach(site) == 0 && ih_reclaim_quiescent(site) == 0);
     }
 
-    /* 4. Mixed nesting: IH_STACK_FRAME outer calling TLS-carrier inner AND vice versa. */
-    for (int flip = 0; flip < 2; ++flip) {
+    /* 4. Mixed nesting: auto stack-frame outer calling inner across modes. */
+    {
         ih_site *s_out = NULL, *s_in = NULL;
-        ih_options o_out = {
-            .entry = on_entry, .leave = on_leave,
-            .flags = IH_QUIESCENT | IH_FAST_ABI | (flip ? 0 : IH_STACK_FRAME),
-        };
-        ih_options o_in = {
-            .entry = on_entry, .leave = on_leave,
-            .flags = IH_QUIESCENT | IH_INT_ONLY | (flip ? IH_STACK_FRAME : 0),
-        };
+        ih_options o_out = { .entry = on_entry, .leave = on_leave, .flags = IH_QUIESCENT | IH_FAST_ABI };
+        ih_options o_in = { .entry = on_entry, .leave = on_leave, .flags = IH_QUIESCENT | IH_INT_ONLY };
         g_entry_hits = g_leave_hits = 0;
         assert(ih_attach((void *)(uintptr_t)mixed_outer, &o_out, &s_out) == 0);
         assert(ih_attach((void *)(uintptr_t)mixed_inner, &o_in, &s_in) == 0);
@@ -571,6 +586,29 @@ int main(void) {
         assert(ih_detach(s_out) == 0 && ih_reclaim_quiescent(s_out) == 0);
     }
 
-    printf("IH_STACK_FRAME eBPF DWARF unwind, recursion, longjmp, and mixed-mode tests passed\n");
+    /* 5. Stack-arg and variadic targets must fail closed to the 0B SP-shift stub. */
+    for (size_t m = 0; m < 3; ++m) {
+        ih_site *site = NULL;
+        ih_options opts = { .entry = on_entry, .leave = on_leave, .flags = IH_QUIESCENT | modes[m] };
+        g_entry_hits = g_leave_hits = 0;
+        g_plain_stub_hits = 0;
+        assert(ih_attach((void *)(uintptr_t)stack_arg_target, &opts, &site) == 0);
+        int64_t s = stack_arg_target(1, 2, 4, 8, 16, 32, 64, 128, 256, 512);
+        assert(s == 1023 && g_last_retval == 1023);
+        assert(g_entry_hits == 1 && g_leave_hits == 1);
+        assert(g_plain_stub_hits == 0);
+        assert(ih_detach(site) == 0 && ih_reclaim_quiescent(site) == 0);
+
+        g_entry_hits = g_leave_hits = 0;
+        g_plain_stub_hits = 0;
+        assert(ih_attach((void *)(uintptr_t)variadic_target, &opts, &site) == 0);
+        int64_t v = variadic_target(10, 1LL, 2LL, 4LL, 8LL, 16LL, 32LL, 64LL, 128LL, 256LL, 512LL);
+        assert(v == 1023 && g_last_retval == 1023);
+        assert(g_entry_hits == 1 && g_leave_hits == 1);
+        assert(g_plain_stub_hits == 0);
+        assert(ih_detach(site) == 0 && ih_reclaim_quiescent(site) == 0);
+    }
+
+    printf("Auto stack-frame unwind, recursion, longjmp, mixed-mode, and stack-arg/variadic fallback tests passed\n");
     return 0;
 }

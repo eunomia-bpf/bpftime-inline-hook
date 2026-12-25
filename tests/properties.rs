@@ -200,9 +200,7 @@ fn stack_frame_mode_and_ownership() {
     use verihook::engine::abi::{
         fast_frame, fast_sp_offset, is_return, is_stack_return, STACK_RETURN,
     };
-    use verihook::engine::lifecycle::{
-        plan, IH_FAST_ABI, IH_INT_ONLY, IH_LIVE, IH_QUIESCENT, IH_STACK_FRAME,
-    };
+    use verihook::engine::lifecycle::{plan, IH_FAST_ABI, IH_INT_ONLY, IH_LIVE, IH_QUIESCENT};
     use verihook::engine::return_stack::{action, owns_frame, Action, Frames, CAPACITY};
     use verihook::engine::thunk::mode;
 
@@ -232,27 +230,17 @@ fn stack_frame_mode_and_ownership() {
         }
     }
 
-    assert!(matches!(mode(IH_QUIESCENT | IH_STACK_FRAME), Ok(0)));
-    assert!(matches!(
-        mode(IH_LIVE | IH_FAST_ABI | IH_STACK_FRAME),
-        Ok(IH_FAST_ABI)
-    ));
-    assert!(matches!(
-        mode(IH_QUIESCENT | IH_INT_ONLY | IH_STACK_FRAME),
-        Ok(IH_INT_ONLY)
-    ));
+    assert!(matches!(mode(IH_QUIESCENT), Ok(0)));
+    assert!(matches!(mode(IH_LIVE | IH_FAST_ABI), Ok(IH_FAST_ABI)));
+    assert!(matches!(mode(IH_QUIESCENT | IH_INT_ONLY), Ok(IH_INT_ONLY)));
+    assert!(mode(32).is_err());
     assert!(mode(64).is_err());
 
-    let p = match plan(
-        0x1000,
-        IH_QUIESCENT | IH_FAST_ABI | IH_STACK_FRAME,
-        false,
-        false,
-    ) {
+    let p = match plan(0x1000, IH_QUIESCENT | IH_FAST_ABI, false, false) {
         Ok(p) => p,
         Err(_) => panic!("expected Ok plan"),
     };
-    assert!(p.stack_frame && p.mode == IH_FAST_ABI);
+    assert!(!p.stack_frame && p.mode == IH_FAST_ABI);
     let q = match plan(0x1000, IH_QUIESCENT | IH_FAST_ABI, false, true) {
         Ok(q) => q,
         Err(_) => panic!("expected Ok plan"),
@@ -307,4 +295,98 @@ fn stack_frame_mode_and_ownership() {
     assert_eq!(frames.peek_top(CAPACITY + 1), None);
     assert!(frames.save(0, 7, 0x3000, 0x401000, 0, 0));
     assert_eq!(frames.peek_top(1), Some((7, 0x3000)));
+}
+
+#[test]
+fn no_stack_args_fails_closed_on_review_counterexamples() {
+    use verihook::engine::{aarch64, x86};
+    // Normal register-arg function with frame pointer and balanced stack returns true.
+    let safe_x86: &[u8] = &[
+        0x55, // push rbp
+        0x48, 0x89, 0xe5, // mov rbp, rsp
+        0x48, 0x83, 0xec, 0x10, // sub rsp, 16
+        0x48, 0x89, 0xf8, // mov rax, rdi
+        0x48, 0x01, 0xf0, // add rax, rsi
+        0x48, 0x83, 0xc4, 0x10, // add rsp, 16
+        0x5d, // pop rbp
+        0xc3, // ret
+    ];
+    assert!(x86::no_stack_args(safe_x86, 0));
+
+    // 1. EVEX disp8*N unscaled (sub rsp,0x78; vmovupd zmm0,[rsp+0x80]; add rsp,0x78; ret).
+    let evex_disp8: &[u8] = &[
+        0x48, 0x83, 0xec, 0x78, 0x62, 0xf1, 0xfd, 0x48, 0x10, 0x44, 0x24, 0x02, 0x48, 0x83, 0xc4,
+        0x78, 0xc3,
+    ];
+    assert!(!x86::no_stack_args(evex_disp8, 0));
+
+    // 2. rsp as an ALU source (xor eax,eax; add rax,rsp; mov rax,[rax+8]; ret).
+    let alu_rsp: &[u8] = &[0x31, 0xc0, 0x48, 0x01, 0xe0, 0x48, 0x8b, 0x40, 0x08, 0xc3];
+    assert!(!x86::no_stack_args(alu_rsp, 0));
+
+    // 3. Negative lea escape (lea rax,[rsp-8]; mov rax,[rax+16]; ret).
+    let lea_neg: &[u8] = &[0x48, 0x8d, 0x44, 0x24, 0xf8, 0x48, 0x8b, 0x40, 0x10, 0xc3];
+    assert!(!x86::no_stack_args(lea_neg, 0));
+
+    // 4. Tracked rbp as SIB index (push rbp; mov rbp,rsp; mov rax,[rbp*1+0x10]; pop rbp; ret).
+    let sib_rbp_idx: &[u8] = &[
+        0x55, 0x48, 0x89, 0xe5, 0x48, 0x8b, 0x04, 0x2d, 0x10, 0x00, 0x00, 0x00, 0x5d, 0xc3,
+    ];
+    assert!(!x86::no_stack_args(sib_rbp_idx, 0));
+
+    // 4b. Tracked rbp as SIB index with REX.B base (mov rax,[r8+rbp*1+8]).
+    let sib_rex_rbp_idx: &[u8] = &[
+        0x55, 0x48, 0x89, 0xe5, 0x49, 0x8b, 0x44, 0x28, 0x08, 0x5d, 0xc3,
+    ];
+    assert!(!x86::no_stack_args(sib_rex_rbp_idx, 0));
+
+    // 5. ret with sp != 0 (push rax; ret).
+    let push_ret: &[u8] = &[0x50, 0xc3];
+    assert!(!x86::no_stack_args(push_ret, 0));
+
+    // 6. VEX register move from rsp (vmovq xmm0,rsp; vmovq rax,xmm0; ret).
+    let vex_rsp: &[u8] = &[
+        0xc4, 0xe1, 0xf9, 0x6e, 0xc4, 0xc4, 0xe1, 0xf9, 0x7e, 0xc0, 0xc3,
+    ];
+    assert!(!x86::no_stack_args(vex_rsp, 0));
+
+    // 6b. SSE register move from rsp (movq xmm0,rsp; ret).
+    let sse_rsp: &[u8] = &[0x66, 0x48, 0x0f, 0x6e, 0xc4, 0xc3];
+    assert!(!x86::no_stack_args(sse_rsp, 0));
+
+    // 7. push rbp of tracked rbp (push rbp; mov rbp,rsp; push rbp; pop rbp; pop rbp; ret).
+    let push_tracked_rbp: &[u8] = &[0x55, 0x48, 0x89, 0xe5, 0x55, 0x5d, 0x5d, 0xc3];
+    assert!(!x86::no_stack_args(push_tracked_rbp, 0));
+
+    // 8. AArch64: normal prologue/epilogue succeeds; str x29,[x0] after mov x29,sp fails closed.
+    let arm_safe: &[u32] = &[
+        0xa9bf7bfd, // stp x29, x30, [sp, #-16]!
+        0x910003fd, // mov x29, sp
+        0x8b010000, // add x0, x0, x1
+        0xa8c17bfd, // ldp x29, x30, [sp], #16
+        0xd65f03c0, // ret
+    ];
+    let arm_safe_bytes: Vec<u8> = arm_safe.iter().flat_map(|w| w.to_le_bytes()).collect();
+    assert!(aarch64::no_stack_args(&arm_safe_bytes, 0));
+
+    let arm_escape: &[u32] = &[
+        0xa9bf7bfd, // stp x29, x30, [sp, #-16]!
+        0x910003fd, // mov x29, sp
+        0xf900001d, // str x29, [x0]
+        0xa8c17bfd, // ldp x29, x30, [sp], #16
+        0xd65f03c0, // ret
+    ];
+    let arm_escape_bytes: Vec<u8> = arm_escape.iter().flat_map(|w| w.to_le_bytes()).collect();
+    assert!(!aarch64::no_stack_args(&arm_escape_bytes, 0));
+
+    // AArch64: ret with sp != 0 fails closed.
+    let arm_unbalanced: &[u32] = &[
+        0xd10043ff, // sub sp, sp, #16
+        0xd65f03c0, // ret
+    ];
+    let arm_unbalanced_bytes: Vec<u8> = arm_unbalanced
+        .iter()
+        .flat_map(|w| w.to_le_bytes())
+        .collect();
+    assert!(!aarch64::no_stack_args(&arm_unbalanced_bytes, 0));
 }

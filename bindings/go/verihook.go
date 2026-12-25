@@ -17,7 +17,6 @@ const (
 	Hotpatch   = C.IH_HOTPATCH
 	FastABI    = C.IH_FAST_ABI
 	IntOnly    = C.IH_INT_ONLY
-	StackFrame = C.IH_STACK_FRAME
 )
 
 type Site struct{ handle *C.ih_site }

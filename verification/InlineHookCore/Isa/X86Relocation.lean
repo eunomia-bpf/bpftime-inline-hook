@@ -7,11 +7,12 @@ open RustM
 set_option maxHeartbeats 1800000
 
 -- ModRM.reg is 010 or 011, independent of the addressing mode and operand.
-theorem reject_indirect_call (b : Slice U8) (p next os imm : Usize) (addr32 : Bool)
-    (i : x86.Instruction) (m : U8)
+theorem reject_indirect_call (b : Slice U8) (p next os : Usize) (addr32 : Bool)
+    (i : x86.Instruction) (mt : x86.Meta) (m : U8)
+    (hmap : mt.map = 0#u8) (hop : mt.op = 255#u8)
     (read : x86.byte b p = ok (.Ok m, next)) (call : m &&& 48#u8 = 16#u8) :
-    x86.addressing b p (0#u8, 255#u8) (os, addr32) i imm = ok (.Err .Unsupported, next) := by
-  simp [x86.addressing, read, call, lift,
+    x86.addressing b p (os, addr32) i mt = ok (.Err .Unsupported, next, mt) := by
+  simp [x86.addressing, hmap, hop, read, call, lift,
     core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
   change UScalar.shiftRight_IScalar m (3#i32) >>= _ = _
   simp [UScalar.shiftRight_IScalar, UScalar.shiftRight, IScalar.toNat]
@@ -45,14 +46,14 @@ theorem reject_lock (s : Slice U8) (first : s.val[0]? = some 240#u8) :
     unfold x86.prefixes x86.prefixes_loop loop
     simp [x86.prefixes_loop.body,b,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
     split <;> first | contradiction | simp
-  simp [x86.decode,px,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
+  simp [x86.decode,x86.decode_full,px,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,core.convert.From.Blanket.from]
 
 theorem reject_ff_call (s : Slice U8) (m : U8) (first : s.val[0]? = some 255#u8) (second : s.val[1]? = some m)
     (call : m &&& 48#u8 = 16#u8) : x86.decode s = ok (.Err .Unsupported) := by
   have b := readByte s 0#usize 1#usize 255#u8 (by simp) (by simp) (by simpa)
   have c := readByte s 1#usize 2#usize m (by simp) (by simp) (by simpa)
-  have px : x86.prefixes s 0#usize = ok (.Ok (255#u8,false,false,false),1#usize) := by
+  have px : x86.prefixes s 0#usize = ok (.Ok (255#u8,false,false,0#u8),1#usize) := by
     unfold x86.prefixes x86.prefixes_loop loop
     simp [x86.prefixes_loop.body,b,lift,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
     split <;> first | contradiction | simp
@@ -61,16 +62,19 @@ theorem reject_ff_call (s : Slice U8) (m : U8) (first : s.val[0]? = some 255#u8)
     delta x86.operands
     simp
     repeat' first | contradiction | split | simp [x86.plain]
-  simp [x86.decode,px,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
+  simp [x86.decode,x86.decode_full,px,lift,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
   split <;> try contradiction
-  simp [ops,reject_indirect_call _ _ _ _ _ _ _ _ c call,
+  simp [ops,reject_indirect_call s 1#usize 2#usize 4#usize false _ { map := 0#u8, op := 255#u8, rex := 0#u8, addr32 := false, vector := false, modrm := .None, sib := .None, disp := 0#i64, imm := 0#usize } m rfl rfl c call,
+    core.result.Result.Insts.CoreOpsTry_traitTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
-    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,core.convert.From.Blanket.from]
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,
+    core.convert.From.Blanket.from]
 
 theorem reject_exchange (s : Slice U8) (first : s.val[0]? = some 145#u8) :
     x86.decode s = ok (.Err .Unsupported) := by
   have b := readByte s 0#usize 1#usize 145#u8 (by simp) (by simp) (by simpa)
-  have px : x86.prefixes s 0#usize = ok (.Ok (145#u8,false,false,false),1#usize) := by
+  have px : x86.prefixes s 0#usize = ok (.Ok (145#u8,false,false,0#u8),1#usize) := by
     unfold x86.prefixes x86.prefixes_loop loop
     simp [x86.prefixes_loop.body,b,lift,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
     split <;> first | contradiction | simp
@@ -79,7 +83,7 @@ theorem reject_exchange (s : Slice U8) (first : s.val[0]? = some 145#u8) :
     delta x86.operands
     simp
     repeat' first | contradiction | split | simp [x86.plain]
-  simp [x86.decode,px,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
+  simp [x86.decode,x86.decode_full,px,lift,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
   split <;> try contradiction
   simp [ops,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,
@@ -89,7 +93,7 @@ def nopInst : x86.Instruction := ⟨1#usize,0#usize,0#usize,.None,false⟩
 theorem decode_nop (s : Slice U8) (first : s.val[0]? = some 144#u8) :
     x86.decode s = ok (.Ok nopInst) := by
   have b := readByte s 0#usize 1#usize 144#u8 (by simp) (by simp) (by simpa)
-  have px : x86.prefixes s 0#usize = ok (.Ok (144#u8,false,false,false),1#usize) := by
+  have px : x86.prefixes s 0#usize = ok (.Ok (144#u8,false,false,0#u8),1#usize) := by
     unfold x86.prefixes x86.prefixes_loop loop
     simp [x86.prefixes_loop.body,b,lift,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
     split <;> first | contradiction | simp
@@ -98,10 +102,12 @@ theorem decode_nop (s : Slice U8) (first : s.val[0]? = some 144#u8) :
     delta x86.operands
     simp
     repeat' first | contradiction | split | simp [x86.plain]
-  simp [x86.decode,px,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
+  simp [x86.decode,x86.decode_full,px,lift,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
   split <;> try contradiction
-  simp [ops,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
-    core.slice.Slice.len,rust_primitives.slice.slice_length,x86.finish]
+  simp [ops,core.result.Result.Insts.CoreOpsTry_traitTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
+    core.slice.Slice.len,rust_primitives.slice.slice_length,x86.finish,x86.read_disp]
 
   have add : (1#usize + 0#usize) = ok 1#usize := by
     change UScalar.add _ _ = _
@@ -163,10 +169,10 @@ theorem reject_duplicate_operand_size (s : Slice U8)
     x86.decode s = ok (.Err .Unsupported) := by
   have b := readByte s 0#usize 1#usize 102#u8 (by simp) (by simp) (by simpa)
   have c := readByte s 1#usize 2#usize 102#u8 (by simp) (by simp) (by simpa)
-  have one : x86.prefixes_loop.body s 0#usize 0#u8 = ok (.cont (1#usize,4#u8)) := by
+  have one : x86.prefixes_loop.body s 0#usize 0#u8 0#u8 = ok (.cont (1#usize,4#u8,0#u8)) := by
     simp [x86.prefixes_loop.body,b,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
     split <;> first | contradiction | simp [lift]
-  have two : x86.prefixes_loop.body s 1#usize 4#u8 = ok (.done (.Err .Unsupported,2#usize)) := by
+  have two : x86.prefixes_loop.body s 1#usize 4#u8 0#u8 = ok (.done (.Err .Unsupported,2#usize)) := by
     simp [x86.prefixes_loop.body,c,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch]
     split <;> first | contradiction | simp [lift]
   have px : x86.prefixes s 0#usize = ok (.Err .Unsupported,2#usize) := by
@@ -174,7 +180,7 @@ theorem reject_duplicate_operand_size (s : Slice U8)
     simp only [one,bind_ok]
     rw [loop]
     simp only [two,bind_ok]
-  simp [x86.decode,px,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
+  simp [x86.decode,x86.decode_full,px,core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,core.convert.From.Blanket.from]
 
 -- A rejected first instruction cannot be hidden by a longer requested window.

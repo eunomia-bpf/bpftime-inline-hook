@@ -46,8 +46,16 @@ def aarch64.target.closure := Std.U64 × Std.U32
 @[reducible]
 def aarch64.validate.closure := Unit
 
+/-- [inline_hook_core::aarch64::Node]
+    Source: 'src/engine/aarch64.rs', lines 245:0-250:1 -/
+structure aarch64.Node where
+  pc : Std.Usize
+  sp : Std.I64
+  fp : Std.I64
+  has_fp : Bool
+
 /-- [inline_hook_core::abi::Context]
-    Source: 'src/engine/abi.rs', lines 156:0-165:1
+    Source: 'src/engine/abi.rs', lines 149:0-158:1
     Visibility: public -/
 structure abi.Context where
   args : Array Std.U64 8#usize
@@ -60,21 +68,21 @@ structure abi.Context where
   gpr : Array Std.U64 32#usize
 
 /-- [inline_hook_core::abi::Transfer]
-    Source: 'src/engine/abi.rs', lines 266:0-269:1
+    Source: 'src/engine/abi.rs', lines 259:0-262:1
     Visibility: public -/
 structure abi.Transfer where
   dest : Std.Usize
   carrier : Std.U64
 
 /-- [inline_hook_core::abi::Registers]
-    Source: 'src/engine/abi.rs', lines 272:0-275:1
+    Source: 'src/engine/abi.rs', lines 265:0-268:1
     Visibility: public -/
 structure abi.Registers where
   x : Array Std.U64 31#usize
   flags : Std.U64
 
 /-- [inline_hook_core::abi::Read]
-    Source: 'src/engine/abi.rs', lines 279:0-283:1
+    Source: 'src/engine/abi.rs', lines 272:0-276:1
     Visibility: public -/
 @[discriminant isize]
 inductive abi.Read where
@@ -83,7 +91,7 @@ inductive abi.Read where
 | Failed : Std.I32 → abi.Read
 
 /-- [inline_hook_core::abi::VerifiedProtect]
-    Source: 'src/engine/abi.rs', lines 325:0-329:1
+    Source: 'src/engine/abi.rs', lines 318:0-322:1
     Visibility: public -/
 structure abi.VerifiedProtect where
   addr : Std.Usize
@@ -176,6 +184,19 @@ inductive got.SlotAction where
 | RestoreOnly : got.SlotAction
 | Exchange : got.SlotAction
 
+/-- [inline_hook_core::x86::Meta]
+    Source: 'src/engine/x86.rs', lines 44:0-54:1 -/
+structure x86.Meta where
+  map : Std.U8
+  op : Std.U8
+  rex : Std.U8
+  addr32 : Bool
+  vector : Bool
+  modrm : core.option.Option Std.U8
+  sib : core.option.Option Std.U8
+  disp : Std.I64
+  imm : Std.Usize
+
 /-- [inline_hook_core::x86::Relative]
     Source: 'src/engine/x86.rs', lines 14:0-20:1
     Visibility: public -/
@@ -196,6 +217,11 @@ structure x86.Instruction where
   width : Std.Usize
   relative : x86.Relative
   terminal : Bool
+
+/-- [inline_hook_core::x86::read_disp::{closure}]
+    Source: 'src/engine/x86.rs', lines 132:51-132:69 -/
+@[reducible]
+def x86.read_disp.closure := Unit
 
 /-- [inline_hook_core::hotpatch::validate::{closure}]
     Source: 'src/engine/hotpatch.rs', lines 7:30-7:58 -/
@@ -223,7 +249,7 @@ inductive lifecycle.Event where
 | Reclaim : Bool → Std.Usize → lifecycle.Event
 
 /-- [inline_hook_core::lifecycle::Plan]
-    Source: 'src/engine/lifecycle.rs', lines 56:0-65:1
+    Source: 'src/engine/lifecycle.rs', lines 55:0-64:1
     Visibility: public -/
 structure lifecycle.Plan where
   live : Bool
@@ -251,11 +277,11 @@ structure patch.Patch where
 def thunk.validate.closure := Unit
 
 /-- [inline_hook_core::x86::Step]
-    Source: 'src/engine/x86.rs', lines 272:0-272:26 -/
+    Source: 'src/engine/x86.rs', lines 312:0-312:26 -/
 def x86.Step := Std.Usize × Std.Usize
 
 /-- [inline_hook_core::x86::Block]
-    Source: 'src/engine/x86.rs', lines 264:0-268:1
+    Source: 'src/engine/x86.rs', lines 304:0-308:1
     Visibility: public -/
 structure x86.Block where
   bytes : Array Std.U8 256#usize
@@ -263,7 +289,7 @@ structure x86.Block where
   consumed : Std.Usize
 
 /-- [inline_hook_core::x86::target::{closure}]
-    Source: 'src/engine/x86.rs', lines 255:53-255:71 -/
+    Source: 'src/engine/x86.rs', lines 295:53-295:71 -/
 @[reducible]
 def x86.target.closure := Unit
 
@@ -361,5 +387,17 @@ structure return_stack.Frames where
   saving : Std.U8
   previous : Array Std.Usize 22#usize
   stack : Array Std.Usize 22#usize
+
+/-- [inline_hook_core::x86::Node]
+    Source: 'src/engine/x86.rs', lines 912:0-917:1 -/
+structure x86.Node where
+  pc : Std.Usize
+  sp : Std.I64
+  bp : Std.I64
+  has_bp : Bool
+
+/-- [inline_hook_core::x86::visit_x86::{closure}]
+    Source: 'src/engine/x86.rs', lines 965:17-970:9 -/
+def x86.visit_x86.closure := Std.I64 × Std.I64 × Bool
 
 end inline_hook_core

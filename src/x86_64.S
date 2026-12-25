@@ -220,7 +220,7 @@ fast ih_fast_return,1,32
 fast ih_int_entry,0,0
 prefix int_return
 fast ih_int_return,1,0
-// Plain CFA/FP/RA stack-frame return stubs (IH_STACK_FRAME):
+// Plain CFA/FP/RA stack-frame return stubs (auto-selected):
 // No .cfi_signal_frame, no DW_CFA_expression, and zero r15 dependence.
 func ih_stack_return
   .cfi_def_cfa rsp,16

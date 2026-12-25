@@ -73,9 +73,7 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 }
 
 pub use engine::abi::Context;
-pub use engine::lifecycle::{
-    IH_FAST_ABI, IH_HOTPATCH, IH_INT_ONLY, IH_LIVE, IH_QUIESCENT, IH_STACK_FRAME,
-};
+pub use engine::lifecycle::{IH_FAST_ABI, IH_HOTPATCH, IH_INT_ONLY, IH_LIVE, IH_QUIESCENT};
 pub use engine::x86;
 
 pub type Callback = unsafe extern "C" fn(*mut Context, Pointer);
@@ -510,10 +508,39 @@ unsafe fn alloc_site_pages(plan: &Plan, page: usize) -> Result<(usize, *mut Site
     Ok((code, data as *mut Site))
 }
 
-unsafe fn prepare(target: usize, o: &Options, got_slot: usize, plan: Plan) -> Result<*mut Site> {
+unsafe fn auto_stack_frame(target: usize, page: usize, got_slot: usize) -> bool {
+    if got_slot != 0 || target == 0 {
+        return false;
+    }
+    let off = target & (page - 1);
+    let before = off.min(256) & if ARM { !3 } else { usize::MAX };
+    let after = (page - off).min(512) & if ARM { !3 } else { usize::MAX };
+    // SAFETY: Caller verified target lies inside a mapped RX page.
+    let code = unsafe { from_raw_parts((target - before) as *const u8, before + after) };
+    if ARM {
+        engine::aarch64::no_stack_args(code, before)
+    } else {
+        x86::no_stack_args(code, before)
+    }
+}
+
+unsafe fn prepare(
+    target: usize,
+    o: &Options,
+    got_slot: usize,
+    mut plan: Plan,
+) -> Result<*mut Site> {
     #[cfg(target_arch = "x86_64")]
     init_xsave_mask();
     unsafe { check_leave(o.leave)? };
+    let relro = got_slot != 0 && unsafe { pointer_perms(got_slot)? };
+    let page = unsafe { page_size()? };
+    if got_slot == 0 {
+        protection(target, 1, abi::RW, page)?;
+    }
+    let vm = os::vm()?;
+    let (code, s) = unsafe { alloc_site_pages(&plan, page)? };
+    plan.stack_frame = unsafe { auto_stack_frame(target, page, got_slot) };
     let mode = plan.mode;
     let (stub, bias) = if plan.stack_frame {
         let stub = dispatcher!(
@@ -531,13 +558,6 @@ unsafe fn prepare(target: usize, o: &Options, got_slot: usize, plan: Plan) -> Re
         let stub = dispatcher!(mode, ih_return, ih_fast_return, ih_int_return);
         (stub + offset, return_stack::bias(offset))
     };
-    let relro = got_slot != 0 && unsafe { pointer_perms(got_slot)? };
-    let page = unsafe { page_size()? };
-    if got_slot == 0 {
-        protection(target, 1, abi::RW, page)?;
-    }
-    let vm = os::vm()?;
-    let (code, s) = unsafe { alloc_site_pages(&plan, page)? };
     // SAFETY: `s` points to a fresh page-aligned anonymous RW allocation.
     unsafe {
         s.write(Site {
@@ -637,7 +657,9 @@ unsafe extern "C" fn ih_dispatch(site: *mut Site, r: *mut [u64; 16]) -> usize {
     let c = unsafe { context(&mut storage) };
     let regs = unsafe { &mut *r };
     // TLS-carrier ih_return enters with rsp = entry_sp + 8; ih_stack_return pops rbp to entry_sp.
-    abi::intel_context(c, *regs, sp as u64, site.is_null());
+    let raw = site as usize;
+    let ctx_sp = sp.wrapping_add(8 * usize::from(abi::is_stack_return(raw)));
+    abi::intel_context(c, *regs, ctx_sp as u64, abi::is_return(raw));
     let mut sf = [0usize; 2];
     let dest = unsafe {
         route(
@@ -703,7 +725,8 @@ unsafe extern "C" fn ih_dispatch_fast(
     let (fp_reg, sp_reg) = abi::fast_gpr(ARM);
     unsafe {
         ptr::write_volatile(&mut c.gpr[fp_reg], fp);
-        ptr::write_volatile(&mut c.gpr[sp_reg], sp as u64);
+        let obs_sp = sp.wrapping_add(8 * usize::from(!ARM && stack_ret));
+        ptr::write_volatile(&mut c.gpr[sp_reg], obs_sp as u64);
     }
     let result = unsafe { r.add(index) };
     c.retval = unsafe { *result };
