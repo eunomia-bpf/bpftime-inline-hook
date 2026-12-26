@@ -14,32 +14,25 @@ unsafe extern "C" {
 }
 
 type Protect = unsafe extern "C" fn(u32, usize, usize, i32, i32) -> i32;
-type Region =
-    unsafe extern "C" fn(u32, *mut usize, *mut usize, *mut u32, *mut u32, *mut u32) -> i32;
+type Reg = unsafe extern "C" fn(u32, *mut usize, *mut usize, *mut u32, *mut u32, *mut u32) -> i32;
 type Invalidate = unsafe extern "C" fn(usize, usize);
 
-pub struct Vm {
-    protect_fn: Protect,
-    query: Region,
-    invalidate: Invalidate,
-    page: usize,
-}
+pub struct Vm(Protect, Reg, Invalidate, usize);
 
 // Resolve before changing permissions. No dyld lookup or lazy symbol stub
 // may be needed between the writable transition and its matching restore.
 pub fn vm() -> Result<Vm> {
-    const RTLD_DEFAULT: isize = -2;
-    let resolve = |name: &CStr| {
-        let p = unsafe { dlsym(RTLD_DEFAULT, name.as_ptr()) };
+    let sym = |name: &CStr| {
+        let p = unsafe { dlsym(-2, name.as_ptr()) };
         (!p.is_null()).then_some(p).ok_or(abi::ENOSYS)
     };
     unsafe {
-        Ok(Vm {
-            protect_fn: function_ptr!(resolve(c"mach_vm_protect")?, Protect),
-            query: function_ptr!(resolve(c"mach_vm_region_recurse")?, Region),
-            invalidate: function_ptr!(resolve(c"sys_icache_invalidate")?, Invalidate),
-            page: page_size()?,
-        })
+        Ok(Vm(
+            function_ptr!(sym(c"mach_vm_protect")?, Protect),
+            function_ptr!(sym(c"mach_vm_region_recurse")?, Reg),
+            function_ptr!(sym(c"sys_icache_invalidate")?, Invalidate),
+            page_size()?,
+        ))
     }
 }
 
@@ -58,33 +51,30 @@ pub unsafe fn unmap(addr: usize, size: usize) {
 
 pub unsafe fn map(hint: usize, size: usize, exact: bool) -> Result<usize> {
     // MAP_PRIVATE | MAP_ANON; never replace a racing allocation.
-    let flags = abi::DARWIN_MAP_PRIVATE_ANON;
-    let addr = unsafe { mmap(hint, size, abi::RW as i32, flags, -1, 0) };
+    let f = abi::DARWIN_MAP_PRIVATE_ANON;
+    let addr = unsafe { mmap(hint, size, abi::RW as i32, f, -1, 0) };
     ensure!(addr != usize::MAX, abi::ENOMEM);
-    if !abi::accepted_address(addr, hint, exact) {
-        unsafe { unmap(addr, size) };
-        return Err(abi::ENOMEM);
+    if abi::accepted_address(addr, hint, exact) {
+        return Ok(addr);
     }
-    Ok(addr)
+    unsafe { unmap(addr, size) };
+    Err(abi::ENOMEM)
 }
 
 impl Vm {
     pub unsafe fn flush(&self, start: usize, end: usize) {
-        unsafe { (self.invalidate)(start, end - start) }
+        unsafe { (self.2)(start, end - start) }
     }
 
-    fn region(&self, mut addr: usize) -> Result<(usize, usize, usize)> {
-        let (mut size, mut depth, mut count) = (0, u32::MAX, 32);
+    fn region(&self, mut a: usize) -> Result<(usize, usize, usize)> {
+        let (mut sz, mut d, mut n) = (0, u32::MAX, 32);
         let mut info = [MaybeUninit::<u32>::uninit(); 32];
-        let data = info.as_mut_ptr().cast();
-        let task = unsafe { mach_task_self_ };
-        let query = self.query;
-        let rc = unsafe { query(task, &mut addr, &mut size, &mut depth, data, &mut count) };
-        ensure!(rc == 0 && count > 0 && size != 0, abi::EOPNOTSUPP);
+        let p = info.as_mut_ptr().cast();
+        let rc = unsafe { (self.1)(mach_task_self_, &mut a, &mut sz, &mut d, p, &mut n) };
+        ensure!(rc == 0 && n > 0 && sz != 0, abi::EOPNOTSUPP);
         // The first returned natural_t is the current protection mask.
-        let flags = unsafe { info[0].assume_init() };
-        let end = addr.checked_add(size).ok_or(abi::ERANGE)?;
-        Ok((addr, end, flags as usize))
+        let end = a.checked_add(sz).ok_or(abi::ERANGE)?;
+        Ok((a, end, unsafe { info[0].assume_init() } as usize))
     }
 
     fn perms(&self, addr: usize, len: usize) -> Result<usize> {
@@ -100,22 +90,19 @@ impl Vm {
 
     fn apply(&self, p: &abi::VerifiedProtect, copy: bool) -> i32 {
         let mask = abi::mach_protection(p.flags(), copy);
-        unsafe { (self.protect_fn)(mach_task_self_, p.addr(), p.size(), 0, mask as i32) }
+        unsafe { (self.0)(mach_task_self_, p.addr(), p.size(), 0, mask as i32) }
     }
 
     // A target in the shared cache must also spare the complete VM regions
     // containing the resolved callees, even under symbol interposition.
     fn spares_callees(&self, p: &abi::VerifiedProtect) -> bool {
-        let code = [
-            self.protect_fn as *const (),
-            self.query as *const (),
-            self.invalidate as *const (),
-        ];
-        code.into_iter().all(|pc| {
-            self.region(pc as usize).is_ok_and(|(lo, hi, _)| {
-                lo <= pc as usize && abi::page_disjoint(p.addr(), p.size(), lo, hi, self.page)
+        let fns: [*const (); 3] = [self.0 as _, self.1 as _, self.2 as _];
+        let ok = |pc| {
+            self.region(pc).is_ok_and(|(lo, hi, _)| {
+                lo <= pc && abi::page_disjoint(p.addr(), p.size(), lo, hi, self.3)
             })
-        })
+        };
+        fns.into_iter().all(|f| ok(f as usize))
     }
 
     pub unsafe fn protect(&self, p: abi::VerifiedProtect) -> i32 {
@@ -128,7 +115,7 @@ impl Vm {
         }
         let observed = self.perms(addr, size).unwrap_or(0);
         if let Some(mask) = abi::revert(flags, observed) {
-            if let Ok(back) = protection(addr, size, mask, self.page) {
+            if let Ok(back) = protection(addr, size, mask, self.3) {
                 self.apply(&back, false);
             }
             return abi::EACCES;
