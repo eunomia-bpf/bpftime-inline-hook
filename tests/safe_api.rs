@@ -4,7 +4,14 @@ use std::hint::black_box;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::*};
 use std::sync::Arc;
 use std::thread;
-use verihook::{Context, Handler, Hook, HookConfig, IH_LIVE};
+use verihook::{Context, Handler, Hook, HookConfig, IH_LIVE, IH_QUIESCENT};
+
+// Apple Silicon W^X denies transient RWX (`IH_LIVE`) on non-JIT text pages.
+const ATTACH_FLAGS: u64 = if cfg!(target_os = "macos") {
+    IH_QUIESCENT
+} else {
+    IH_LIVE
+};
 
 #[forbid(unsafe_code)]
 mod safe_ops {
@@ -196,7 +203,7 @@ fn safe_hook_lifecycle_and_override() {
         entry: true,
         leave: true,
         replace: true,
-        flags: IH_LIVE,
+        flags: ATTACH_FLAGS,
     };
     // SAFETY: `target_lifecycle` is a valid dedicated test function entry.
     let hook = unsafe {
@@ -255,7 +262,7 @@ fn safe_hook_lifecycle_and_override() {
 fn safe_hook_default_unit_state() {
     let cfg = HookConfig {
         entry: true,
-        flags: IH_LIVE,
+        flags: ATTACH_FLAGS,
         ..HookConfig::default()
     };
     let before = UNIT_HITS.load(Relaxed);
@@ -296,7 +303,7 @@ fn safe_context_override_and_strip_pac() {
 fn safe_error_handling_and_got_find() {
     let cfg = HookConfig {
         entry: true,
-        flags: IH_LIVE,
+        flags: ATTACH_FLAGS,
         ..HookConfig::default()
     };
     // SAFETY: Null target is explicitly rejected with -EINVAL before touching memory.
@@ -334,7 +341,7 @@ fn safe_concurrent_control_plane() {
         entry: true,
         leave: true,
         replace: false,
-        flags: IH_LIVE,
+        flags: ATTACH_FLAGS,
     };
 
     // Exercise Send + Sync on Hook across threads toggling detach/enable/set_leave.
