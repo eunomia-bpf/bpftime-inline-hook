@@ -82,11 +82,11 @@ pub unsafe fn map(hint: usize, size: usize, fixed: bool) -> Result<usize> {
     let ret = unsafe { sys(Sys::Map, args) };
     ensure!(ret >= 0, ret as i32);
     // Older kernels may ignore MAP_FIXED_NOREPLACE and honor only the hint.
-    if !abi::accepted_address(ret as usize, hint, fixed) {
-        unsafe { unmap(ret as usize, size) };
-        return Err(abi::ENOMEM);
+    if abi::accepted_address(ret as usize, hint, fixed) {
+        return Ok(ret as usize);
     }
-    Ok(ret as usize)
+    unsafe { unmap(ret as usize, size) };
+    Err(abi::ENOMEM)
 }
 
 pub unsafe fn unmap(addr: usize, size: usize) {
@@ -118,16 +118,13 @@ impl Vm {
     #[inline(always)]
     pub unsafe fn flush(&self, start: usize, end: usize) {
         let ctr: usize;
+        let step = |s: usize| (start & !(s - 1)..end).step_by(s);
         unsafe {
             asm!("mrs {}, ctr_el0", out(reg) ctr, options(nostack));
-            let (data, inst) = abi::cache_lines(ctr);
-            for addr in (start & !(data - 1)..end).step_by(data) {
-                asm!("dc cvau, {}", in(reg) addr, options(nostack));
-            }
+            let (d, i) = abi::cache_lines(ctr);
+            step(d).for_each(|a| asm!("dc cvau, {}", in(reg) a, options(nostack)));
             asm!("dsb ish", options(nostack));
-            for addr in (start & !(inst - 1)..end).step_by(inst) {
-                asm!("ic ivau, {}", in(reg) addr, options(nostack));
-            }
+            step(i).for_each(|a| asm!("ic ivau, {}", in(reg) a, options(nostack)));
             asm!("dsb ish", "isb", options(nostack));
         }
     }
@@ -150,12 +147,12 @@ fn with_proc<T>(path: &CStr, read: impl FnOnce(usize) -> Result<T>) -> Result<T>
 /// Stream `/proc/*` lines through bounded 512B+512B stack buffers,
 /// retrying `EINTR` and skipping overlong path tails past the prefix buffer.
 fn each_line(path: &CStr, visit: impl FnMut(&[u8], bool) -> Result<bool>) -> Result<()> {
-    with_proc(path, |fd| {
-        let step = |b: &mut [u8; 512]| unsafe {
+    let read = |fd| {
+        move |b: &mut [u8; 512]| unsafe {
             sys(Sys::Read, [fd, b.as_mut_ptr() as usize, 512, 0, 0, 0])
-        };
-        each_line_read(step, visit)
-    })
+        }
+    };
+    with_proc(path, |fd| each_line_read(read(fd), visit))
 }
 
 fn each_line_read(
@@ -247,8 +244,7 @@ pub unsafe fn candidates(target: usize, len: usize, page: usize) -> Result<([usi
 }
 
 unsafe fn aux_value(key: usize) -> Result<usize> {
-    let mut data = [0usize; 128];
-    let bytes = core::mem::size_of_val(&data);
+    let (mut data, bytes) = ([0usize; 128], size_of::<[usize; 128]>());
     let n = with_proc(c"/proc/self/auxv", |fd| loop {
         let rc = unsafe { sys(Sys::Read, [fd, data.as_mut_ptr() as usize, bytes, 0, 0, 0]) };
         if rc != abi::EINTR {
@@ -283,14 +279,14 @@ pub unsafe fn single_threaded() -> bool {
     res.is_ok() && found && ok
 }
 
-pub unsafe fn mask_signals(old_mask: &mut u64) -> Result<()> {
+pub unsafe fn mask_signals(old: &mut u64) -> Result<()> {
     let all = &abi::ALL_SIGNALS as *const u64 as usize;
-    let args = abi::signal_args(abi::SIG_BLOCK, all, old_mask as *mut u64 as usize);
+    let args = abi::signal_args(abi::SIG_BLOCK, all, old as *mut u64 as usize);
     super::checked(unsafe { sys(Sys::Mask, args) } as i32)
 }
 
-pub unsafe fn restore_signals(old_mask: u64) {
-    let args = abi::signal_args(abi::SIG_SETMASK, &old_mask as *const u64 as usize, 0);
+pub unsafe fn restore_signals(old: u64) {
+    let args = abi::signal_args(abi::SIG_SETMASK, &old as *const u64 as usize, 0);
     unsafe { sys(Sys::Mask, args) };
 }
 

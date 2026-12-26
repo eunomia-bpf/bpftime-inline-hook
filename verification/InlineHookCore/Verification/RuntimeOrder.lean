@@ -98,9 +98,9 @@ theorem mach_query_before_rollback :
   · decide +kernel
 
 theorem reserve_before_change :
-    Requires attach 33 "verihook::change" "verihook::engine::registry::reserve" := by
+    Requires attach_2 35 "verihook::change" "verihook::engine::registry::reserve" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
   · decide +kernel
 
 theorem preflight_before_guard :
@@ -140,9 +140,9 @@ theorem linux_flags_before_address :
   · decide +kernel
 
 theorem reserve_before_change_2 :
-    Requires attach_2 33 "verihook::change" "verihook::engine::registry::reserve" := by
+    Requires attach_3 35 "verihook::change" "verihook::engine::registry::reserve" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
   · decide +kernel
 
 theorem preflight_before_guard_2 :
@@ -237,21 +237,21 @@ theorem prefix_before_single_threaded :
   · decide +kernel
 
 theorem take_before_release :
-    Requires toggle_2 22 "verihook::release" "verihook::engine::registry::take" := by
+    Requires toggle_2 25 "verihook::release" "verihook::engine::registry::take" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]
   · decide +kernel
 
 theorem take_before_release_darwin :
-    Requires toggle 22 "verihook::release" "verihook::engine::registry::take" := by
+    Requires toggle 25 "verihook::release" "verihook::engine::registry::take" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]
   · decide +kernel
 
 theorem lifecycle_toggle_before_change :
-    Requires toggle_2 10 "verihook::change" "verihook::engine::lifecycle::toggle" := by
+    Requires toggle_2 13 "verihook::change" "verihook::engine::lifecycle::toggle" := by
   refine ⟨by decide +kernel, fun _ path => precedes _ _ _ ?_ ?_ path⟩
-  · exact [0, 1, 2, 3, 4, 5, 42, 43, 44, 45, 46, 47]
+  · exact [0, 1, 2, 3, 4, 5, 6, 7, 8, 46, 47, 48, 49, 50, 51, 52, 53, 54]
   · decide +kernel
 
 theorem lock_before_install :
