@@ -4,7 +4,7 @@ Lean 4.36 checks both instruction sets and two complementary extractions.
 
 * [Runtime](../verification/InlineHookCore/Runtime.lean) contains Charon control
   flow for the entire Rust library on Linux and macOS, x86-64 and AArch64.
-  All 20 Rust source files contribute. Each of the 665 distinct bodies carries
+  All 20 Rust source files contribute. Each of the 666 distinct bodies carries
   a kernel-checked proof that its entry exists and all successor indices are
   in bounds. Identical bodies share a definition across targets.
   [Flow](../verification/InlineHookCore/Verification/Flow.lean) permits every
@@ -35,12 +35,12 @@ The fuzz driver is compiled directly with rustc, so it needs its own format chec
 | Tracked production files | Physical lines | SLOC |
 | --- | ---: | ---: |
 | Safe core (`src/engine/*.rs`) | 2,858 | 2,482 |
-| ABI Rust (`src/*.rs`) | 1,799 | 1,553 |
+| ABI Rust (`src/*.rs`) | 1,823 | 1,551 |
 | Assembly and macros (`src/*.S`, `src/dispatch.h`) | 658 | 598 |
 | Build script (`build.rs`) | 36 | 34 |
 | Public header (`bindings/c/inline_hook.h`) | 86 | 33 |
-| Total | 5,437 | 4,700 |
-| Safe core share | 52.57% | 52.81% |
+| Total | 5,461 | 4,698 |
+| Safe core share | 52.33% | 52.83% |
 
 CI caps production at **4,700 SLOC** and the FFI at 2,250 SLOC including
 assembly, macros and the build script. The safe core must contribute at least
@@ -351,7 +351,7 @@ declaration whose transitive dependencies include axioms other than
 `propext`, `Classical.choice` and `Quot.sound`. The instruction interpreters
 use Std. The extraction retains its pinned translation libraries.
 
-The audit finds all 160 value functions in theorem statements and reaches all 160
+The audit finds all 162 value functions in theorem statements and reaches all 162
 through dependencies. It counts extracted functions after filtering generated trait,
 match and loop helpers. It counts names in theorem types separately from
 functions reached through the extracted definitions they reference. It

@@ -15,26 +15,13 @@ const ATTACH_FLAGS: u64 = if cfg!(target_os = "macos") {
 
 #[forbid(unsafe_code)]
 mod safe_ops {
-    use core::ffi::CStr;
-    use verihook::{
-        got_find, strip_pac, AttachResult, Context, GotSlot, Handler, Hook, HookConfig,
-    };
+    use verihook::{strip_pac, Context, Handler, Hook};
 
     pub fn set_override(ctx: &mut Context, value: u64) {
         ctx.set_override(value);
     }
     pub fn strip(pc: u64) -> u64 {
         strip_pac(pc)
-    }
-    pub fn find_got(module: &CStr, symbol: &CStr) -> Result<GotSlot, i32> {
-        got_find(module, symbol)
-    }
-    pub fn attach_got<H: Handler<T>, T: Sync + 'static>(
-        slot: GotSlot,
-        state: &'static T,
-        cfg: HookConfig,
-    ) -> AttachResult<H, T> {
-        Hook::<H, T>::attach_got(slot, state, cfg)
     }
     pub fn detach<H: Handler<T>, T: Sync + 'static>(hook: &Hook<H, T>) -> Result<(), i32> {
         hook.detach()
@@ -127,9 +114,10 @@ define_target!(target_c2, 30);
 #[cfg(not(target_os = "macos"))]
 define_target!(target_c3, 40);
 
-// On macOS static test binaries, isolate targets into a dedicated 16 KiB-aligned
-// executable section so they never share a page with verihook's `__TEXT,__text`,
-// and lead with a single atomic live-patchable NOP so `IH_LIVE` succeeds cleanly.
+// On macOS static test binaries, isolate each target on its own page in a
+// dedicated executable section so it never shares a page with verihook's
+// `__TEXT,__text` (which `darwin::protect` refuses to drop execute on under
+// `IH_QUIESCENT`).
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 core::arch::global_asm!(
     ".section __TEXT,__ihprobe,regular,pure_instructions",
@@ -162,9 +150,9 @@ core::arch::global_asm!(
     ".globl _\\name",
     "_\\name:",
     ".byte 0x0f, 0x1f, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00",
-    "lea (%rdi,%rdi,2), %rax",
-    "add %rsi, %rax",
-    "add $(\\bias + 6), %rax",
+    "lea rax, [rdi + rdi*2]",
+    "add rax, rsi",
+    "add rax, \\bias + 6",
     "ret",
     ".endm",
     "VH_TARGET target_lifecycle, 1",
@@ -313,20 +301,23 @@ fn safe_error_handling_and_got_find() {
     assert!(h.is_none());
     assert_eq!(rc, -22);
 
-    assert!(safe_ops::find_got(c"/nonexistent-verihook-module.so", c"abs").is_err());
-    assert!(safe_ops::find_got(c"", c"verihook_nonexistent_got_symbol").is_err());
+    // SAFETY: Single-threaded test with no concurrent dlopen/dlclose.
+    assert!(unsafe { verihook::got_find(c"/nonexistent-verihook-module.so", c"abs") }.is_err());
+    assert!(unsafe { verihook::got_find(c"", c"verihook_nonexistent_got_symbol") }.is_err());
 
-    // If a GOT slot is resolvable in the test binary, verify safe attach_got rejects
+    // If a GOT slot is resolvable in the test binary, verify attach_got rejects
     // invalid flags before mutating the slot.
-    if let Ok(slot) =
-        safe_ops::find_got(c"", c"__cxa_atexit").or_else(|_| safe_ops::find_got(c"", c"malloc"))
-    {
+    let slot = unsafe {
+        verihook::got_find(c"", c"__cxa_atexit").or_else(|_| verihook::got_find(c"", c"malloc"))
+    };
+    if let Ok(slot) = slot {
         let bad = HookConfig {
             entry: true,
             flags: u64::MAX,
             ..HookConfig::default()
         };
-        let Err((h, rc)) = safe_ops::attach_got::<UnitHandler, ()>(slot, &(), bad) else {
+        // SAFETY: `bad.flags` is rejected by `lifecycle::plan` before touching the slot.
+        let Err((h, rc)) = (unsafe { Hook::<UnitHandler>::attach_got(slot, &(), bad) }) else {
             panic!("invalid-flag attach_got unexpectedly succeeded");
         };
         assert!(h.is_none());
