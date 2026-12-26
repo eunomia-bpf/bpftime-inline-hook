@@ -163,15 +163,12 @@ impl Context {
         (self.override_value, self.overridden) = (value, 1);
     }
 }
-#[cfg(target_arch = "aarch64")]
+#[allow(unused_mut)]
 pub fn strip_pac(mut pc: u64) -> u64 {
+    #[cfg(target_arch = "aarch64")]
     unsafe {
         core::arch::asm!("hint #7", inout("x30") pc, options(nomem, nostack, preserves_flags))
     };
-    pc
-}
-#[cfg(not(target_arch = "aarch64"))]
-pub fn strip_pac(pc: u64) -> u64 {
     pc
 }
 unsafe extern "C" fn cb<H: Handler<T>, T: Sync + 'static, const K: u8>(c: *mut Context, u: Ptr) {
@@ -183,7 +180,7 @@ unsafe extern "C" fn cb<H: Handler<T>, T: Sync + 'static, const K: u8>(c: *mut C
     }
 }
 impl<H: Handler<T>, T: Sync + 'static> Hook<H, T> {
-    fn open(t: usize, got: usize, state: &'static T, c: HookConfig) -> AttachResult<H, T> {
+    unsafe fn open(t: usize, got: usize, state: &'static T, c: HookConfig) -> AttachResult<H, T> {
         let o = Options {
             entry: c.entry.then_some(cb::<H, T, 0> as Callback),
             leave: c.leave.then_some(cb::<H, T, 1> as Callback),
@@ -204,11 +201,19 @@ impl<H: Handler<T>, T: Sync + 'static> Hook<H, T> {
             Err((hook, rc))
         }
     }
-    pub fn attach(target: usize, state: &'static T, cfg: HookConfig) -> AttachResult<H, T> {
-        Self::open(target, 0, state, cfg)
+    /// Attach an inline hook at `target`.
+    ///
+    /// # Safety
+    /// `target` must be the start of a valid instruction in mapped executable code
+    /// that may be patched; under `IH_QUIESCENT` no other thread may execute the
+    /// patch window concurrently, and under `IH_LIVE` no foreign `CLONE_VM` or
+    /// suspended continuation may execute it.
+    pub unsafe fn attach(target: usize, state: &'static T, cfg: HookConfig) -> AttachResult<H, T> {
+        unsafe { Self::open(target, 0, state, cfg) }
     }
     pub fn attach_got(slot: GotSlot, state: &'static T, cfg: HookConfig) -> AttachResult<H, T> {
-        Self::open(0, slot.0.get(), state, cfg)
+        // SAFETY: `GotSlot` is only constructed by `got_find` from a loaded GOT slot.
+        unsafe { Self::open(0, slot.0.get(), state, cfg) }
     }
     pub fn detach(&self) -> Result<()> {
         checked(unsafe { ih_detach(self.0.get() as Handle) })
@@ -220,16 +225,21 @@ impl<H: Handler<T>, T: Sync + 'static> Hook<H, T> {
         let f = on.then_some(cb::<H, T, 1> as Callback);
         checked(unsafe { ih_set_leave(self.0.get() as Handle, f) })
     }
-    pub fn reclaim_quiescent(self) -> core::result::Result<(), (Self, i32)> {
+    /// Restore original code and unmap trampoline pages, returning ownership on error.
+    ///
+    /// # Safety
+    /// No thread may be executing the patched window or trampoline page, or hold a
+    /// pending return frame through this hook.
+    pub unsafe fn reclaim_quiescent(self) -> core::result::Result<(), (Self, i32)> {
         checked(unsafe { ih_reclaim_quiescent(self.0.get() as Handle) }).map_err(|e| (self, e))
     }
 }
 pub fn got_find(module: &CStr, symbol: &CStr) -> Result<GotSlot> {
     let mut slot = ptr::null_mut();
     checked(unsafe { ih_got_find(module.as_ptr(), symbol.as_ptr(), &mut slot) })?;
-    Ok(GotSlot(
-        NonZeroUsize::new(slot as usize).ok_or(abi::EINVAL)?,
-    ))
+    NonZeroUsize::new(slot as usize)
+        .map(GotSlot)
+        .ok_or(abi::EINVAL)
 }
 
 // Control lock serializes registry updates. Dispatch sees immutable site data and atomics.
@@ -238,7 +248,12 @@ static RETURN_SITES: [AtomicPtr<Site>; registry::CAPACITY] =
 struct Control(AtomicBool, UnsafeCell<registry::Registry>);
 unsafe impl Sync for Control {}
 static CONTROL: Control = Control(AtomicBool::new(false), UnsafeCell::new(registry::INITIAL));
-struct SlotGuard(&'static mut registry::Registry);
+struct SlotGuard;
+impl SlotGuard {
+    fn get(&mut self) -> &mut registry::Registry {
+        unsafe { &mut *CONTROL.1.get() }
+    }
+}
 impl Drop for SlotGuard {
     fn drop(&mut self) {
         CONTROL.0.store(false, Release);
@@ -248,7 +263,7 @@ unsafe fn slots() -> SlotGuard {
     while CONTROL.0.swap(true, Acquire) {
         core::hint::spin_loop();
     }
-    SlotGuard(unsafe { &mut *CONTROL.1.get() })
+    SlotGuard
 }
 
 #[no_mangle]
@@ -263,12 +278,12 @@ unsafe fn attach(target: usize, got: usize, opts: *const Options, out: *mut Hand
     // SAFETY: `out` and `opts` are validated non-null and owned by the caller.
     let o = unsafe { (*out = ptr::null_mut(), &*opts).1 };
     let plan = lifecycle::plan(target, o.flags, got != 0, ARM).map_err(errno)?;
-    let slots = unsafe { slots() };
-    let (index, _) = slots.0.plan(target, got).map_err(errno)?;
+    let mut slots = unsafe { slots() };
+    let (index, _) = slots.get().plan(target, got).map_err(errno)?;
     let site = unsafe { prepare(target, o, got, plan)? };
     let drop = |_: &_| unsafe { release(site) };
     let id = slots
-        .0
+        .get()
         .reserve(site as usize, target, got)
         .inspect_err(drop)
         .map_err(errno)?;
@@ -287,21 +302,21 @@ unsafe fn attach(target: usize, got: usize, opts: *const Options, out: *mut Hand
         s.enabled.store(state as usize, Release);
         unsafe { *out = id as Handle };
     } else {
-        slots.0.take(id).map_err(errno)?;
+        slots.get().take(id).map_err(errno)?;
         unsafe { release(site) };
     }
     result
 }
 
 unsafe fn toggle(handle: Handle, event: Option<Event>) -> Result<i32> {
-    let slots = unsafe { slots() };
-    let (_, e) = slots.0.find(handle as usize).map_err(errno)?;
+    let mut slots = unsafe { slots() };
+    let (_, e) = slots.get().find(handle as usize).map_err(errno)?;
     // SAFETY: `slots` lock serializes reclamation against concurrent control calls.
     let s = unsafe { &*(e.site as *const Site) };
     let next = lifecycle::toggle(s.enabled.load(Acquire), event, s.active.load(Acquire))?;
     if next == State::Reclaimed {
         checked(unsafe { change(s, true)? })?;
-        let site = slots.0.take(handle as usize).map_err(errno)?;
+        let site = slots.get().take(handle as usize).map_err(errno)?;
         s.enabled.store(next as usize, Release);
         unsafe { release(site as *mut Site) };
     } else {
@@ -525,8 +540,8 @@ pub unsafe extern "C" fn ih_resolve_return_pc(pc: usize, min_sp: usize, c: *mut 
 #[no_mangle]
 pub unsafe extern "C" fn ih_set_leave(handle: Handle, leave: Option<Callback>) -> i32 {
     let go = || {
-        let slots = unsafe { slots() };
-        let (_, e) = slots.0.find(handle as usize).map_err(errno)?;
+        let mut slots = unsafe { slots() };
+        let (_, e) = slots.get().find(handle as usize).map_err(errno)?;
         unsafe { check_leave(leave)? };
         let f = leave.map_or(ptr::null_mut(), |f| f as *mut ());
         unsafe { (*(e.site as *const Site)).leave.store(f, Release) };
